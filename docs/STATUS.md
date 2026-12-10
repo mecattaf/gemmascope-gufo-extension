@@ -37,6 +37,7 @@ torch 2.14.1 (CPU), transformers 5.17.0, tokenizers 0.23.2, numpy 2.5.3.
 | Steering request validation (layer range, width, finiteness) and per-layer summing (prompt rows take prompt adds, generated rows every add; zero sums dropped) | cpu-tested | `gemmascope.plan` |
 | Host SAE encode cost at d_in 5376: 88 M (16k), 352 M (65k), 1.41 G (262k) multiply-adds per token and SAE; 0.70 / 2.82 / 11.28 GB of float32 parameters | arithmetic; time not measured | docs/HARDWARE.md |
 | GPU tests written with labels `gpu;hip;gfx1151` and skip code 77: `gemmascope.hip_ops` (kernels vs double host formulas) and `gemmascope.hip_parity_270m` (HIP vs CPU reference: cosine >= 0.995, Jaccard >= 0.95, FVU diff <= 0.01; steering identity and delta) | written, compiled, not run | `tests/hip_ops_test.cpp`, `tests/hip_parity_270m_test.cpp` |
+| CTest at 0.1.0, one run under `runtime-test` with HIP/ROCR/CUDA visibility empty, 270M data set and 27B headers: 13 of the 14 CPU tests pass (`sae`, `contract`, `config`, `chat_template`, `tokenizer`, `tokenizer_model`, `runner`, `model_270m`, `reference_tiny`, `e2e_270m` with both steering tests, `weight_map`, `plan`, `schemas`); `forward_270m` (the T1 residual gate, 86 s at 0.0.2) was left out of that run and is listed below | cpu-tested | `docs/evidence/ctest_cpu_0.1.0.log` |
 | `models[]`: the 27B base shard glob replaced by the 12 explicit file names; every component pinned per folder; every lock entry's size and sha256 equal to the acquisition provenance (27B: 24 files rehashed on compute-host; SAE folders: 41 files, 21 rehashed, 20 size-checked); `tools/models/lock.py --check` passes offline | measured | `extension.json`, `models.lock.json` |
 
 ## Done in 0.0.2 (CPU engine)
@@ -144,6 +145,7 @@ torch 2.14.1 (CPU), transformers 5.17.0, tokenizers 0.23.2, numpy 2.5.3.
 
 | Item | Label | Note |
 | --- | --- | --- |
+| `gemmascope.forward_270m` after the reference's loader moved onto the weight map | not rerun at 0.1.0 | passed at 0.0.2 (176360c); the loader change is covered at 0.1.0 by `reference_tiny` (residuals and logits against transformers) and `e2e_270m` (270M greedy and steering), not by the 64-prompt residual gate; the run waited on the shared reference lock |
 | HIP executor behaviour: every kernel, the upload, the forward, the tap and the steering hook on a device | not run | compile-only by rule for this phase; docs/HARDWARE.md G0-G5 list the commands and gates |
 | T3 (HIP vs CPU reference at 270M/1B), T4 (27B), anything on the GPU or NPU | not run | `gemmascope.hip_parity_270m` implements T3 at 270M; T4 needs a transformers BF16 capture of the 27B (not written) |
 | Whether Gemma 3 27B activations and K/V values stay inside binary16 | not known | assumed possible either way; the guards make an overflow loud (prefill reruns in FP32-activation chunks; K/V overflow fails the request); G2 measures it |
