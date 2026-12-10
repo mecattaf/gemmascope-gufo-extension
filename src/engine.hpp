@@ -29,9 +29,9 @@ struct SteerAdd {
 };
 using SteerPlan = std::vector<SteerAdd>;
 
-/// A Gemma 3 forward pass with residual taps. Version 0.0.x ships no
-/// implementation: the CPU reference (scalar, the oracle) and the HIP
-/// executor come next (docs/STATUS.md).
+/// A Gemma 3 forward pass with residual taps. This version builds the CPU
+/// reference (src/engine_cpu.cpp over src/reference.cpp, scalar, the
+/// oracle); the HIP executor is not written yet (docs/STATUS.md).
 class ResidualEngine {
 public:
   virtual ~ResidualEngine() = default;
@@ -51,11 +51,13 @@ public:
       std::span<const TokenId> stop, const SteerPlan& steer) = 0;
 };
 
-/// The engine built into this version for `model_dir`, or nullptr with the
-/// reason in `why`.
+/// The engine built into this version for `model_dir` on `threads` CPU
+/// threads, or nullptr with the reason in `why`. The CPU reference refuses
+/// models above kCpuReferenceMaxParameters (src/reference.hpp) before it
+/// reads any weight.
 [[nodiscard]] std::unique_ptr<ResidualEngine> CreateEngine(
     const TextConfig& config, const std::filesystem::path& model_dir,
-    std::string* why);
+    unsigned threads, std::string* why);
 
 }  // namespace gufo::models::gemmascope
 

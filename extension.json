@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "gemmascope",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "api_version": ">= 0.3.76",
   "entry": "gemmascope_register",
   "registration_target": "gufo_gemmascope",
@@ -83,6 +83,24 @@
       "role": "test"
     },
     "gemmascope_model_270m_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_reference_tiny_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_forward_270m_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_e2e_270m_test": {
       "requires": [
         "testing"
       ],

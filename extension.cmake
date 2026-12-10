@@ -6,9 +6,10 @@
 # gufo_ext_* libraries are used.
 
 # Host side: Gemma 3 configuration, tokenizer and chat template, the SAE
-# library, the /v1/systemone request contract, the artifact probe and the
-# extension registration. No GPU code, so probes and diagnostics run
-# anywhere.
+# library, the /v1/systemone request contract, the safetensors tensor source,
+# the scalar Gemma 3 reference forward (transferred from gemma4's
+# reference.cpp), the artifact probe and the extension registration. No GPU
+# code, so probes and diagnostics run anywhere.
 gufo_extension_target(
   NAME gufo_gemmascope
   SOURCES
@@ -16,9 +17,12 @@ gufo_extension_target(
     src/config.cpp
     src/contract.cpp
     src/extension.cpp
+    src/parallel.cpp
     src/probe.cpp
+    src/reference.cpp
     src/sae.cpp
     src/sae_catalog.cpp
+    src/tensor_source.cpp
     src/tokenizer.cpp
     src/tokenizer_loader.cpp
   LINK_LIBRARIES
@@ -28,19 +32,23 @@ gufo_extension_target(
 if(TARGET gufo_gemmascope)
   target_include_directories(gufo_gemmascope PUBLIC
     "$<BUILD_INTERFACE:${GUFO_EXTENSION_BUILD_ROOT}>")
-  # The SAE products run on the host; keep them optimized in every
-  # configuration (a 27B 16k encode is 88 M multiply-adds per token).
-  target_compile_options(gufo_gemmascope PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-O2>)
+  # The SAE products and the reference forward run on the host; keep them
+  # optimized in every configuration (a 27B 16k encode is 88 M multiply-adds
+  # per token). No contraction into FMA: each reduction's rounding must not
+  # depend on the instruction set, so chunked and whole prefill agree bit for
+  # bit.
+  target_compile_options(gufo_gemmascope PRIVATE
+    $<$<COMPILE_LANGUAGE:CXX>:-O2>
+    $<$<COMPILE_LANGUAGE:CXX>:-ffp-contract=off>)
 endif()
 
-# The decision runner and the provider registration. Version 0.0.x has no
-# Gemma 3 forward pass yet: `list` and `tokenize` work, `encode`,
-# `reconstruct` and `generate` validate the request and then report
-# not_implemented (docs/STATUS.md).
+# The decision runner, the CPU engine (the scalar reference over the
+# checkpoint's safetensors; test tiers only, models above 2 B parameters are
+# refused) and the provider registration (docs/STATUS.md).
 gufo_extension_target(
   NAME gufo_gemmascope_cpu
   SOURCES
-    src/engine_none.cpp
+    src/engine_cpu.cpp
     src/provider.cpp
     src/runner.cpp
   LINK_LIBRARIES
@@ -111,6 +119,16 @@ _gemmascope_test(runner "cpu;contract;sae"
   SOURCES tests/runner_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
 _gemmascope_test(model_270m "cpu;sae;quality;external-model" MODEL
   SOURCES tests/model_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+_gemmascope_test(reference_tiny "cpu;reference"
+  SOURCES tests/reference_tiny_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+_gemmascope_test(forward_270m "cpu;reference;quality;external-model" MODEL
+  SOURCES tests/forward_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+_gemmascope_test(e2e_270m "cpu;reference;contract;steering;external-model" MODEL
+  SOURCES tests/e2e_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+if(TARGET gemmascope_forward_270m_test)
+  # The whole frozen set through the scalar reference takes minutes.
+  set_tests_properties(gemmascope.forward_270m PROPERTIES TIMEOUT 3600)
+endif()
 
 # The published JSON Schemas against the same goldens (standard-library
 # Python; only when an interpreter is on the PATH).

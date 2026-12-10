@@ -8,7 +8,8 @@ files and revisions.
 - gemma4-gufo-extension, Copyright (c) 2026 Francesco Moca
   https://github.com/franzmoca/gemma4-gufo-extension (LICENSES/gemma4.txt):
   the extension layout and test helper, the configuration and tokenizer
-  structure.
+  structure, and the scalar reference forward (src/reference.cpp,
+  src/reference.hpp, adapted from its reference.cpp/reference.hpp).
 - pplx-decider-gufo-extension, Copyright (c) 2026 Conjunction Creature
   https://github.com/ConjunctionCreature/pplx-decider-gufo-extension
   (LICENSES/pplx-decider.txt): the decision provider registration, runner

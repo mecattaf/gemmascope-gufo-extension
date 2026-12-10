@@ -317,11 +317,12 @@ std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
     parts.config = *config;
     parts.tokenizer = std::make_unique<Tokenizer>(std::move(*tokenizer));
     parts.catalog = SaeCatalog::Scan(sae_root, nullptr);
-    parts.engine = CreateEngine(*config, dir, &parts.engine_missing);
+    parts.threads = std::max(1U, std::min(8U, std::thread::hardware_concurrency()));
+    parts.engine =
+        CreateEngine(*config, dir, parts.threads, &parts.engine_missing);
     parts.stop_tokens = StopTokens(*config, dir);
     parts.max_context = std::min<std::size_t>(
         options.maximum_context_tokens, config->max_position_embeddings);
-    parts.threads = std::max(1U, std::min(8U, std::thread::hardware_concurrency()));
     return MakeRunner(std::move(parts));
   } catch (const std::exception& e) {
     if (error)

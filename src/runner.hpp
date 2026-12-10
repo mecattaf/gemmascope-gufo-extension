@@ -19,8 +19,9 @@ struct RunnerParts {
   TextConfig config;
   std::unique_ptr<Tokenizer> tokenizer;
   SaeCatalog catalog;
-  /// Null in this version: encode, reconstruct and generate then answer
-  /// not_implemented after checking the request.
+  /// The forward pass (the CPU reference in this version). When null,
+  /// encode, reconstruct and generate answer not_implemented after checking
+  /// the request (engine_missing says why).
   std::unique_ptr<ResidualEngine> engine;
   std::string engine_missing;  ///< Why there is no engine.
   std::vector<TokenId> stop_tokens;

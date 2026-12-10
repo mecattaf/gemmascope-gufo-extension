@@ -1,0 +1,65 @@
+{
+ "seed": 20261210,
+ "prompt_ids": [
+  2,
+  9,
+  61,
+  173,
+  212,
+  54,
+  31,
+  128,
+  142,
+  76,
+  154,
+  127,
+  82,
+  89,
+  213,
+  55,
+  185,
+  55,
+  136,
+  195
+ ],
+ "greedy_ids": [
+  195,
+  195,
+  195,
+  195,
+  195,
+  195,
+  195,
+  195,
+  195,
+  195,
+  195,
+  195
+ ],
+ "steer_layer": 1,
+ "steer_token": 77,
+ "steered_greedy_ids": [
+  77,
+  77,
+  77,
+  77,
+  77,
+  77,
+  77,
+  77,
+  77,
+  77,
+  77,
+  77
+ ],
+ "stop_ids": [
+  1
+ ],
+ "versions": {
+  "python": "3.13.16",
+  "torch": "2.14.1",
+  "transformers": "5.17.0",
+  "numpy": "2.5.3"
+ },
+ "precision": "BF16 weights on disk, float32 reload, eager attention, CPU"
+}
