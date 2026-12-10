@@ -109,6 +109,7 @@ int main() {
   Value tok = Value::object();
   tok["op"] = "tokenize";
   tok["messages"] = Chat("What is the capital of France?");
+  tok["add_generation_prompt"] = true;  // as the frozen prompt
   const Value tokenized = call(*runner, tok);
   Expect(Ints(*tokenized.find("token_ids")) == Ints(*capital->find("token_ids")),
          "tokenize: the reference ids of 'capital'");
@@ -117,6 +118,7 @@ int main() {
   Value enc = Value::object();
   enc["op"] = "encode";
   enc["messages"] = Chat("What is the capital of France?");
+  enc["add_generation_prompt"] = true;  // as the frozen prompt
   enc["layer"] = 12;
   enc["l0"] = "small";
   enc["top_k"] = 16;
@@ -155,6 +157,7 @@ int main() {
   Value rec = Value::object();
   rec["op"] = "reconstruct";
   rec["messages"] = Chat("What is the capital of France?");
+  rec["add_generation_prompt"] = true;  // as the frozen prompt
   rec["layer"] = 12;
   rec["l0"] = "small";
   const Value reconstructed = call(*runner, rec);

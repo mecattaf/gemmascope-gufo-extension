@@ -50,10 +50,15 @@ An SAE is named by `site`/`layer`/`width`/`l0`, the release's folder name
 only.
 
 **Steering.** For each layer named in `steer`, the provider adds
-`sum(alpha * W_dec[feature])` (the decoder rows of the named SAEs) to the
-residual stream at that layer's output, on every position (`all`) or on
-generated positions only (`generated`). Vectors that sum to zero (for
-example `alpha` 0) are dropped; with none left the request runs unsteered.
+`sum(alpha * W_dec[feature])` (the decoder rows of the named SAEs, summed in
+double and rounded once to float32) to the residual stream at that layer's
+output (`model.layers.N.output`, before layer N+1 reads it), on every
+position (`all`) or on generated positions only (`generated`). A generated
+position is a row whose input token the model generated, so with
+`generated` the first new token is still predicted from the unsteered
+prompt. Vectors that sum to zero (for example `alpha` 0) are dropped; with
+none left the request runs the unsteered path, so `alpha` 0 gives exactly
+the unsteered tokens (cpu-tested, docs/EVALUATION.md).
 
 ## Responses
 
@@ -95,5 +100,9 @@ Request errors are `std::invalid_argument`, which gufo answers with HTTP 400
 | `too_long` | the prompt exceeds the context (`--context`, at most the model's) or leaves no room to generate |
 
 Other failures are server errors (HTTP 500 `decision_failed`), among them
-`not_implemented: ...` from version 0.0.x for `encode`, `reconstruct` and
-`generate`, which have no forward pass yet.
+`not_implemented: ...` for `encode`, `reconstruct` and `generate` when the
+build has no engine for the model: this version's only engine is the CPU
+reference, which refuses models above 2 B parameters (the 27B answers
+`not_implemented: the CPU reference holds float32 weights and takes at most
+2000M parameters; this model has 27009M (it needs the GPU executor, not
+written yet)`). `list` and `tokenize` work for every model.

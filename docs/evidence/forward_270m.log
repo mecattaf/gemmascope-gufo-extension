@@ -1,0 +1,134 @@
+PASS  config and tokenizer load ()
+PASS  source: model.safetensors opens ()
+PASS  weights: 270M loads as float32 in 49.6 s ()
+PASS  captures: residuals.safetensors opens ()
+INFO  sky                   15 tokens  0.16 s  layer-12 min cos 1.000000
+INFO  capital               16 tokens  0.13 s  layer-12 min cos 1.000000
+INFO  system_brief          24 tokens  0.16 s  layer-12 min cos 1.000000
+INFO  multi_turn            30 tokens  0.18 s  layer-12 min cos 1.000000
+INFO  code                  22 tokens  0.15 s  layer-12 min cos 1.000000
+INFO  math                  44 tokens  0.25 s  layer-12 min cos 1.000000
+INFO  french                22 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  german                22 tokens  0.13 s  layer-12 min cos 1.000000
+INFO  spanish               20 tokens  0.12 s  layer-12 min cos 1.000000
+INFO  chinese               17 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  japanese              17 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  korean                16 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  arabic                12 tokens  0.08 s  layer-12 min cos 1.000000
+INFO  hindi                 12 tokens  0.07 s  layer-12 min cos 1.000000
+INFO  russian               16 tokens  0.09 s  layer-12 min cos 1.000000
+INFO  greek                 15 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  emoji                 21 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  whitespace            10 tokens  0.08 s  layer-12 min cos 1.000000
+INFO  inner_whitespace      25 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  unicode_space         14 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  parts                 12 tokens  0.08 s  layer-12 min cos 1.000000
+INFO  system_parts          15 tokens  0.13 s  layer-12 min cos 1.000000
+INFO  empty_user             6 tokens  0.05 s  layer-12 min cos 1.000000
+INFO  special_literal       24 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  url_numbers           65 tokens  0.16 s  layer-12 min cos 1.000000
+INFO  json_text             36 tokens  0.21 s  layer-12 min cos 1.000000
+INFO  markdown              24 tokens  0.17 s  layer-12 min cos 1.000000
+INFO  long_dialogue         70 tokens  0.17 s  layer-12 min cos 1.000000
+INFO  repeated_chars        14 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  mixed_scripts         30 tokens  0.18 s  layer-12 min cos 1.000000
+INFO  instruction           23 tokens  0.16 s  layer-12 min cos 1.000000
+INFO  long_600            1802 tokens  4.27 s  layer-12 min cos 1.000000
+INFO  long_1500           3782 tokens  9.50 s  layer-12 min cos 1.000000
+INFO  photosynthesis        19 tokens  0.13 s  layer-12 min cos 1.000000
+INFO  haiku                 17 tokens  0.12 s  layer-12 min cos 1.000000
+INFO  translate             21 tokens  0.12 s  layer-12 min cos 1.000000
+INFO  riddle                19 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  recipe                19 tokens  0.12 s  layer-12 min cos 1.000000
+INFO  history               24 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  physics               18 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  advice                25 tokens  0.16 s  layer-12 min cos 1.000000
+INFO  sql                   23 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  regex                 31 tokens  0.19 s  layer-12 min cos 1.000000
+INFO  refusal_probe         16 tokens  0.09 s  layer-12 min cos 1.000000
+INFO  sentiment             26 tokens  0.15 s  layer-12 min cos 1.000000
+INFO  list_format           22 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  assistant_prefill     23 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  three_turns           41 tokens  0.23 s  layer-12 min cos 1.000000
+INFO  system_only_style     23 tokens  0.15 s  layer-12 min cos 1.000000
+INFO  portuguese            19 tokens  0.12 s  layer-12 min cos 1.000000
+INFO  turkish               19 tokens  0.13 s  layer-12 min cos 1.000000
+INFO  vietnamese            17 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  thai                  20 tokens  0.12 s  layer-12 min cos 1.000000
+INFO  hebrew                15 tokens  0.10 s  layer-12 min cos 1.000000
+INFO  swahili               24 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  code_review           64 tokens  0.33 s  layer-12 min cos 1.000000
+INFO  csv                   33 tokens  0.20 s  layer-12 min cos 1.000000
+INFO  numbers_only          65 tokens  0.14 s  layer-12 min cos 1.000000
+INFO  punctuation           28 tokens  0.15 s  layer-12 min cos 1.000000
+INFO  single_char           10 tokens  0.08 s  layer-12 min cos 1.000000
+INFO  long_sentence        139 tokens  0.31 s  layer-12 min cos 1.000000
+INFO  long_2500           5306 tokens  14.19 s  layer-12 min cos 1.000000
+INFO  long_story_2000     2050 tokens  4.96 s  layer-12 min cos 1.000000
+INFO  long_dialogue_1100   862 tokens  2.07 s  layer-12 min cos 1.000000
+PASS  token ids: 64/64 prompts equal the reference (hard gate)
+PASS  a prompt crosses the 512-token sliding window (5306 tokens)
+PASS  layer 0 residual cosine over 15331 tokens: min 1 (long_2500 token 216), mean 1, 0 below 0.999, max rel err 3.35e-06
+PASS  layer 1 residual cosine over 15331 tokens: min 1 (long_1500 token 387), mean 1, 0 below 0.999, max rel err 1.82e-06
+PASS  layer 2 residual cosine over 15331 tokens: min 1 (thai token 6), mean 1, 0 below 0.999, max rel err 2.72e-06
+PASS  layer 3 residual cosine over 15331 tokens: min 1 (long_1500 token 3118), mean 1, 0 below 0.999, max rel err 4.26e-06
+PASS  layer 4 residual cosine over 15331 tokens: min 1 (long_600 token 1472), mean 1, 0 below 0.999, max rel err 5.61e-05
+PASS  layer 5 residual cosine over 15331 tokens: min 1 (long_600 token 1256), mean 1, 0 below 0.999, max rel err 0.000284
+PASS  layer 6 residual cosine over 15331 tokens: min 1 (long_2500 token 1718), mean 1, 0 below 0.999, max rel err 0.000353
+PASS  layer 7 residual cosine over 15331 tokens: min 1 (long_600 token 1231), mean 1, 0 below 0.999, max rel err 0.00114
+PASS  layer 8 residual cosine over 15331 tokens: min 1 (long_2500 token 3656), mean 1, 0 below 0.999, max rel err 0.00122
+PASS  layer 9 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.00106
+PASS  layer 10 residual cosine over 15331 tokens: min 1 (long_2500 token 3051), mean 1, 0 below 0.999, max rel err 0.000864
+PASS  layer 11 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.000763
+PASS  [SAE layer] layer 12 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.000717
+PASS  layer 13 residual cosine over 15331 tokens: min 1 (long_1500 token 996), mean 1, 0 below 0.999, max rel err 0.000637
+PASS  layer 14 residual cosine over 15331 tokens: min 1 (long_1500 token 996), mean 1, 0 below 0.999, max rel err 0.00066
+PASS  layer 15 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.000666
+PASS  layer 16 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.000839
+PASS  layer 17 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.00219
+PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: top-16 Jaccard mean 1 (min 0.882, 2 tokens below 0.99)
+PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: per-prompt FVU max abs diff 3.45e-06 (long_600)
+PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: per-prompt mean L0 max rel diff 5.58e-06 (long_story_2000)
+INFO  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: 1 tokens with another active set (near-threshold ids excluded)
+PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: top-16 Jaccard mean 1 (min 1, 0 tokens below 0.99)
+PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: per-prompt FVU max abs diff 5.4e-06 (long_600)
+PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: per-prompt mean L0 max rel diff 1.34e-05 (long_2500)
+INFO  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: 1 tokens with another active set (near-threshold ids excluded)
+INFO  argmax equal on 1190/1190 rows of prompts with at most 64 tokens
+PASS  engine: CreateEngine opens the 270M ()
+INFO  greedy sky              equal (common prefix 32 of 32)
+INFO  greedy capital          equal (common prefix 9 of 9)
+INFO  greedy system_brief     equal (common prefix 26 of 26)
+INFO  greedy multi_turn       equal (common prefix 2 of 2)
+INFO  greedy code             equal (common prefix 32 of 32)
+INFO  greedy math             equal (common prefix 32 of 32)
+INFO  greedy french           equal (common prefix 32 of 32)
+INFO  greedy german           equal (common prefix 32 of 32)
+INFO  greedy instruction      equal (common prefix 15 of 15)
+INFO  greedy photosynthesis   equal (common prefix 32 of 32)
+INFO  greedy haiku            equal (common prefix 20 of 20)
+INFO  greedy continuations equal: 11/11
+OK (0 failures)
+	Command being timed: "/var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_forward_270m_test"
+	User time (seconds): 638.82
+	System time (seconds): 3.36
+	Percent of CPU this job got: 240%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:26.97
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3233112
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 56
+	Minor (reclaiming a frame) page faults: 899140
+	Voluntary context switches: 936942
+	Involuntary context switches: 14513
+	Swaps: 0
+	File system inputs: 3860152
+	File system outputs: 104
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

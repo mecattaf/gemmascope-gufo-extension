@@ -8,13 +8,16 @@ greedy generation steered along SAE feature directions. It is a `decision`
 provider (`gemmascope-sae`) served at `/v1/systemone` by `gufo decide` and
 `gufo serve decision`.
 
-**Status: version 0.0.1 has no Gemma 3 forward pass yet.** The SAE library,
-the request contract, the Gemma 3 configuration, tokenizer and chat template
-are implemented and tested on the CPU; `list` and `tokenize` work;
-`encode`, `reconstruct` and `generate` validate the request and then answer
-`not_implemented` (a server error). The forward pass (a CPU reference, then a
-HIP executor adapted from the gemma4 extension) is the next step. Nothing in
-this repository has run on a GPU. See [docs/STATUS.md](docs/STATUS.md).
+**Status: version 0.0.2 runs on the CPU, for the test tier only.** Its
+engine is a scalar Gemma 3 reference forward (double accumulation, float32
+weights, transferred from the gemma4 extension's `reference.cpp`): every op
+of the contract works end to end on `gemma-scope-2-270m-it`, matching the
+transformers FP32 reference (docs/EVALUATION.md, T1). It refuses models
+above 2 B parameters, so the 27B entry answers `list` and `tokenize` but
+`encode`, `reconstruct` and `generate` report `not_implemented` until the
+HIP executor exists (not written yet). Nothing in this repository has run on
+a GPU, and the 27B base has never been loaded. See
+[docs/STATUS.md](docs/STATUS.md).
 
 - **gufo version:** 0.41.0 (`06aea4c2`), extension API 0.3.76 or newer
 - **Models:** `gemma-scope-2-27b-it` (Gemma 3 27B IT + Gemma Scope 2 27B
@@ -71,7 +74,13 @@ In a gufo source tree (as the in-tree extension build does) or with
 model-backed ones skip (exit 77) unless `GUFO_GEMMASCOPE_MODEL`,
 `GUFO_GEMMASCOPE_SAE_DIR` and `GUFO_GEMMASCOPE_CAPTURES` name the 270M
 checkpoint, its SAE folder and a capture made by
-`tools/reference/capture_270m.py`.
+`tools/reference/capture_270m.py`. `gemmascope.reference_tiny` checks the
+forward pass without any download (a random tiny Gemma 3 and its
+transformers outputs are in `tests/fixtures/tiny_gemma3`).
+
+The CPU engine is a reference, not a fast path: it holds float32 weights
+(1.1 GB for the 270M) and runs scalar double-precision loops on up to 8
+threads.
 
 ```sh
 ctest --test-dir <build> -L cpu -R '^gemmascope\.'
@@ -81,7 +90,7 @@ ctest --test-dir <build> -L cpu -R '^gemmascope\.'
 
 MIT (LICENSE). Adapted from
 [franzmoca/gemma4-gufo-extension](https://github.com/franzmoca/gemma4-gufo-extension)
-(layout, test helper) and
+(layout, test helper, the scalar reference forward) and
 [ConjunctionCreature/pplx-decider-gufo-extension](https://github.com/ConjunctionCreature/pplx-decider-gufo-extension)
 (decision provider), and gufo's Gemma tokenizer; see NOTICE and UPSTREAM.md.
 Gemma 3 weights are under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms);

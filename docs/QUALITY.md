@@ -1,0 +1,32 @@
+# Qualification evidence
+
+Version 0.0.2, 2026-12-10. What was measured, on what, and what was not.
+Pins, environment and the full claim list with evidence labels are in
+[STATUS.md](STATUS.md); gate definitions in [EVALUATION.md](EVALUATION.md).
+Everything below ran on the CPU of the build host (AMD Strix Halo, no GPU
+device visible). Nothing has run on a GPU or NPU, and the 27B base has never
+been loaded.
+
+| Gate | Result | Label |
+| --- | --- | --- |
+| T0: SAE library vs numpy (synthetic SAE and affine transcoder) | identical active sets, activations and x_hat within 1e-5 | cpu-tested |
+| T1 front end: template and token ids vs transformers on 64 frozen prompts | 64/64 equal | cpu-tested |
+| T1 SAE library on the captured layer-12 residuals (15,331 tokens, both SAEs) | bit-identical activations, top-16 Jaccard 1.0 on every token | cpu-tested |
+| Forward, no weights: CPU reference vs transformers FP32 on a seeded random tiny Gemma 3 (GQA, query width != hidden, window crossed, linear RoPE, BF16 on disk) | residuals of every layer and logits within 3.1e-7 relative, argmax 20/20 rows, 12/12 greedy tokens, steered residuals within 1.9e-7, steered greedy equal | cpu-tested |
+| Forward, T1: CPU reference vs the 270M transformers FP32 capture, every token of 64 prompts (15 to 5,306 tokens; five cross the 512-token window), all 18 layers | min per-token residual cosine 0.99999993 at layer 12 and 0.99999949 at worst (layer 17); 0 of 15,331 tokens below 0.999 at any layer; max relative error 7.2e-4 at layer 12, 2.2e-3 at layer 17 | cpu-tested |
+| T1 SAE on our layer-12 residuals vs the reference features | top-16 Jaccard mean 0.999985 (medium; min 0.88 on 2 tokens) and 1.0 (small); per-prompt FVU within 5.4e-6, mean L0 within 1.4e-5 relative; 1 token per SAE with another active set outside the near-threshold ids | cpu-tested |
+| Logits | argmax equal on 1,190/1,190 rows of the 55 prompts of at most 64 tokens | cpu-tested |
+| Greedy generation | 11/11 continuations (up to 32 tokens) equal transformers `generate` token for token | cpu-tested |
+| Steering identity | alpha 0 gives exactly the unsteered greedy tokens (contract, apply_to all and generated; and an explicit zero vector through the engine) | cpu-tested |
+| Steering delta | alpha x W_dec[161] at layer 12 moves the layer-12 tap by the vector within 2.4e-5 (alpha 100) and 2.7e-7 (alpha 2000) relative on every token; layer 11 bit-identical, layer 13 changed | cpu-tested |
+| End to end through gufo (installed module, deployed gufo 0.41.0, CPU, no GPU device) | `gufo decide --jsonl`: 8 valid requests answered, the 9th refused (`sae_not_found`, exit 2); `gufo serve decision`: HTTP 200 on the 8 with bodies equal to `gufo decide`'s, HTTP 400 on the 9th; `gemmascope-sae: available` | cpu-tested (`docs/evidence/smoke_270m/`) |
+
+Speed is not a goal of the CPU reference: the 64-prompt pass took 56 s of
+forward time on 12 threads (5,306 tokens: 14 s), plus 50 s to read the BF16
+checkpoint from NFS into float32; peak RSS 3.2 GB (measured,
+`docs/evidence/forward_270m.log`).
+
+The match is a fidelity result against transformers FP32, the same oracle
+the frozen captures come from. It says the reference implements Gemma 3 as
+transformers does, including its float32 RoPE angles; it says nothing about
+GPU kernels (T3), the 27B (T4) or what any SAE feature means.

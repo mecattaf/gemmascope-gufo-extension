@@ -1,7 +1,7 @@
 # Evaluation plan and frozen inputs
 
 Tiers follow the design (T0-T4). Gates marked "this version" are enforced
-by CTest now; the others wait for the forward pass (wave 2) or the GPU.
+by CTest now; the others wait for the 1B weights or the GPU.
 
 ## T0: SAE math, no model (this version)
 
@@ -17,7 +17,7 @@ single-threaded. Plus hand-built edge cases: z equal to the threshold is
 inactive, top-k ties go to the lower id, wrong shapes are refused, masks
 select the aggregated tokens.
 
-## T1: Gemma 3 270M IT + Gemma Scope 2 270M, layer 12 (partly this version)
+## T1: Gemma 3 270M IT + Gemma Scope 2 270M, layer 12 (this version)
 
 Inputs, verified by sha256 against the library-fetch manifests before every
 capture:
@@ -60,20 +60,74 @@ Gates now (`gemmascope.model_270m`, `gemmascope.tokenizer_model`):
 | L0 mean per prompt | equal |
 | Tokenizer vs `tokenizers` on rendered prompts and 24 edge strings, both directions | all equal |
 
-Gates for wave 2 (our forward pass vs the reference): token ids exact;
-residual cosine per token >= 0.999 at every layer; top-16 Jaccard >= 0.99;
-FVU abs diff <= 0.005; L0 mean within 2%; argmax agreement and greedy
-continuations reported.
+### T1 forward gates (`gemmascope.forward_270m`, this version)
 
-## T2: Gemma 3 1B tier (wave 2)
+Our scalar CPU reference forward (`src/reference.cpp`, docs/GEMMA3-SEMANTICS.md)
+runs every frozen prompt from the captured token ids, with taps on all 18
+layers, and is compared with the capture:
+
+| Gate | Threshold |
+| --- | --- |
+| Token ids from our template and tokenizer equal the captured ids (hard gate) | 64/64 prompts |
+| Per-token residual cosine at the SAE layer (12), every token of every prompt, BOS included | min >= 0.999 |
+| Per-token residual cosine at every other layer | reported, and held to the same min >= 0.999 |
+| Top-16 feature ids per token, our layer-12 residual through the C++ SAE vs the numpy reference on the captured residual, near-threshold ids of the reference excluded from both sets | mean Jaccard over all 15,331 tokens >= 0.99 (min and the count below 0.99 reported) |
+| FVU per prompt (BOS/EOS/PAD masked) | abs diff <= 0.005 |
+| Mean L0 per prompt (masked) | within 2% |
+| A prompt longer than the 512-token sliding window | yes (5 prompts of 862 to 5,306 tokens) |
+| Argmax of every row of prompts with at most 64 tokens; the 11 greedy continuations (32 tokens, stop at ids 1/106) | reported, not gated |
+
+The Jaccard gate is read as a mean over tokens: per token, a single rank
+swap at the 16th place gives 15/17 = 0.88, and features whose activations
+tie within float rounding at that rank are not boundary ties of the
+threshold kind the reference records. The per-token minimum is reported
+next to it.
+
+The forward also has a no-weights gate (`gemmascope.reference_tiny`, run in
+every CTest pass): a seeded random tiny Gemma 3 (`tools/reference/tiny_gemma3.py`;
+query width 128 vs hidden 64, 4 heads on 2 KV heads, query_pre_attn_scalar
+24, a 6-token window crossed by a 20-token prompt, linear x8 RoPE on the
+global layer, random (1 + w) norms, BF16 on disk) against transformers 5.17.0
+FP32: residuals of all layers and logits within 1e-5 relative (min cosine
+0.999999), argmax on every row and 12 greedy tokens equal; chunked prefill
+and thread count bit-identical; the size guard refuses the 27B config before
+any read.
+
+### Steering (`gemmascope.e2e_270m`, `gemmascope.reference_tiny`, this version)
+
+| Test | Gate |
+| --- | --- |
+| `alpha` 0 through the contract (dropped there), apply_to `all` and `generated` | token ids equal the unsteered greedy run exactly (hard gate) |
+| An explicit zero vector through the engine (not dropped) | token ids, and on the tiny model every layer's residual, equal the unsteered run exactly |
+| `alpha` > 0 at layer L on the 270M (alpha 100 and 2000, feature from the encode of ' France') | layer-L tap moves by `alpha * W_dec[f]` within 1e-3 relative on every token; layer L-1 bit-identical; layer L+1 changed |
+| Tiny model, against transformers with a forward hook adding the same vector | steered residuals of every layer within 1e-5 relative, 12 steered greedy tokens equal |
+| Recorded example | an alpha sweep on one feature, transcript in docs/STATUS.md; no semantic gate |
+
+Layer-12 residual norms of the 270M are about 1.2e4 (BOS about 1e5) and
+the decoder rows have unit norm, so alphas in the hundreds barely move the
+model; at alpha 1 the float32 rounding of `x + v` is itself about 3e-3 of
+`|v|` on the BOS row, which is why the delta gate uses alpha >= 100.
+
+### End to end (`tools/smoke/smoke_270m.sh`)
+
+The installed module (SDK route, `gufo extension install`) under the
+deployed gufo 0.41.0: `gufo decide --jsonl` and `gufo serve decision` with
+one POST per request of `tools/smoke/requests_270m.jsonl` (list, tokenize,
+encode, reconstruct, generate, generate with alpha 0, a steered generate and
+a request error), on the CPU with no GPU device visible. The transcript is
+kept in `docs/evidence/smoke_270m/`; results in docs/STATUS.md and
+docs/QUALITY.md.
+
+## T2: Gemma 3 1B tier (not run)
 
 Same as T1 on google/gemma-3-1b-it + google/gemma-scope-2-1b-it, when
-acquired.
+acquired (not acquired; the CPU reference accepts it: 1.0 B parameters is
+under its 2 B limit).
 
 ## T3, T4: GPU (not run)
 
 T3: HIP executor vs CPU reference at 270M/1B (residual cosine >= 0.995,
-Jaccard >= 0.95, FVU diff <= 0.01). T4: 27B, layers 16/31/40/53, 16k and
+Jaccard >= 0.95, FVU diff <= 0.01); the HIP executor is not written yet. T4: 27B, layers 16/31/40/53, 16k and
 65k SAEs, against a transformers BF16 capture (55 GB of weights do not fit
 the 12 GiB CPU budget; a GPU capture or a layer-sliced CPU capture is
 needed), 128 sequences labelled a smoke test. Nothing here has run on a GPU.

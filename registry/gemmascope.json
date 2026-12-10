@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "gemmascope",
+  "description": "Gemma Scope 2 sparse autoencoders on Gemma 3 IT (27B, with a 270M test tier): per-token SAE features, reconstruction FVU and greedy generation steered along SAE feature directions, as a decision provider at /v1/systemone",
+  "homepage": "https://github.com/mecattaf/gemmascope-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@mecattaf"
+  ],
+  "source": "https://github.com/mecattaf/gemmascope-gufo-extension",
+  "releases": [
+    {
+      "version": "0.0.2",
+      "revision": "FILL-AT-RELEASE-40-hex-commit",
+      "digest": "sha256:FILL-AT-RELEASE-tools-registry.py-digest",
+      "api_version": ">= 0.3.76",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "DRAFT, not submitted. Not a releasable state: the only engine is the scalar CPU reference (test tiers up to 2 B parameters); the 27B needs the HIP executor, which is not written yet. Built against gufo 0.41.0 (06aea4c2, API 0.3.76) on Linux; CPU-tested only, never run on a GPU."
+    }
+  ]
+}

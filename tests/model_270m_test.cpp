@@ -9,7 +9,8 @@
 // Needs GUFO_GEMMASCOPE_MODEL (google/gemma-3-270m-it), GUFO_GEMMASCOPE_SAE_DIR
 // (google/gemma-scope-2-270m-it) and GUFO_GEMMASCOPE_CAPTURES (the capture
 // folder: residuals.safetensors, captures.json); skips (77) without them.
-// The forward pass itself (residuals from our engine) is wave 2.
+// The forward pass itself (residuals from our engine) is gated by
+// tests/forward_270m_test.cpp.
 #include <gufo/ext/safetensors.hpp>
 
 #include <algorithm>
