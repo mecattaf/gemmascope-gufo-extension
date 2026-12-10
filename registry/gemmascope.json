@@ -17,13 +17,13 @@
   "releases": [
     {
       "version": "0.1.0",
-      "revision": "e1b3138d244b7871fee8454b761bfc97895b610c",
-      "digest": "sha256:48297362ff42a146572f684c891184f532971e713e6cefd56c0811e6edfe385a",
+      "revision": "24c7076ea3272c2256577eca1aed8202e98b0b1e",
+      "digest": "sha256:038dbd8fb439f4484b77d9a95eab398dec34a5ef6d67cb5a58cac8d13d1df851",
       "api_version": ">= 0.3.76",
       "platforms": [
         "linux"
       ],
-      "notes": "DRAFT, not submitted. Names the commit with the 0.1.0 review fixes and the rerun evidence (code unchanged since a0b1747). Not a releasable state: the HIP executor for the 27B compiles for gfx1151 and has never run; the GPU gates of docs/HARDWARE.md (270M parity, 27B load and headroom, 27B parity, steering, throughput) are owed. The CPU reference (bases up to 2 B parameters) passes T1 at 270M. Built against gufo 0.41.0 (06aea4c2, API 0.3.76) on Linux; CPU-tested only."
+      "notes": "DRAFT, not submitted. Names the commit with the fixes of the second 0.1.0 review (the --engine help, the official 27B config as a fixture, one steering rounding for both engines, placeholders for host paths). Not a releasable state: the HIP executor for the 27B compiles for gfx1151 and has never run; the GPU gates of docs/HARDWARE.md (270M parity, 27B load and headroom, 27B parity, steering, throughput) are owed. The CPU reference (bases up to 2 B parameters) passes T1 at 270M. Built against gufo 0.41.0 (06aea4c2, API 0.3.76) on Linux; CPU-tested only."
     }
   ]
 }
