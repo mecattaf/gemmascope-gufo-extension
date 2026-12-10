@@ -1,45 +1,47 @@
 Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
       Start 213: gemmascope.sae
- 1/13 Test #213: gemmascope.sae ...................   Passed    0.10 sec
+ 1/14 Test #213: gemmascope.sae ...................   Passed    0.04 sec
       Start 214: gemmascope.contract
- 2/13 Test #214: gemmascope.contract ..............   Passed    0.03 sec
+ 2/14 Test #214: gemmascope.contract ..............   Passed    0.03 sec
       Start 215: gemmascope.config
- 3/13 Test #215: gemmascope.config ................   Passed    0.04 sec
+ 3/14 Test #215: gemmascope.config ................   Passed    0.03 sec
       Start 216: gemmascope.chat_template
- 4/13 Test #216: gemmascope.chat_template .........   Passed    0.04 sec
+ 4/14 Test #216: gemmascope.chat_template .........   Passed    0.04 sec
       Start 217: gemmascope.tokenizer
- 5/13 Test #217: gemmascope.tokenizer .............   Passed    0.04 sec
+ 5/14 Test #217: gemmascope.tokenizer .............   Passed    0.03 sec
       Start 218: gemmascope.tokenizer_model
- 6/13 Test #218: gemmascope.tokenizer_model .......   Passed    1.61 sec
+ 6/14 Test #218: gemmascope.tokenizer_model .......   Passed    1.40 sec
       Start 219: gemmascope.runner
- 7/13 Test #219: gemmascope.runner ................   Passed    0.09 sec
+ 7/14 Test #219: gemmascope.runner ................   Passed    0.08 sec
       Start 220: gemmascope.model_270m
- 8/13 Test #220: gemmascope.model_270m ............   Passed   33.03 sec
+ 8/14 Test #220: gemmascope.model_270m ............   Passed   37.10 sec
       Start 221: gemmascope.reference_tiny
- 9/13 Test #221: gemmascope.reference_tiny ........   Passed    0.06 sec
+ 9/14 Test #221: gemmascope.reference_tiny ........   Passed    0.04 sec
+      Start 222: gemmascope.forward_270m
+10/14 Test #222: gemmascope.forward_270m ..........   Passed  123.01 sec
       Start 223: gemmascope.e2e_270m
-10/13 Test #223: gemmascope.e2e_270m ..............   Passed   19.20 sec
+11/14 Test #223: gemmascope.e2e_270m ..............   Passed   17.79 sec
       Start 224: gemmascope.weight_map
-11/13 Test #224: gemmascope.weight_map ............   Passed    0.53 sec
+12/14 Test #224: gemmascope.weight_map ............   Passed    0.51 sec
       Start 225: gemmascope.plan
-12/13 Test #225: gemmascope.plan ..................   Passed    0.04 sec
+13/14 Test #225: gemmascope.plan ..................   Passed    0.04 sec
       Start 228: gemmascope.schemas
-13/13 Test #228: gemmascope.schemas ...............   Passed    0.06 sec
+14/14 Test #228: gemmascope.schemas ...............   Passed    0.05 sec
 
-100% tests passed out of 13
+100% tests passed out of 14
 
 Label Time Summary:
 chat_template     =   0.04 sec*proc (1 test)
-config            =   0.04 sec*proc (1 test)
-contract          =  19.38 sec*proc (4 tests)
-cpu               =  54.87 sec*proc (13 tests)
-external-model    =  54.37 sec*proc (4 tests)
-gemmascope        =  54.87 sec*proc (13 tests)
-quality           =  33.03 sec*proc (1 test)
-reference         =  19.27 sec*proc (2 tests)
-sae               =  33.22 sec*proc (3 tests)
-steering          =  19.24 sec*proc (2 tests)
-tokenization      =   1.64 sec*proc (2 tests)
-weights           =   0.57 sec*proc (2 tests)
+config            =   0.03 sec*proc (1 test)
+contract          =  17.96 sec*proc (4 tests)
+cpu               = 180.20 sec*proc (14 tests)
+external-model    = 179.81 sec*proc (5 tests)
+gemmascope        = 180.20 sec*proc (14 tests)
+quality           = 160.11 sec*proc (2 tests)
+reference         = 140.84 sec*proc (3 tests)
+sae               =  37.22 sec*proc (3 tests)
+steering          =  17.83 sec*proc (2 tests)
+tokenization      =   1.44 sec*proc (2 tests)
+weights           =   0.55 sec*proc (2 tests)
 
-Total Test time (real) =  54.95 sec
+Total Test time (real) = 180.23 sec

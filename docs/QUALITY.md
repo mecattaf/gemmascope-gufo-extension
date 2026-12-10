@@ -35,4 +35,8 @@ The match is a fidelity result against transformers FP32, the same oracle
 the frozen captures come from. It says the reference implements Gemma 3 as
 transformers does, including its float32 RoPE angles; it says nothing about
 GPU kernels (T3), the 27B (T4) or what any SAE feature means. The end-to-end
-row is from version 0.0.2 (CPU engine); it was not repeated with 0.1.0.
+row is from version 0.0.2 (CPU engine); it was not repeated with 0.1.0. The
+T1 gates were rechecked at 0.1.0, after the reference moved onto the shared
+weight map: `forward_270m`, `model_270m` and `e2e_270m` pass
+(`docs/evidence/ctest_cpu_0.1.0.log`); the numbers above are from the 0.0.2
+run, which printed them.
