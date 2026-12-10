@@ -3,8 +3,12 @@
 The gufo-extension registry's pull-request template and REVIEW.md
 checklist, with this repository's answers. Written from a read-only scoping
 summary of that registry (its section 1.4 and the reviewers' notes on
-earlier entries); the registry's own files were not changed. Nothing has
-been submitted: the entry is a draft (`gemmascope.json`, README.md here).
+earlier entries), then rechecked read-only against the registry at
+`8790aee`. That commit (#71) requires the catalogue fields `base_model`,
+`quantization`, `drafting` and `image_input` in every entry and adds them to
+the template and the checklist. The registry's own files were not changed.
+Nothing has been submitted: the entry is a draft (`gemmascope.json`,
+README.md here).
 
 ## Pull-request template
 
@@ -17,6 +21,7 @@ been submitted: the entry is a draft (`gemmascope.json`, README.md here).
 | Model weight licences and how users obtain them | Gemma 3 base: Gemma Terms of Use, gated on Hugging Face (accept the terms, then `gufo model install`); Gemma Scope 2 SAEs: CC-BY-4.0, ungated. `models[].license` is `gemma AND cc-by-4.0`. Weights are never bundled |
 | Model sources | official Google repositories only (google/gemma-3-27b-it@005ad340, google/gemma-scope-2-27b-it@5c58dd4c, google/gemma-3-270m-it@ac82b4e8, google/gemma-scope-2-270m-it@49801301); every component pinned per folder with explicit file names (no glob) and every file's size and sha256 in `models.lock.json`, which passes gufo's `tools/models/lock.py --check` and equals the acquisition receipts. The bases this repository was tested with were fetched from pinned ungated mirrors (the official gated repositories refused the build host's token) with every sha256 proven equal to the official files; UPSTREAM.md names the mirrors |
 | Maintainers agree to be contacted | `@mecattaf` (repository owner) |
+| `base_model`, `quantization`, `drafting`, `image_input` (and `variant_of`) describe what this release serves | `base_model` "Gemma Scope 2" (the Gemma Scope 2 SAEs over Gemma 3 IT, 27B, with the 270M test tier); `quantization` ["BF16"] (the official BF16 safetensors of the base, as README names them; the SAE parameters are float32 as Google releases them, not a quantization choice; the HIP executor converts the BF16 weights to binary16 on the device); `drafting` [] (no `speculative` provider in `extension.json`; `generate` is greedy without drafting); `image_input` false (text only; the 27B's vision tower is never read); no `variant_of` (no core extension or entry serves this model) |
 | Builds with `gufo extension install <source>@<commit>` | in-tree build and SDK install (`gufo extension install <dir>`) on Linux with gufo 0.41.0 (`06aea4c2`, API 0.3.76), gfx1151 HIP toolchain; install by URL at the release commit not yet done |
 | Evidence | docs/STATUS.md (labelled claims), docs/QUALITY.md, docs/EVALUATION.md; CPU tests only. **The HIP executor has never run**; docs/HARDWARE.md lists the GPU gates still owed |
 | `index.json` regenerated, `check` passes | registry side, at submission |
@@ -34,6 +39,7 @@ been submitted: the entry is a draft (`gemmascope.json`, README.md here).
 | Public surface only | `<gufo/ext/...>` headers and `gufo_ext_runtime`, `gufo_ext_core`, `gufo_ext_hip` targets. Experimental headers, disclosed: `experimental/weight_upload.hpp`, `experimental/managed_alloc.hpp`, `experimental/hip_utils.hpp` (HIP target only). No `families/` header, no `gufo::qwen_family`, no hipBLAS(Lt) | `grep '#include <gufo'` |
 | Libraries declared | only Gufo's own targets and `Threads::Threads`; no `packages` needed | `extension.cmake` |
 | Truthful metadata | one provider `gemmascope-sae` (decision; keys `safetensors:gemma3`, `safetensors:gemma3_text`; model ids `gemma-scope-2-27b-it`, `gemma-scope-2-270m-it`, not used by other entries known to us); options `--sae-dir`, `--engine`; targets as built; `models[]` components equal the lock | `extension.json`, `models.lock.json` |
+| Truthful catalogue fields | as in the template row above; they match README and `extension.json` | the registry's `validate()` and `drafting_error()` at `8790aee`, run on the entry without adding it: no errors, no warnings |
 | `api_version` | floor `>= 0.3.76`, no upper bound (a gufo 0.41.0 client rejects a bounded entry); the experimental headers make that a reviewer note, as on earlier entries | README |
 | Weights not bundled | yes | |
 | Maintainer reachable, tie to source owner | `@mecattaf` owns the source repository and is the copyright holder in `LICENSE` | |

@@ -12,7 +12,10 @@ it: the commit that updates `gemmascope.json` changes only this folder's
 entry. To check: clone, check out `revision`, run the registry's
 `tools/registry.py digest <clone>`, and compare. The entry passes the
 registry's entry validator (`validate` in `tools/registry.py`, run on this
-file without adding it to the registry).
+file without adding it to the registry) at registry commit `8790aee`. Since
+that commit (#71), an entry must carry `base_model`, `quantization`,
+`drafting` and `image_input`, so validators from before it reject those
+fields.
 
 `REVIEW.md` answers the registry's pull-request template and reviewer
 checklist for this version.
