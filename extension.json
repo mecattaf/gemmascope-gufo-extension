@@ -6,13 +6,21 @@
   "entry": "gemmascope_register",
   "registration_target": "gufo_gemmascope",
   "depends": [],
-  "platforms": ["linux"],
+  "platforms": [
+    "linux"
+  ],
   "providers": [
     {
       "id": "gemmascope-sae",
       "capability": "decision",
-      "keys": ["safetensors:gemma3", "safetensors:gemma3_text"],
-      "model_ids": ["gemma-scope-2-27b-it", "gemma-scope-2-270m-it"],
+      "keys": [
+        "safetensors:gemma3",
+        "safetensors:gemma3_text"
+      ],
+      "model_ids": [
+        "gemma-scope-2-27b-it",
+        "gemma-scope-2-270m-it"
+      ],
       "target": "gufo_gemmascope_cpu",
       "entry": "gemmascope_provider_register"
     }
@@ -21,23 +29,73 @@
     {
       "name": "--sae-dir",
       "type": "path",
-      "commands": ["decide", "serve decision"],
-      "providers": ["gemmascope-sae"],
+      "commands": [
+        "decide",
+        "serve decision"
+      ],
+      "providers": [
+        "gemmascope-sae"
+      ],
       "help": "Folder holding Gemma Scope 2 SAE folders (<site>/layer_<L>_width_<W>_l0_<size>/); default: the model directory"
     }
   ],
   "targets": {
-    "gufo_gemmascope":              {"requires": []},
-    "gufo_gemmascope_cpu":          {"requires": []},
-    "gemmascope_sae_test":          {"requires": ["testing"], "role": "test"},
-    "gemmascope_contract_test":     {"requires": ["testing"], "role": "test"},
-    "gemmascope_config_test":       {"requires": ["testing"], "role": "test"},
-    "gemmascope_chat_template_test": {"requires": ["testing"], "role": "test"},
-    "gemmascope_tokenizer_test":    {"requires": ["testing"], "role": "test"},
-    "gemmascope_runner_test":       {"requires": ["testing"], "role": "test"},
-    "gemmascope_model_270m_test":   {"requires": ["testing"], "role": "test"}
+    "gufo_gemmascope": {
+      "requires": []
+    },
+    "gufo_gemmascope_cpu": {
+      "requires": []
+    },
+    "gemmascope_sae_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_contract_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_config_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_chat_template_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_tokenizer_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_runner_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_model_270m_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    }
   },
-  "licenses": ["LICENSE", "NOTICE", "LICENSES/gufo.txt", "LICENSES/gemma4.txt", "LICENSES/pplx-decider.txt"],
+  "licenses": [
+    "LICENSE",
+    "NOTICE",
+    "LICENSES/gufo.txt",
+    "LICENSES/gemma4.txt",
+    "LICENSES/pplx-decider.txt"
+  ],
   "license": "MIT",
   "models": [
     {
@@ -51,7 +109,10 @@
           "option": "--model",
           "install": "required",
           "entry": ".",
-          "source": {"hf": "google/gemma-3-27b-it", "revision": "005ad3404e59d6023443cb575daa05336842228a"},
+          "source": {
+            "hf": "google/gemma-3-27b-it",
+            "revision": "005ad3404e59d6023443cb575daa05336842228a"
+          },
           "include": [
             "config.json",
             "generation_config.json",
@@ -69,7 +130,10 @@
           "option": "--sae-dir",
           "install": "default",
           "entry": ".",
-          "source": {"hf": "google/gemma-scope-2-27b-it", "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"},
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
           "include": [
             "resid_post/layer_31_width_16k_l0_small/config.json",
             "resid_post/layer_31_width_16k_l0_small/params.safetensors",
@@ -82,7 +146,10 @@
           "option": "--sae-dir",
           "install": "optional",
           "entry": ".",
-          "source": {"hf": "google/gemma-scope-2-27b-it", "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"},
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
           "include": [
             "resid_post/layer_16_width_16k_l0_small/config.json",
             "resid_post/layer_16_width_16k_l0_small/params.safetensors",
@@ -103,7 +170,10 @@
           "option": "--sae-dir",
           "install": "optional",
           "entry": ".",
-          "source": {"hf": "google/gemma-scope-2-27b-it", "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"},
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
           "include": [
             "resid_post/layer_16_width_16k_l0_big/config.json",
             "resid_post/layer_16_width_16k_l0_big/params.safetensors",
@@ -113,6 +183,34 @@
             "resid_post/layer_40_width_16k_l0_big/params.safetensors",
             "resid_post/layer_53_width_16k_l0_big/config.json",
             "resid_post/layer_53_width_16k_l0_big/params.safetensors"
+          ]
+        },
+        {
+          "role": "sae-wide",
+          "option": "--sae-dir",
+          "install": "optional",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
+          "include": [
+            "resid_post/layer_16_width_65k_l0_small/config.json",
+            "resid_post/layer_16_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_16_width_65k_l0_medium/config.json",
+            "resid_post/layer_16_width_65k_l0_medium/params.safetensors",
+            "resid_post/layer_31_width_65k_l0_small/config.json",
+            "resid_post/layer_31_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_31_width_65k_l0_medium/config.json",
+            "resid_post/layer_31_width_65k_l0_medium/params.safetensors",
+            "resid_post/layer_40_width_65k_l0_small/config.json",
+            "resid_post/layer_40_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_40_width_65k_l0_medium/config.json",
+            "resid_post/layer_40_width_65k_l0_medium/params.safetensors",
+            "resid_post/layer_53_width_65k_l0_small/config.json",
+            "resid_post/layer_53_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_53_width_65k_l0_medium/config.json",
+            "resid_post/layer_53_width_65k_l0_medium/params.safetensors"
           ]
         }
       ]
@@ -128,7 +226,10 @@
           "option": "--model",
           "install": "required",
           "entry": ".",
-          "source": {"hf": "google/gemma-3-270m-it", "revision": "ac82b4e820549b854eebf28ce6dedaf9fdfa17b3"},
+          "source": {
+            "hf": "google/gemma-3-270m-it",
+            "revision": "ac82b4e820549b854eebf28ce6dedaf9fdfa17b3"
+          },
           "include": [
             "config.json",
             "generation_config.json",
@@ -145,7 +246,10 @@
           "option": "--sae-dir",
           "install": "default",
           "entry": ".",
-          "source": {"hf": "google/gemma-scope-2-270m-it", "revision": "49801301620db3e196553c903380aa21f42506fa"},
+          "source": {
+            "hf": "google/gemma-scope-2-270m-it",
+            "revision": "49801301620db3e196553c903380aa21f42506fa"
+          },
           "include": [
             "resid_post/layer_12_width_16k_l0_small/config.json",
             "resid_post/layer_12_width_16k_l0_small/params.safetensors",

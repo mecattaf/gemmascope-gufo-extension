@@ -1,0 +1,507 @@
+{
+  "schema": 1,
+  "models": {
+    "gemma-scope-2-27b-it": {
+      "weights": {
+        "source": {
+          "hf": "google/gemma-3-27b-it",
+          "revision": "005ad3404e59d6023443cb575daa05336842228a"
+        },
+        "include": [
+          "config.json",
+          "generation_config.json",
+          "added_tokens.json",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "chat_template.json",
+          "model.safetensors.index.json",
+          "model-000*-of-00012.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "added_tokens.json",
+            "size": 35,
+            "sha256": "50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946"
+          },
+          {
+            "path": "chat_template.json",
+            "size": 1615,
+            "sha256": "fe16baf728db49457cde32802cd7efc0ac8a7a9877dbe22fe3322b2d9dc6ccd9"
+          },
+          {
+            "path": "config.json",
+            "size": 972,
+            "sha256": "cabd884f5e0d4f01a5bd7fe14bd4bacd0bd83f3725a02acbdc4e72dc001835fa"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 215,
+            "sha256": "fd9324becc53c4be610db39e13a613006f09fd6ef71a95fb6320dc33157490a3"
+          },
+          {
+            "path": "model-00001-of-00012.safetensors",
+            "size": 4854573696,
+            "sha256": "4da0290139f018bdea488b556c136d0f0ca4506fe5f5555cd97c0f6f2e886add"
+          },
+          {
+            "path": "model-00002-of-00012.safetensors",
+            "size": 4954792944,
+            "sha256": "bf17dbadf9c7cd696e4768639601c3300ea659e49f018000956078cefd475cdf"
+          },
+          {
+            "path": "model-00003-of-00012.safetensors",
+            "size": 4954792976,
+            "sha256": "c12b9d629d07b4583e19a467713f92b5c1ae8c9d7ef11faf1bdb91c4c7b59efc"
+          },
+          {
+            "path": "model-00004-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "7171ed512e46c90cb579a58f66851bad09b028220422ceb1ae85080ab4ffb958"
+          },
+          {
+            "path": "model-00005-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "9fb9667695749e55d808f407d78f18f80bd8ff999175c2c480cad7075ff5b2cf"
+          },
+          {
+            "path": "model-00006-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "91ae339063266e0c12da89af8aa0cfdb3f9dc9bb1b4b2678863793a28026dbe7"
+          },
+          {
+            "path": "model-00007-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "0497dda2b32df5d583caaffae35a96f3524a1e4305b850f4b1ce2e60fc354fe4"
+          },
+          {
+            "path": "model-00008-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "9061b71b9cc82e187bd72c8f4594c5c1d900b0bc98c416d72902209514cf8ac4"
+          },
+          {
+            "path": "model-00009-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "ebf2e19c3385d4b342e1517639293fe093ad793f41895862713e38603635c769"
+          },
+          {
+            "path": "model-00010-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "d651ceb24678d80796a36f9a026f7178631b44e9d86f6f87e52093d915f702ad"
+          },
+          {
+            "path": "model-00011-of-00012.safetensors",
+            "size": 4954793016,
+            "sha256": "4a2de7fa772158381c7569a5699cadb9da3b06d92b802f54ac1c09f4a2c2e594"
+          },
+          {
+            "path": "model-00012-of-00012.safetensors",
+            "size": 462476696,
+            "sha256": "61f4d0c537a889d474396c6fb21ebb90946a64d70345403d47627ecb559e8e91"
+          },
+          {
+            "path": "model.safetensors.index.json",
+            "size": 126651,
+            "sha256": "71567cc4dcf16476da69af42108fb6b30b24f6cf49a4f71f9917da57715f74c5"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "size": 662,
+            "sha256": "2f7b0adf4fb469770bb1490e3e35df87b1dc578246c5e7e6fc76ecf33213a397"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 33384568,
+            "sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 1156999,
+            "sha256": "bfe25c2735e395407beb78456ea9a6984a1f00d8c16fa04a8b75f2a614cf53e1"
+          }
+        ]
+      },
+      "sae": {
+        "source": {
+          "hf": "google/gemma-scope-2-27b-it",
+          "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+        },
+        "include": [
+          "resid_post/layer_31_width_16k_l0_small/config.json",
+          "resid_post/layer_31_width_16k_l0_small/params.safetensors",
+          "resid_post/layer_31_width_16k_l0_medium/config.json",
+          "resid_post/layer_31_width_16k_l0_medium/params.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "resid_post/layer_31_width_16k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "adbb3e106dfade954fc9eb4d1fd34f68012108c0fdd58a21a4fc8cccfb26730d"
+          },
+          {
+            "path": "resid_post/layer_31_width_16k_l0_medium/params.safetensors",
+            "size": 704796032,
+            "sha256": "ce695791ca0fb515abb42610b8f87f6508dbd7a102996cc2628afdf5b978eee6"
+          },
+          {
+            "path": "resid_post/layer_31_width_16k_l0_small/config.json",
+            "size": 248,
+            "sha256": "fe3de0c832ba6b1ed70a3bf40eab02df54b8bb4d2fd131c206422354017bc438"
+          },
+          {
+            "path": "resid_post/layer_31_width_16k_l0_small/params.safetensors",
+            "size": 704796032,
+            "sha256": "2891b8c000a782acef09a7819b85253f60671986728eb464c3e21d2d17891ac0"
+          }
+        ]
+      },
+      "sae-depths": {
+        "source": {
+          "hf": "google/gemma-scope-2-27b-it",
+          "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+        },
+        "include": [
+          "resid_post/layer_16_width_16k_l0_small/config.json",
+          "resid_post/layer_16_width_16k_l0_small/params.safetensors",
+          "resid_post/layer_16_width_16k_l0_medium/config.json",
+          "resid_post/layer_16_width_16k_l0_medium/params.safetensors",
+          "resid_post/layer_40_width_16k_l0_small/config.json",
+          "resid_post/layer_40_width_16k_l0_small/params.safetensors",
+          "resid_post/layer_40_width_16k_l0_medium/config.json",
+          "resid_post/layer_40_width_16k_l0_medium/params.safetensors",
+          "resid_post/layer_53_width_16k_l0_small/config.json",
+          "resid_post/layer_53_width_16k_l0_small/params.safetensors",
+          "resid_post/layer_53_width_16k_l0_medium/config.json",
+          "resid_post/layer_53_width_16k_l0_medium/params.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "resid_post/layer_16_width_16k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "77717ff67eecf5fa369b1493e7916703d1491cc9100ae2d354e775a8f8c5a128"
+          },
+          {
+            "path": "resid_post/layer_16_width_16k_l0_medium/params.safetensors",
+            "size": 704796032,
+            "sha256": "f1dbd4bd689407e674669240f1426c18de4e1258ebd6deeeaf15a7a18c29b9bb"
+          },
+          {
+            "path": "resid_post/layer_16_width_16k_l0_small/config.json",
+            "size": 248,
+            "sha256": "5346bf208bcc1b1636ed804a6b5f1848ea692cfa9a76f1ced6d6952d3712e98d"
+          },
+          {
+            "path": "resid_post/layer_16_width_16k_l0_small/params.safetensors",
+            "size": 704796032,
+            "sha256": "20d9b2617485d94ef31ed7dfa57bf29a7bf6780c5747a74ebf7dd04ff7bbd364"
+          },
+          {
+            "path": "resid_post/layer_40_width_16k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "d33fc5d4b84ae1fc37597355b1e16b339dc051f2aeae9368f91989bbab82cb55"
+          },
+          {
+            "path": "resid_post/layer_40_width_16k_l0_medium/params.safetensors",
+            "size": 704796032,
+            "sha256": "11f1469706357f234f02ca09f8ba11fbca12f5b8d151981b8c1e1a3dd5380389"
+          },
+          {
+            "path": "resid_post/layer_40_width_16k_l0_small/config.json",
+            "size": 248,
+            "sha256": "8d895c5769b81681b9817c1e6ab11016e119237ca97fd85591622562403f1840"
+          },
+          {
+            "path": "resid_post/layer_40_width_16k_l0_small/params.safetensors",
+            "size": 704796032,
+            "sha256": "64f329fa124b46dd829fbee1f04822cedc954e67a327664258885208d5b1e2a5"
+          },
+          {
+            "path": "resid_post/layer_53_width_16k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "d0e3b93e6f2b28f48b3dfd5e79b9c4f62fd9a4000edbdcc87f686dd9d88208be"
+          },
+          {
+            "path": "resid_post/layer_53_width_16k_l0_medium/params.safetensors",
+            "size": 704796032,
+            "sha256": "a3492cd5ec2d00f3aa36e4fdb9d3e61d1137453c9228c5af964e5114f3c5e62b"
+          },
+          {
+            "path": "resid_post/layer_53_width_16k_l0_small/config.json",
+            "size": 248,
+            "sha256": "a5cf8c9d6881f161d2efc0dc9aceda24eb65e49c4e417b10c900fb7739f90008"
+          },
+          {
+            "path": "resid_post/layer_53_width_16k_l0_small/params.safetensors",
+            "size": 704796032,
+            "sha256": "70bcbe8bcf0ba4d08ef18b2823c57e0248eb32429b0ef8bfe0c326dbac33f06f"
+          }
+        ]
+      },
+      "sae-big": {
+        "source": {
+          "hf": "google/gemma-scope-2-27b-it",
+          "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+        },
+        "include": [
+          "resid_post/layer_16_width_16k_l0_big/config.json",
+          "resid_post/layer_16_width_16k_l0_big/params.safetensors",
+          "resid_post/layer_31_width_16k_l0_big/config.json",
+          "resid_post/layer_31_width_16k_l0_big/params.safetensors",
+          "resid_post/layer_40_width_16k_l0_big/config.json",
+          "resid_post/layer_40_width_16k_l0_big/params.safetensors",
+          "resid_post/layer_53_width_16k_l0_big/config.json",
+          "resid_post/layer_53_width_16k_l0_big/params.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "resid_post/layer_16_width_16k_l0_big/config.json",
+            "size": 249,
+            "sha256": "ccb665f519015f7f61a212ce88244aefffbc9799c76a72bacbd121637c3a8548"
+          },
+          {
+            "path": "resid_post/layer_16_width_16k_l0_big/params.safetensors",
+            "size": 704796032,
+            "sha256": "1d1ba6977cb275e1ac20158443cbb96443053cacb0feb4f3213b1e3c72609d22"
+          },
+          {
+            "path": "resid_post/layer_31_width_16k_l0_big/config.json",
+            "size": 249,
+            "sha256": "b645a7c3daadd1de021bb2d7ec924461899a71ae1520c989f38e9ab4a89bcdc3"
+          },
+          {
+            "path": "resid_post/layer_31_width_16k_l0_big/params.safetensors",
+            "size": 704796032,
+            "sha256": "938750c6b57d5403b4bc81a6ba5e9298442dfb3375b2ae0f2b5db550c8bf2200"
+          },
+          {
+            "path": "resid_post/layer_40_width_16k_l0_big/config.json",
+            "size": 249,
+            "sha256": "11822994a4cf56ebae0a160b97a89d4e616a3b8b0c17df4f762e7b5a2947f899"
+          },
+          {
+            "path": "resid_post/layer_40_width_16k_l0_big/params.safetensors",
+            "size": 704796032,
+            "sha256": "514349bf553a4312821d5136097eaa25a8a088485ece0bb9ac6b54c24fbf2785"
+          },
+          {
+            "path": "resid_post/layer_53_width_16k_l0_big/config.json",
+            "size": 249,
+            "sha256": "61b1abd1b7ae93e64615ac9aa40c00e61d06a7d1721b0e673ca3502864b41588"
+          },
+          {
+            "path": "resid_post/layer_53_width_16k_l0_big/params.safetensors",
+            "size": 704796032,
+            "sha256": "f73565fde234a452f1f835b0526c4c529f0ba19d695223a1f5a8dedf2940aacd"
+          }
+        ]
+      },
+      "sae-wide": {
+        "source": {
+          "hf": "google/gemma-scope-2-27b-it",
+          "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+        },
+        "include": [
+          "resid_post/layer_16_width_65k_l0_small/config.json",
+          "resid_post/layer_16_width_65k_l0_small/params.safetensors",
+          "resid_post/layer_16_width_65k_l0_medium/config.json",
+          "resid_post/layer_16_width_65k_l0_medium/params.safetensors",
+          "resid_post/layer_31_width_65k_l0_small/config.json",
+          "resid_post/layer_31_width_65k_l0_small/params.safetensors",
+          "resid_post/layer_31_width_65k_l0_medium/config.json",
+          "resid_post/layer_31_width_65k_l0_medium/params.safetensors",
+          "resid_post/layer_40_width_65k_l0_small/config.json",
+          "resid_post/layer_40_width_65k_l0_small/params.safetensors",
+          "resid_post/layer_40_width_65k_l0_medium/config.json",
+          "resid_post/layer_40_width_65k_l0_medium/params.safetensors",
+          "resid_post/layer_53_width_65k_l0_small/config.json",
+          "resid_post/layer_53_width_65k_l0_small/params.safetensors",
+          "resid_post/layer_53_width_65k_l0_medium/config.json",
+          "resid_post/layer_53_width_65k_l0_medium/params.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "resid_post/layer_16_width_65k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "16f42f4717b0d8c0c4f03ac39e6dc4ee7586c816973a0384c303e9e3f0a60529"
+          },
+          {
+            "path": "resid_post/layer_16_width_65k_l0_medium/params.safetensors",
+            "size": 2819118464,
+            "sha256": "438ba105cbca254d530d8829a7a31a68a467a161b5902ddaf9c24de680a6688a"
+          },
+          {
+            "path": "resid_post/layer_16_width_65k_l0_small/config.json",
+            "size": 248,
+            "sha256": "6643fb85f4e9a895ff7cb4275fb8341d21e89bc2ade367720a4199b9c9102ab7"
+          },
+          {
+            "path": "resid_post/layer_16_width_65k_l0_small/params.safetensors",
+            "size": 2819118464,
+            "sha256": "430438788b87b431ee6d206798f4b582aba67bd8a9d15f095827af5baee5776c"
+          },
+          {
+            "path": "resid_post/layer_31_width_65k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "892f80b1098aa4483691fab235a9c92b051b04ad54a461cb250343e6d775c8a3"
+          },
+          {
+            "path": "resid_post/layer_31_width_65k_l0_medium/params.safetensors",
+            "size": 2819118464,
+            "sha256": "0526d3814d16a9d76ab89c5a7a97a9379bf81925da0941a0b6eb518b463e7cda"
+          },
+          {
+            "path": "resid_post/layer_31_width_65k_l0_small/config.json",
+            "size": 248,
+            "sha256": "66f891c161d54e49d2844f3eb1aa3bdeea8b49bffd238dcde70f840627bf2f0e"
+          },
+          {
+            "path": "resid_post/layer_31_width_65k_l0_small/params.safetensors",
+            "size": 2819118464,
+            "sha256": "6694f45698d83b698cc783b7fc0ae487da53b4ddb7f67d1f4c3a7e023152a6d7"
+          },
+          {
+            "path": "resid_post/layer_40_width_65k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "28be2779fdacc274ae7715b93348b1d1e00593ce8b4275346b16c28cbc1652eb"
+          },
+          {
+            "path": "resid_post/layer_40_width_65k_l0_medium/params.safetensors",
+            "size": 2819118464,
+            "sha256": "74b9185f0360f4931f386e95615b58e05d9626ee2197fef929f6b84c108a582f"
+          },
+          {
+            "path": "resid_post/layer_40_width_65k_l0_small/config.json",
+            "size": 248,
+            "sha256": "e8b1af5d8676d88d5f6fa80838e34050d5d6805656d32440fd27e8db3f02706e"
+          },
+          {
+            "path": "resid_post/layer_40_width_65k_l0_small/params.safetensors",
+            "size": 2819118464,
+            "sha256": "04ad3dcf83266c07476eb5607a2b6a8bcf762a5d26303a0a5cb4a10cbd757846"
+          },
+          {
+            "path": "resid_post/layer_53_width_65k_l0_medium/config.json",
+            "size": 248,
+            "sha256": "fd6ed95970c442fd10242d41cb5ce84181a5e986771ff4c0084e326283db90f0"
+          },
+          {
+            "path": "resid_post/layer_53_width_65k_l0_medium/params.safetensors",
+            "size": 2819118464,
+            "sha256": "84f74bbe271eee3255ed8249df78f338b6db99b26d068020f0281199bb934928"
+          },
+          {
+            "path": "resid_post/layer_53_width_65k_l0_small/config.json",
+            "size": 248,
+            "sha256": "5aaf4bde40b6733ad04e2b459e0d26d4a478bd75a6570578c3c606214b3e09b1"
+          },
+          {
+            "path": "resid_post/layer_53_width_65k_l0_small/params.safetensors",
+            "size": 2819118464,
+            "sha256": "a05e453d4ded26904ee41ccf0960b319e9cc09882de4eb122b2370cc36f75b0e"
+          }
+        ]
+      }
+    },
+    "gemma-scope-2-270m-it": {
+      "weights": {
+        "source": {
+          "hf": "google/gemma-3-270m-it",
+          "revision": "ac82b4e820549b854eebf28ce6dedaf9fdfa17b3"
+        },
+        "include": [
+          "config.json",
+          "generation_config.json",
+          "added_tokens.json",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "chat_template.jinja",
+          "model.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "added_tokens.json",
+            "size": 35,
+            "sha256": "50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946"
+          },
+          {
+            "path": "chat_template.jinja",
+            "size": 1532,
+            "sha256": "7de1c58e208eda46e9c7f86397df37ec49883aeece39fb961e0a6b24088dd3c4"
+          },
+          {
+            "path": "config.json",
+            "size": 1352,
+            "sha256": "8983343e5bfbf8e336d222a522a1d781443491e9de2d081b8856f8fd26ab6046"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 173,
+            "sha256": "f3d7bb125d6b8751b8fc57c7155c10d6716ebe5a64900a27f56ca236c1c0c241"
+          },
+          {
+            "path": "model.safetensors",
+            "size": 536223056,
+            "sha256": "700b710a9a99c295ed546647aa81cacf9f81f4c573ea2be613a0e2517a44afab"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "size": 662,
+            "sha256": "2f7b0adf4fb469770bb1490e3e35df87b1dc578246c5e7e6fc76ecf33213a397"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 33384570,
+            "sha256": "7d4046bf0505a327dd5a0abbb427ecd4fc82f99c2ceaa170bc61ecde12809b0c"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 1155375,
+            "sha256": "94b03056ec5831e9021c3e3fe9db682778c4f2d081c4188f1fcb8b90541cf1cf"
+          }
+        ]
+      },
+      "sae": {
+        "source": {
+          "hf": "google/gemma-scope-2-270m-it",
+          "revision": "49801301620db3e196553c903380aa21f42506fa"
+        },
+        "include": [
+          "resid_post/layer_12_width_16k_l0_small/config.json",
+          "resid_post/layer_12_width_16k_l0_small/params.safetensors",
+          "resid_post/layer_12_width_16k_l0_medium/config.json",
+          "resid_post/layer_12_width_16k_l0_medium/params.safetensors"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "resid_post/layer_12_width_16k_l0_medium/config.json",
+            "size": 249,
+            "sha256": "c43cdcd4d7a99f7ccbd6530b1834f8a72cbf76e32cefad34fc75399edd456c60"
+          },
+          {
+            "path": "resid_post/layer_12_width_16k_l0_medium/params.safetensors",
+            "size": 84020088,
+            "sha256": "f99efac8449faa1e5b715e0298f27d5cf3f5646fce5a5ece14ded90a09efeb65"
+          },
+          {
+            "path": "resid_post/layer_12_width_16k_l0_small/config.json",
+            "size": 249,
+            "sha256": "952f357c0d414fa27ab70ab9973b4290d778d24b1eb2fa3b4296d62a38adb339"
+          },
+          {
+            "path": "resid_post/layer_12_width_16k_l0_small/params.safetensors",
+            "size": 84020088,
+            "sha256": "65c2b3839f21a2a96ea7ef26f8ff0c46e3b4013dabbfd06a5efce931bff540f4"
+          }
+        ]
+      }
+    }
+  }
+}

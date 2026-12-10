@@ -111,3 +111,17 @@ _gemmascope_test(runner "cpu;contract;sae"
   SOURCES tests/runner_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
 _gemmascope_test(model_270m "cpu;sae;quality;external-model" MODEL
   SOURCES tests/model_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+
+# The published JSON Schemas against the same goldens (standard-library
+# Python; only when an interpreter is on the PATH).
+if(BUILD_TESTING)
+  find_program(GEMMASCOPE_PYTHON3 NAMES python3)
+  if(GEMMASCOPE_PYTHON3)
+    add_test(NAME gemmascope.schemas
+      COMMAND ${GEMMASCOPE_PYTHON3} -I
+        "${GUFO_EXTENSION_BUILD_ROOT}/tools/check_schemas.py"
+        "${GUFO_EXTENSION_BUILD_ROOT}")
+    set_tests_properties(gemmascope.schemas PROPERTIES
+      LABELS "gemmascope;cpu;contract")
+  endif()
+endif()

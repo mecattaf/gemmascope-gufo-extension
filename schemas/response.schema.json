@@ -1,0 +1,499 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "gemmascope/1/response.schema.json",
+ "title": "gemmascope-sae /v1/systemone response",
+ "description": "The host adds a top-level \"model\" member to decision responses (gufo /v1/systemone); it is allowed here. Numbers: activations as the shortest float32 spelling, metrics with 6 significant digits, NaN as null.",
+ "oneOf": [
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "const": "encode"
+    },
+    "contract": {
+     "const": "gemmascope/1"
+    },
+    "sae": {
+     "$ref": "#/$defs/sae"
+    },
+    "token_ids": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "tokens": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "index": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "id": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "text": {
+        "type": "string"
+       },
+       "l0": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "features": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "act": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "id",
+          "act"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "index",
+       "id",
+       "text",
+       "l0",
+       "features"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "l0_mean": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "usage": {
+     "$ref": "#/$defs/usage"
+    },
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "op",
+    "contract",
+    "sae",
+    "token_ids",
+    "tokens",
+    "l0_mean",
+    "usage"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "const": "reconstruct"
+    },
+    "contract": {
+     "const": "gemmascope/1"
+    },
+    "sae": {
+     "$ref": "#/$defs/sae"
+    },
+    "token_ids": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "tokens": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "index": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "id": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "text": {
+        "type": "string"
+       },
+       "l0": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "norm": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "error_norm": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "index",
+       "id",
+       "text",
+       "l0",
+       "norm",
+       "error_norm"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "fvu": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "l0_mean": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "counted_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "usage": {
+     "$ref": "#/$defs/usage"
+    },
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "op",
+    "contract",
+    "sae",
+    "token_ids",
+    "tokens",
+    "fvu",
+    "l0_mean",
+    "counted_tokens",
+    "usage"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "const": "generate"
+    },
+    "contract": {
+     "const": "gemmascope/1"
+    },
+    "text": {
+     "type": "string"
+    },
+    "token_ids": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "finish_reason": {
+     "enum": [
+      "stop",
+      "length"
+     ]
+    },
+    "steer": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "site": {
+        "$ref": "#/$defs/site"
+       },
+       "layer": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "width": {
+        "$ref": "#/$defs/width"
+       },
+       "l0": {
+        "$ref": "#/$defs/l0"
+       },
+       "feature": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "alpha": {
+        "type": "number"
+       },
+       "apply_to": {
+        "enum": [
+         "all",
+         "generated"
+        ]
+       }
+      },
+      "required": [
+       "site",
+       "layer",
+       "width",
+       "l0",
+       "feature",
+       "alpha",
+       "apply_to"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "usage": {
+     "$ref": "#/$defs/usage"
+    },
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "op",
+    "contract",
+    "text",
+    "token_ids",
+    "finish_reason",
+    "steer",
+    "usage"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "const": "list"
+    },
+    "contract": {
+     "const": "gemmascope/1"
+    },
+    "base": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "layers": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "hidden_size": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "max_context": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "id",
+      "layers",
+      "hidden_size",
+      "max_context"
+     ],
+     "additionalProperties": false
+    },
+    "sites": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/site"
+     }
+    },
+    "saes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/sae"
+     }
+    },
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "op",
+    "contract",
+    "base",
+    "sites",
+    "saes"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "op": {
+     "const": "tokenize"
+    },
+    "contract": {
+     "const": "gemmascope/1"
+    },
+    "prompt": {
+     "type": "string"
+    },
+    "token_ids": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "tokens": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "index": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "id": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "text": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "index",
+       "id",
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "usage": {
+     "$ref": "#/$defs/usage"
+    },
+    "model": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "op",
+    "contract",
+    "prompt",
+    "token_ids",
+    "tokens",
+    "usage"
+   ],
+   "additionalProperties": false
+  }
+ ],
+ "$defs": {
+  "site": {
+   "enum": [
+    "resid_post",
+    "attn_out",
+    "mlp_out",
+    "transcoder"
+   ],
+   "description": "Version 0.0.x serves resid_post only (unsupported_site otherwise)."
+  },
+  "width": {
+   "enum": [
+    "16k",
+    "65k",
+    "262k",
+    "524k",
+    "1m"
+   ]
+  },
+  "l0": {
+   "enum": [
+    "small",
+    "medium",
+    "big"
+   ]
+  },
+  "sae": {
+   "type": "object",
+   "properties": {
+    "site": {
+     "$ref": "#/$defs/site"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "width": {
+     "$ref": "#/$defs/width"
+    },
+    "l0": {
+     "$ref": "#/$defs/l0"
+    },
+    "d_sae": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "l0_value": {
+     "type": "number"
+    },
+    "hook": {
+     "type": "string"
+    },
+    "folder": {
+     "type": "string"
+    },
+    "loaded": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "site",
+    "layer",
+    "width",
+    "l0",
+    "d_sae",
+    "l0_value",
+    "hook",
+    "folder"
+   ],
+   "additionalProperties": false
+  },
+  "usage": {
+   "type": "object",
+   "properties": {
+    "input_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "output_tokens": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "input_tokens"
+   ],
+   "additionalProperties": false
+  }
+ }
+}
