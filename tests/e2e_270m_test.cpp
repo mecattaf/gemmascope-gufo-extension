@@ -9,7 +9,13 @@
 //   - alpha > 0 moves the tapped layer-L residual by alpha * W_dec[feature]
 //     within 1e-3 relative on every token, leaves layer L-1 unchanged and
 //     changes layer L+1;
-//   - one recorded example (an alpha sweep on one feature), not gated.
+//   - a steered generate through the contract (alpha 2000) gives exactly the
+//     tokens of the engine run with alpha * W_dec built here (the runner's
+//     vector construction against the real SAE);
+//   - one recorded example (an alpha sweep on one feature), not gated;
+// and --engine auto stays on the CPU reference before the HIP executor's
+// GPU gates: on the 27B config it returns the CPU reference's refusal,
+// naming --engine hip (config only; no file of the 27B is read).
 // Needs GUFO_GEMMASCOPE_MODEL, GUFO_GEMMASCOPE_SAE_DIR and
 // GUFO_GEMMASCOPE_CAPTURES; skips (77) without them. GUFO_GEMMASCOPE_REPORT
 // names a JSON file for the transcript.
@@ -18,6 +24,7 @@
 #include <cmath>
 #include <fstream>
 #include <set>
+#include <sstream>
 
 #include "src/config.hpp"
 #include "src/engine.hpp"
@@ -89,6 +96,24 @@ int main() {
                                 error + ")");
   if (!runner)
     return gemmascope_test::Finish();
+
+  {
+    std::ifstream in(gemmascope_test::Fixtures() / "configs" /
+                         "gemma-3-27b-it.unsloth-mirror.config.json",
+                     std::ios::binary);
+    std::ostringstream text;
+    text << in.rdbuf();
+    std::string why;
+    const auto big = ParseTextConfig(text.str(), &why);
+    EngineOptions automatic;  // kAuto, the provider's default
+    auto none = big ? CreateEngine(*big, "/nonexistent", automatic, &why) : nullptr;
+    Expect(big && !none && why.find("--engine hip") != std::string::npos &&
+               (!HipEngineBuilt() ||
+                why.find("--engine auto does not pick the HIP executor") != std::string::npos),
+           "engine: --engine auto on the 27B gives the CPU reference's refusal naming "
+           "--engine hip (HIP built: " + std::string(HipEngineBuilt() ? "yes" : "no") +
+               "): " + why);
+  }
 
   const Value captures = gemmascope_test::ReadJson(captures_dir / "captures.json");
   const Value* capital = nullptr;
@@ -288,6 +313,49 @@ int main() {
       one["token_ids"] = *out.find("token_ids");
       sweep.push_back(std::move(one));
     }
+  }
+
+  // Gate: the contract's steered generate (alpha 2000, apply_to all) equals
+  // the engine run with the vector built here, token for token.
+  if (engine && france_feature >= 0) {
+    const double alpha = 2000.0;
+    Value request = Value::object();
+    request["op"] = "generate";
+    request["messages"] = Chat("Tell me about your favorite place.");
+    request["add_generation_prompt"] = true;
+    request["max_tokens"] = 24;
+    request["temperature"] = 0;
+    Value steer = Value::array();
+    Value s = Value::object();
+    s["layer"] = 12;
+    s["l0"] = "small";
+    s["feature"] = static_cast<double>(france_feature);
+    s["alpha"] = alpha;
+    s["apply_to"] = "all";
+    steer.push_back(std::move(s));
+    request["steer"] = std::move(steer);
+    const Value contract_out = call(*runner, request);
+    Value tok_request = Value::object();
+    tok_request["op"] = "tokenize";
+    tok_request["messages"] = Chat("Tell me about your favorite place.");
+    tok_request["add_generation_prompt"] = true;
+    const auto prompt64 = Ints(*call(*runner, tok_request).find("token_ids"));
+    const std::vector<TokenId> prompt(prompt64.begin(), prompt64.end());
+    const auto row = sae->DecoderRow(static_cast<std::uint32_t>(france_feature));
+    std::vector<float> v(row.size());
+    for (std::size_t i = 0; i < v.size(); ++i)
+      v[i] = static_cast<float>(alpha * row[i]);
+    const TokenId stop[] = {1, 106};
+    const auto direct = engine->GenerateGreedy(prompt, 24, stop, SteerPlan{{12, true, v}});
+    const auto through = Ints(*contract_out.find("token_ids"));
+    const auto plain = engine->GenerateGreedy(prompt, 24, stop, {});
+    Expect(!through.empty() &&
+               std::vector<std::int64_t>(direct.begin(), direct.end()) == through &&
+               direct != plain,
+           "generate: the contract's steered tokens (alpha 2000 x W_dec[" +
+               std::to_string(france_feature) + "] at layer 12, " +
+               std::to_string(through.size()) +
+               " tokens) equal the engine's with the same vector, and differ from unsteered");
   }
 
   if (const char* path = std::getenv("GUFO_GEMMASCOPE_REPORT"); path && *path) {

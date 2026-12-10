@@ -140,6 +140,15 @@ void Steering() {
   nan[3] = std::numeric_limits<float>::quiet_NaN();
   Expect(!CheckSteerPlan({{0, true, nan}}, 8, 4).empty(),
          "steer: a non-finite value is refused");
+  auto inf = vec(1.0F);
+  inf[0] = std::numeric_limits<float>::infinity();
+  Expect(!CheckSteerPlan({{0, false, inf}}, 8, 4).empty(),
+         "steer: an infinite value is refused");
+  // Each add is finite; generated rows take their sum, 6e38 > FLT_MAX.
+  Expect(!CheckSteerPlan({{2, true, vec(3e38F)}, {2, false, vec(3e38F)}}, 8, 4).empty(),
+         "steer: adds whose per-layer sum leaves float32 are refused");
+  Expect(CheckSteerPlan({{2, true, vec(3e38F)}, {1, false, vec(3e38F)}}, 8, 4).empty(),
+         "steer: the same adds at different layers are valid");
 
   Expect(SteerByLayer({}).empty(), "steer: no adds, no layers");
   Expect(SteerByLayer({{2, true, vec(0.0F)}, {1, false, vec(0.0F)}}).empty(),

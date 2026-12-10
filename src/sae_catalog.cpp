@@ -2,15 +2,44 @@
 #include "src/sae_catalog.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <system_error>
 
 namespace gufo::models::gemmascope {
+namespace {
+
+/// N of the first "layers.N." (or a final "layers.N") in a hook name such as
+/// "model.layers.12.output"; nullopt when there is none.
+std::optional<std::uint32_t> HookLayer(std::string_view hook) {
+  constexpr std::string_view kKey = "layers.";
+  for (std::size_t at = hook.find(kKey); at != std::string_view::npos;
+       at = hook.find(kKey, at + 1)) {
+    if (at != 0 && hook[at - 1] != '.')
+      continue;
+    std::size_t i = at + kKey.size();
+    std::uint64_t value = 0;
+    const std::size_t first = i;
+    while (i < hook.size() && hook[i] >= '0' && hook[i] <= '9' &&
+           i - first < 9)
+      value = value * 10 + static_cast<std::uint64_t>(hook[i++] - '0');
+    if (i == first || (i < hook.size() && hook[i] != '.'))
+      continue;
+    return static_cast<std::uint32_t>(value);
+  }
+  return std::nullopt;
+}
+
+}  // namespace
 
 SaeCatalog SaeCatalog::Scan(const std::filesystem::path& root,
-                            std::vector<std::string>* skipped) {
+                            std::vector<std::string>* skipped,
+                            const TextConfig* base) {
+  const std::string base_name = base ? base->BaseModelName() : std::string();
   SaeCatalog catalog;
   std::error_code ec;
   for (const Site site : {Site::kResidPost, Site::kAttnOut, Site::kMlpOut,
@@ -55,6 +84,27 @@ SaeCatalog SaeCatalog::Scan(const std::filesystem::path& root,
       }
       if (config->width != name->width) {
         note("config.json width differs from the folder name");
+        continue;
+      }
+      const auto hook_layer = HookLayer(config->hook_in);
+      if (!hook_layer) {
+        note("hf_hook_point_in '" + config->hook_in + "' names no layer");
+        continue;
+      }
+      if (*hook_layer != name->layer) {
+        note("hf_hook_point_in '" + config->hook_in + "' is layer " +
+             std::to_string(*hook_layer) + ", the folder name layer " +
+             std::to_string(name->layer));
+        continue;
+      }
+      if (base != nullptr && name->layer >= base->num_layers) {
+        note("layer " + std::to_string(name->layer) + " is outside the base's " +
+             std::to_string(base->num_layers) + " layers");
+        continue;
+      }
+      if (!base_name.empty() && config->model_name != base_name) {
+        note("model_name '" + config->model_name + "' is not the loaded base " +
+             base_name);
         continue;
       }
       CatalogEntry entry{*name, std::move(*config), folder,

@@ -25,7 +25,11 @@ files (label: arithmetic) unless it says measured.
 - **Overflow guards**: a prefill activation narrowed to binary16 past the
   range makes the whole prompt run again in 16-row chunks (FP32
   activations, no narrowing); a K/V value past the range fails the request
-  with the positions named. Whether Gemma 3 27B's activations stay inside
+  with the positions named. The activation counter is read first: the inf
+  it stores turns its residual row into NaN, which the next layer would
+  also count as K/V overflow (fixed after the 0.1.0 review; until then the
+  rerun could not happen for an overflow before the last layer). G1 forces
+  this case. Whether Gemma 3 27B's activations stay inside
   binary16 is **not known** (G2 below measures it).
 - **Tap**: after each tapped layer's post-FFN residual add (and steering
   add), the rows are copied to the host. Only the requested layers are
@@ -84,8 +88,8 @@ recipe (`intree.sh build`), which builds `gemmascope_hip_ops_test` and
 
 | Item | Command | Gate |
 | --- | --- | --- |
-| G0 kernels | `ctest --test-dir $B -R '^gemmascope\.hip_ops$' --output-on-failure` | every check of `tests/hip_ops_test.cpp`: norms and adds within 2e-6 relative, attention (head_dim 128 and 256, ring and window) and GEMV/GEMM within 1e-3/1e-5, overflow counters exact |
-| G1 270M parity (T3) | `GUFO_GEMMASCOPE_MODEL=/opt/models/weights/gufoext-gemma-3-270m-it GUFO_GEMMASCOPE_SAE_DIR=/opt/models/weights/gufoext-gemma-scope-2-270m-it GUFO_GEMMASCOPE_REPORT=hip_parity_270m.json ctest --test-dir $B -R '^gemmascope\.hip_parity_270m$' --output-on-failure` | HIP vs the CPU reference on 17 frozen prompts (one past the 512-row chunk and window): per-token residual cosine >= 0.995 at every layer; layer-12 SAEs top-16 Jaccard mean >= 0.95 (after BOS); per-prompt FVU difference <= 0.01 |
+| G0 kernels | `ctest --test-dir $B -R '^gemmascope\.hip_ops$' --output-on-failure` | every check of `tests/hip_ops_test.cpp`: norms and adds within 2e-6 relative (ScaleRmsNorm's `h` and the scaled embedding it writes back to `x`), attention (head_dim 128 and 256, ring and window) and GEMV/GEMM within 1e-3/1e-5, overflow counters exact |
+| G1 270M parity (T3) | `GUFO_GEMMASCOPE_MODEL=/opt/models/weights/gufoext-gemma-3-270m-it GUFO_GEMMASCOPE_SAE_DIR=/opt/models/weights/gufoext-gemma-scope-2-270m-it GUFO_GEMMASCOPE_REPORT=hip_parity_270m.json ctest --test-dir $B -R '^gemmascope\.hip_parity_270m$' --output-on-failure` | HIP vs the CPU reference on 17 frozen prompts (one past the 512-row chunk and window): per-token residual cosine >= 0.995 at every layer; layer-12 SAEs top-16 Jaccard mean >= 0.95 (after BOS); per-prompt FVU difference <= 0.01. Overflow rerun: with layer 0's pre-FFN norm set to 1e5 (every prefill row's narrowed FFN input past 65504), a 512-row forward throws `ActivationOverflow`, and a prompt of 17 to 512 tokens then prefills without an error, every tap finite and bit-identical to a 16-row-prefill engine, and generates the same tokens |
 | G2 27B load and headroom | `gufo decide --model /opt/models/weights/gufoext-gemma-3-27b-it --engine hip --sae-dir /opt/models/weights/gufoext-gemma-scope-2-27b-it-resid-post` with a `list` and a 4,096-token `encode` request at layer 31 | loads without a binary16 overflow in any weight; device memory used within 2% of the table above; no K/V overflow; record whether the prefill retried in 16-row chunks (activation overflow) |
 | G3 27B parity (T4) | a transformers BF16 capture of the 27B (tools/reference, to be extended from `capture_270m.py`; not written) on the frozen prompts, compared at layers 16, 31, 40, 53 | per-token residual cosine >= 0.995 at the four layers; per SAE (16k small/medium at each layer) top-16 Jaccard mean >= 0.95 and FVU difference <= 0.01 against the features of the captured residuals |
 | G4 steering | G1's test (steering part) at 270M; at 27B, `generate` with `alpha` 0 and with `alpha * W_dec` at layer 31 | alpha 0 bit-identical taps and greedy tokens to no steering; the steered layer's tap moves by the vector within 1e-3 relative; layers below it bit-identical |

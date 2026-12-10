@@ -234,7 +234,11 @@ std::string TextConfig::WeightPrefix() const {
   return multimodal ? "language_model.model." : "model.";
 }
 
-std::string TextConfig::ScopeModelId() const {
+namespace {
+
+/// The Gemma 3 size Gemma Scope 2 names for a hidden size and depth, or
+/// nullptr.
+const char* ScopeSize(std::uint32_t hidden_size, std::uint32_t num_layers) {
   struct Size {
     std::uint32_t hidden, layers;
     const char* name;
@@ -246,8 +250,20 @@ std::string TextConfig::ScopeModelId() const {
                                     {5376, 62, "27b"}};
   for (const Size& size : kSizes)
     if (size.hidden == hidden_size && size.layers == num_layers)
-      return std::string("gemma-scope-2-") + size.name + "-it";
-  return {};
+      return size.name;
+  return nullptr;
+}
+
+}  // namespace
+
+std::string TextConfig::ScopeModelId() const {
+  const char* size = ScopeSize(hidden_size, num_layers);
+  return size ? std::string("gemma-scope-2-") + size + "-it" : std::string();
+}
+
+std::string TextConfig::BaseModelName() const {
+  const char* size = ScopeSize(hidden_size, num_layers);
+  return size ? std::string("google/gemma-3-") + size + "-it" : std::string();
 }
 
 std::optional<TextConfig> ParseTextConfig(std::string_view text,

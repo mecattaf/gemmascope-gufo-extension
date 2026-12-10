@@ -34,7 +34,9 @@ using SteerPlan = std::vector<SteerAdd>;
 
 /// Why `plan` cannot run on a model of `layers` layers and `hidden` width
 /// (a layer out of range, a vector of another width, a value that is not
-/// finite), or empty.
+/// finite, or per-layer sums as SteerByLayer rounds them that are not
+/// finite), or empty. The runner refuses such a plan as `bad_steer` before
+/// either engine sees it; both engines check it again.
 [[nodiscard]] std::string CheckSteerPlan(const SteerPlan& plan,
                                          std::uint32_t hidden,
                                          std::uint32_t layers);
@@ -78,7 +80,9 @@ public:
 
 /// Which engine a runner uses (the provider option --engine).
 enum class EngineKind : std::uint8_t {
-  kAuto,  ///< HIP when built and a gfx1151 device is visible, else CPU
+  kAuto,  ///< the CPU reference until the HIP executor passes its GPU
+          ///< gates (engine_select.cpp kAutoSelectsHip); then HIP when built
+          ///< and a gfx1151 device is visible, else CPU
   kCpu,   ///< the scalar reference (models up to 2 B parameters)
   kHip,   ///< the HIP executor; an error when unavailable
 };

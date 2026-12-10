@@ -11,7 +11,14 @@
 //     (alpha = 0 takes the unsteered path);
 //   - alpha * W_dec[f] at layer 12 moves the layer-12 tap by the vector
 //     within 1e-3 relative on every token, and leaves layers below 12
-//     bit-identical.
+//     bit-identical;
+// and the activation-overflow rerun (docs/HARDWARE.md, overflow guards):
+//   - with layer 0's pre-FFN norm weight (1 + w) set to 1e5 on every
+//     channel, every prefill row's narrowed FFN input passes 65504; one
+//     wide forward throws ActivationOverflow (not the K/V error its NaN rows
+//     would also trigger in layer 1), and a prompt of more than 16 rows
+//     then runs without an error, every tap finite, bit-identical to an
+//     engine whose prefill takes 16 rows at a time (the rerun's chunking).
 // The prompts are the frozen T1 set (tests/fixtures/prompts_t1.jsonl): the
 // first 16 plus the longest, which exceeds the 512-row prefill chunk and
 // the 512-position window. Needs GUFO_GEMMASCOPE_MODEL and
@@ -24,11 +31,16 @@
 
 #include "src/chat_template.hpp"
 #include "src/config.hpp"
+#include "src/device_plan.hpp"
 #include "src/engine.hpp"
+#include "src/hip/device_model.hpp"
 #include "src/hip/engine_hip.hpp"
+#include "src/hip/executor.hpp"
 #include "src/reference.hpp"
 #include "src/sae_catalog.hpp"
+#include "src/tensor_source.hpp"
 #include "src/tokenizer.hpp"
+#include "src/weight_map.hpp"
 #include "tests/support/check.hpp"
 
 using namespace gufo::models::gemmascope;
@@ -68,6 +80,124 @@ double Jaccard(const std::vector<Feature>& a, const std::vector<Feature>& b) {
   for (const auto id : sa)
     both += sb.count(id);
   return double(both) / double(sa.size() + sb.size() - both);
+}
+
+/// The checkpoint with one RMSNorm weight replaced: Read() of `name` gives
+/// `value - 1` on every channel, so the upload's 1 + w is `value`. Matrices
+/// still come from the files (Locate/Files).
+class NormOverride final : public TensorSource {
+public:
+  NormOverride(std::unique_ptr<TensorSource> base, std::string name, float value)
+      : base_(std::move(base)), name_(std::move(name)), value_(value) {}
+  const TensorInfo* Find(std::string_view name) const override { return base_->Find(name); }
+  std::vector<std::string> Names() const override { return base_->Names(); }
+  void Read(std::string_view name, std::uint64_t first, std::span<float> out) const override {
+    base_->Read(name, first, out);
+    if (name == name_)
+      for (float& v : out)
+        v = value_ - 1.0F;
+  }
+  std::optional<TensorLocation> Locate(std::string_view name) const override {
+    return base_->Locate(name);
+  }
+  std::vector<std::filesystem::path> Files() const override { return base_->Files(); }
+
+private:
+  std::unique_ptr<TensorSource> base_;
+  std::string name_;
+  float value_;
+};
+
+/// The activation-overflow rerun on a prompt of more than kGemvRows rows.
+void OverflowRerun(const TextConfig& config, const std::filesystem::path& model,
+                   const std::vector<std::vector<TokenId>>& inputs, Value* report) {
+  const std::vector<TokenId>* prompt = nullptr;
+  for (const auto& ids : inputs)
+    if (ids.size() > kGemvRows && ids.size() <= 512) {
+      prompt = &ids;
+      break;
+    }
+  if (prompt == nullptr) {
+    Expect(false, "overflow: a prompt of 17 to 512 tokens");
+    return;
+  }
+  const std::string norm = ExpectedWeightMap(config).At(WeightRole::kPreFfnNorm, 0).name;
+  const auto open = [&]() -> std::unique_ptr<TensorSource> {
+    std::string error;
+    auto base = OpenSafetensorsFolder(model, &error);
+    if (!base)
+      return nullptr;
+    return std::make_unique<NormOverride>(std::move(base), norm, 1e5F);
+  };
+  const std::string tag = " (" + norm + " = 1e5, " + std::to_string(prompt->size()) + " rows)";
+
+  // One wide forward on the executor itself: the activation error, first.
+  std::string why;
+  auto source = open();
+  auto device = source ? rocm::DeviceModel::Upload(config, *source, &why) : nullptr;
+  auto executor = device ? rocm::Executor::Create(*device, 1024, 512, &why) : nullptr;
+  Expect(executor != nullptr, "overflow: executor over the altered weights (" + why + ")");
+  if (executor) {
+    std::string outcome = "no error";
+    try {
+      executor->Forward(*prompt, /*generated=*/false, {}, nullptr);
+    } catch (const rocm::ActivationOverflow& e) {
+      outcome = "ActivationOverflow";
+    } catch (const std::exception& e) {
+      outcome = std::string("other error: ") + e.what();
+    }
+    Expect(outcome == "ActivationOverflow",
+           "overflow: a wide forward throws ActivationOverflow, got " + outcome + tag);
+    (*report)["overflow_wide_forward"] = outcome;
+  }
+  executor.reset();
+  device.reset();
+
+  // Through the engine: the rerun's result, not an error.
+  EngineOptions wide_options;
+  wide_options.kind = EngineKind::kHip;
+  wide_options.max_context = 1024;
+  EngineOptions narrow_options = wide_options;
+  narrow_options.prefill_rows = kGemvRows;
+  auto wide = rocm::CreateHipEngine(config, open(), wide_options, &why);
+  Expect(wide != nullptr, "overflow: engine, 512-row prefill (" + why + ")");
+  auto narrow = rocm::CreateHipEngine(config, open(), narrow_options, &why);
+  Expect(narrow != nullptr, "overflow: engine, 16-row prefill (" + why + ")");
+  if (!wide || !narrow)
+    return;
+  std::vector<std::uint32_t> all_layers;
+  for (std::uint32_t l = 0; l < config.num_layers; ++l)
+    all_layers.push_back(l);
+  std::map<std::uint32_t, std::vector<float>> got, want;
+  std::string error;
+  try {
+    wide->Prefill(*prompt, all_layers, {}, &got);
+    narrow->Prefill(*prompt, all_layers, {}, &want);
+  } catch (const std::exception& e) {
+    error = e.what();
+  }
+  Expect(error.empty(), "overflow: the prefill reruns instead of failing" + tag +
+                            (error.empty() ? "" : ": " + error));
+  if (!error.empty())
+    return;
+  bool finite = true;
+  for (const auto& [layer, rows] : got)
+    for (const float v : rows)
+      finite = finite && std::isfinite(v);
+  Expect(finite, "overflow: every tap of the rerun is finite" + tag);
+  Expect(got == want, "overflow: the rerun equals the 16-row engine bit for bit" + tag);
+  const TokenId stop[] = {1, 106};
+  std::vector<TokenId> a, b;
+  try {
+    a = wide->GenerateGreedy(*prompt, 8, stop, {});
+    b = narrow->GenerateGreedy(*prompt, 8, stop, {});
+  } catch (const std::exception& e) {
+    error = e.what();
+  }
+  Expect(error.empty() && !a.empty() && a == b,
+         "overflow: generate reruns its prompt too, the same tokens as the 16-row engine" +
+             (error.empty() ? "" : ": " + error));
+  (*report)["overflow_rerun_equal"] = got == want;
 }
 
 }  // namespace
@@ -253,6 +383,12 @@ int main() {
     Expect(a == b, "steering: zero generated-row steering keeps the greedy tokens");
     report["steer_rel"] = worst_rel;
   }
+
+  // The activation-overflow guard (its own weights; the engines above are
+  // released first).
+  hip.reset();
+  cpu.reset();
+  OverflowRerun(*config, model, inputs, &report);
 
   if (const char* path = std::getenv("GUFO_GEMMASCOPE_REPORT"); path && *path) {
     std::ofstream out(path);

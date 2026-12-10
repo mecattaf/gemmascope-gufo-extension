@@ -55,8 +55,9 @@ void Gemma270m() {
          "270m: special token ids");
   Expect(c->WeightPrefix() == "model." &&
              c->ScopeModelId() == "gemma-scope-2-270m-it" &&
+             c->BaseModelName() == "google/gemma-3-270m-it" &&
              c->tie_word_embeddings,
-         "270m: weight prefix, model id, tied embeddings");
+         "270m: weight prefix, model id, base name, tied embeddings");
 }
 
 void Gemma1b() {
@@ -90,8 +91,9 @@ void Gemma27b() {
          "27b: linear x8 scaling on global layers only");
   Expect(std::fabs(c->AttentionScale() - 1.0 / std::sqrt(168.0)) < 1e-15 &&
              c->ScopeModelId() == "gemma-scope-2-27b-it" &&
+             c->BaseModelName() == "google/gemma-3-27b-it" &&
              c->eos_token_ids == std::vector<std::int32_t>{106},
-         "27b: query_pre_attn_scalar 168, id, top-level eos 106");
+         "27b: query_pre_attn_scalar 168, id, base name, top-level eos 106");
 }
 
 void Synthetic() {

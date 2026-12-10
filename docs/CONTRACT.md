@@ -47,7 +47,11 @@ selects the model.
 
 An SAE is named by `site`/`layer`/`width`/`l0`, the release's folder name
 `<site>/layer_<L>_width_<W>_l0_<size>`. Version 0.0.x serves `resid_post`
-only.
+only. The provider lists only folders whose `config.json` agrees with the
+name (width, and the layer in `hf_hook_point_in`) and with the loaded base
+(the layer exists; `model_name` is `google/gemma-3-<size>-it` for a size
+Gemma Scope 2 covers); other folders are skipped, so a request for them is
+`sae_not_found`.
 
 **Steering.** For each layer named in `steer`, the provider adds
 `sum(alpha * W_dec[feature])` (the decoder rows of the named SAEs, summed in
@@ -94,19 +98,21 @@ Request errors are `std::invalid_argument`, which gufo answers with HTTP 400
 | `bad_input` | not exactly one of `messages` and `text`; `add_generation_prompt` with `text` |
 | `bad_messages` | message shape, roles, order, image parts |
 | `bad_site`, `bad_width`, `bad_l0`, `bad_layer`, `bad_top_k`, `bad_max_tokens`, `bad_temperature` | the member's value |
-| `bad_steer` | a steer entry's shape, or a feature outside its SAE |
+| `bad_steer` | a steer entry's shape, a feature outside its SAE, or an `alpha` so large that a layer's summed vector leaves the float32 range (the contract bounds `alpha` only by finiteness; the provider refuses such a vector before either engine runs) |
 | `unsupported_site` | a site other than `resid_post` |
 | `sae_not_found` | no such SAE folder under `--sae-dir` (op `list` shows the installed ones) |
 | `too_long` | the prompt exceeds the context (`--context`, at most the model's) or leaves no room to generate |
 
 Other failures are server errors (HTTP 500 `decision_failed`), among them
 `not_implemented: ...` for `encode`, `reconstruct` and `generate` when no
-engine could open the model. With `--engine auto` (the default) the HIP
-executor is used when the build has it and a gfx1151 GPU is visible;
-otherwise the CPU reference, which refuses models above 2 B parameters (the
-27B then answers `not_implemented: the CPU reference holds float32 weights
-and takes at most 2000M parameters; this model has 27009M; run it with the
-HIP engine on a gfx1151 GPU (--engine auto or hip)`). `--engine cpu` or
+engine could open the model. With `--engine auto` (the default) the CPU
+reference is used until the HIP executor passes the GPU gates of
+docs/HARDWARE.md (auto does not query the HIP runtime meanwhile); it refuses
+models above 2 B parameters (the 27B then answers `not_implemented: the CPU
+reference holds float32 weights and takes at most 2000M parameters; this
+model has 27009M; run it with the HIP engine on a gfx1151 GPU (--engine
+hip) [--engine auto does not pick the HIP executor until it passes the GPU
+gates of docs/HARDWARE.md; --engine hip runs it]`). `--engine cpu` or
 `--engine hip` that cannot open the model fails the load instead. `list` and
 `tokenize` work for every model. The HIP executor has not run yet
 (docs/HARDWARE.md).

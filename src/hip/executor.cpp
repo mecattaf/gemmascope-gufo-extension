@@ -240,14 +240,20 @@ void Executor::Forward(std::span<const std::int32_t> tokens, bool generated,
                            hipMemcpyDeviceToHost, stream_));
   HIP_CHECK(hipGetLastError());
   HIP_CHECK(hipStreamSynchronize(stream_));
+  // The activation count first: a narrowed activation past 65504 is stored
+  // as inf, the GEMM turns its row into inf/NaN, the post-FFN norm spreads
+  // that over the residual row, and the next layer's QkvPost then counts
+  // those NaN keys and values as K/V overflow. K/V counts of a pass whose
+  // activations overflowed mean nothing; the 16-row rerun
+  // (engine_hip.cpp RunPrompt) decides whether K/V really overflow.
+  if (counts[0] != 0)
+    throw ActivationOverflow(std::to_string(counts[0]) +
+                             " prefill activations left the binary16 range");
   if (counts[1] != 0)
     throw std::runtime_error(
         std::to_string(counts[1]) +
         " K/V values left the binary16 range of the cache at positions " +
         std::to_string(position_) + ".." + std::to_string(position_ + rows - 1));
-  if (counts[0] != 0)
-    throw ActivationOverflow(std::to_string(counts[0]) +
-                             " prefill activations left the binary16 range");
   position_ += rows;
 }
 

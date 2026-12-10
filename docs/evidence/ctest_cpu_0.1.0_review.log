@@ -1,0 +1,745 @@
+UpdateCTestConfiguration  from :/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
+Parse Config file:/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
+Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 213
+      Start 213: gemmascope.sae
+
+213: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_sae_test
+213: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+213: Test timeout computed to be: 1500
+213: PASS  sae: loads ()
+213: PASS  sae: dimensions
+213: PASS  sae: skip connection presence
+213: PASS  sae: active latent sets equal the reference (0 near-threshold latents excluded)
+213: PASS  sae: activations within 1e-5 relative (worst 0)
+213: PASS  sae: x_hat within 1e-5 relative (worst 0)
+213: PASS  sae: top-5 ids equal the reference
+213: PASS  sae: FVU 3.243637 vs 3.243637
+213: PASS  sae: mean L0
+213: PASS  sae: EncodeRows on 4 threads equals Encode
+213: PASS  affine_transcoder: loads ()
+213: PASS  affine_transcoder: dimensions
+213: PASS  affine_transcoder: skip connection presence
+213: PASS  affine_transcoder: active latent sets equal the reference (0 near-threshold latents excluded)
+213: PASS  affine_transcoder: activations within 1e-5 relative (worst 0)
+213: PASS  affine_transcoder: x_hat within 1e-5 relative (worst 0)
+213: PASS  affine_transcoder: top-5 ids equal the reference
+213: PASS  affine_transcoder: FVU 5.528992 vs 5.528992
+213: PASS  affine_transcoder: mean L0
+213: PASS  affine_transcoder: EncodeRows on 4 threads equals Encode
+213: PASS  edge: tiny SAE builds
+213: PASS  edge: z == threshold is inactive, ReLU applies below zero
+213: PASS  edge: decode adds b_dec and rows
+213: PASS  edge: decoder row
+213: PASS  edge: decoder row out of range throws
+213: PASS  edge: top-k orders by activation, ties by lower id
+213: PASS  edge: top_k 0 returns every latent
+213: PASS  edge: wrong w_enc size is refused
+213: PASS  edge: aggregates count only masked-in tokens
+213: PASS  names: resid_post folder parses
+213: PASS  names: folder round trip
+213: PASS  names: affine transcoder folder
+213: PASS  names: malformed folders are refused
+213: PASS  names: width labels
+213: PASS  config: the release's config.json parses
+213: PASS  config: other architectures are refused
+213: PASS  load: a missing folder fails with a reason
+213: OK (0 failures)
+ 1/14 Test #213: gemmascope.sae ...................   Passed    0.04 sec
+test 214
+      Start 214: gemmascope.contract
+
+214: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_contract_test
+214: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+214: Test timeout computed to be: 1500
+214: PASS  request encode_minimal: parse gives ok
+214: PASS  request encode_minimal: check gives ok
+214: PASS  request encode_full: parse gives ok
+214: PASS  request encode_full: check gives ok
+214: PASS  request encode_text: parse gives ok
+214: PASS  request encode_text: check gives ok
+214: PASS  request encode_no_layer: parse gives bad_layer
+214: PASS  request encode_negative_layer: parse gives bad_layer
+214: PASS  request encode_fractional_layer: parse gives bad_layer
+214: PASS  request encode_layer_out_of_model: parse gives ok
+214: PASS  request encode_layer_out_of_model: check gives bad_layer
+214: PASS  request encode_missing_sae: parse gives ok
+214: PASS  request encode_missing_sae: check gives sae_not_found
+214: PASS  request encode_big_not_installed: parse gives ok
+214: PASS  request encode_big_not_installed: check gives sae_not_found
+214: PASS  request encode_other_site: parse gives ok
+214: PASS  request encode_other_site: check gives unsupported_site
+214: PASS  request encode_bad_site: parse gives bad_site
+214: PASS  request encode_bad_width: parse gives bad_width
+214: PASS  request encode_bad_l0: parse gives bad_l0
+214: PASS  request encode_bad_top_k: parse gives bad_top_k
+214: PASS  request encode_unknown_member: parse gives bad_request
+214: PASS  request encode_both_inputs: parse gives bad_input
+214: PASS  request encode_no_input: parse gives bad_input
+214: PASS  request encode_text_generation_prompt: parse gives bad_input
+214: PASS  request encode_include_bos_string: parse gives bad_field
+214: PASS  request messages_empty: parse gives bad_messages
+214: PASS  request messages_bad_role: parse gives bad_messages
+214: PASS  request messages_late_system: parse gives bad_messages
+214: PASS  request messages_not_alternating: parse gives bad_messages
+214: PASS  request messages_assistant_first: parse gives bad_messages
+214: PASS  request messages_image: parse gives bad_messages
+214: PASS  request messages_extra_member: parse gives bad_messages
+214: PASS  request reconstruct_minimal: parse gives ok
+214: PASS  request reconstruct_minimal: check gives ok
+214: PASS  request reconstruct_top_k: parse gives bad_request
+214: PASS  request generate_minimal: parse gives ok
+214: PASS  request generate_minimal: check gives ok
+214: PASS  request generate_steer: parse gives ok
+214: PASS  request generate_steer: check gives ok
+214: PASS  request generate_steer_feature_out_of_range: parse gives ok
+214: PASS  request generate_steer_feature_out_of_range: check gives bad_steer
+214: PASS  request generate_steer_alpha_past_float32: parse gives ok
+214: PASS  request generate_steer_alpha_past_float32: check gives ok
+214: PASS  request generate_steer_missing_sae: parse gives ok
+214: PASS  request generate_steer_missing_sae: check gives sae_not_found
+214: PASS  request generate_steer_no_alpha: parse gives bad_steer
+214: PASS  request generate_steer_no_layer: parse gives bad_steer
+214: PASS  request generate_steer_bad_apply: parse gives bad_steer
+214: PASS  request generate_steer_bad_width: parse gives bad_width
+214: PASS  request generate_temperature: parse gives bad_temperature
+214: PASS  request generate_zero_tokens: parse gives bad_max_tokens
+214: PASS  request generate_too_many_tokens: parse gives bad_max_tokens
+214: PASS  request list: parse gives ok
+214: PASS  request list: check gives ok
+214: PASS  request list_extra: parse gives bad_request
+214: PASS  request tokenize_text: parse gives ok
+214: PASS  request tokenize_text: check gives ok
+214: PASS  request no_op: parse gives bad_op
+214: PASS  request unknown_op: parse gives bad_op
+214: PASS  request model_not_string: parse gives bad_field
+214: PASS  request not_object: parse gives bad_request
+214: PASS  defaults: top_k 16, include_bos false, 16k, medium, resid_post
+214: PASS  defaults: generate max_tokens 128
+214: PASS  defaults: generate adds the generation prompt to messages
+214: PASS  steer: errors name the entry (bad_site: steer[0]: site must be resid_post, attn_out, mlp_out or transcoder)
+214: PASS  response encode
+214: PASS  response reconstruct
+214: PASS  response generate
+214: PASS  response list
+214: PASS  response tokenize
+214: PASS  numbers: shortest float spelling, 6-digit metrics, NaN as null
+214: OK (0 failures)
+ 2/14 Test #214: gemmascope.contract ..............   Passed    0.04 sec
+test 215
+      Start 215: gemmascope.config
+
+215: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_config_test
+215: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+215: Test timeout computed to be: 1500
+215: PASS  gemma-3-270m-it.config.json parses ()
+215: PASS  270m: text-only Gemma3ForCausalLM
+215: PASS  270m: dimensions
+215: PASS  270m: sliding window 512, global layers 5, 11, 17
+215: PASS  270m: rope 1e6 global, 1e4 local, unscaled
+215: PASS  270m: attention scale 256^-0.5, embedding scale sqrt(640)
+215: PASS  270m: special token ids
+215: PASS  270m: weight prefix, model id, base name, tied embeddings
+215: PASS  gemma-3-1b-it.unsloth-mirror.config.json parses ()
+215: PASS  1b: 26 layers, pattern 6 without layer_types, eos 106
+215: PASS  gemma-3-27b-it.unsloth-mirror.config.json parses ()
+215: PASS  27b: multimodal wrapper, text decoder under language_model
+215: PASS  27b: dimensions
+215: PASS  27b: ten global layers from sliding_window_pattern 6
+215: PASS  27b: linear x8 scaling on global layers only
+215: PASS  27b: query_pre_attn_scalar 168, id, base name, top-level eos 106
+215: PASS  defaults: transformers 5.17 Gemma3TextConfig values
+215: PASS  rope_parameters (transformers 5 format)
+215: PASS  refused: another model type (model_type is 'gemma4', not gemma3 or gemma3_text)
+215: PASS  refused: logit softcapping (logit softcapping is not implemented (Gemma 3 sets none))
+215: PASS  refused: another activation (hidden_activation 'gelu' is not implemented (only gelu_pytorch_tanh))
+215: PASS  refused: layer_types of the wrong length (layer_types must list one type per layer)
+215: PASS  refused: an unimplemented rope type (rope type 'yarn' is not implemented)
+215: PASS  refused: bidirectional attention (bidirectional attention is not implemented)
+215: PASS  refused: gemma3 without text_config (a gemma3 config.json needs text_config)
+215: PASS  refused: a non-object (config.json is not an object)
+215: PASS  probe: a folder without tokenizer.json and weights is refused
+215: PASS  resolve: names the reason
+215: OK (0 failures)
+ 3/14 Test #215: gemmascope.config ................   Passed    0.03 sec
+test 216
+      Start 216: gemmascope.chat_template
+
+216: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_chat_template_test
+216: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+216: Test timeout computed to be: 1500
+216: PASS  sky
+216: PASS  capital
+216: PASS  system_brief
+216: PASS  multi_turn
+216: PASS  code
+216: PASS  math
+216: PASS  french
+216: PASS  german
+216: PASS  spanish
+216: PASS  chinese
+216: PASS  japanese
+216: PASS  korean
+216: PASS  arabic
+216: PASS  hindi
+216: PASS  russian
+216: PASS  greek
+216: PASS  emoji
+216: PASS  whitespace
+216: PASS  inner_whitespace
+216: PASS  unicode_space
+216: PASS  parts
+216: PASS  system_parts
+216: PASS  empty_user
+216: PASS  special_literal
+216: PASS  url_numbers
+216: PASS  json_text
+216: PASS  markdown
+216: PASS  long_dialogue
+216: PASS  repeated_chars
+216: PASS  mixed_scripts
+216: PASS  instruction
+216: PASS  long_600
+216: PASS  long_1500
+216: PASS  photosynthesis
+216: PASS  haiku
+216: PASS  translate
+216: PASS  riddle
+216: PASS  recipe
+216: PASS  history
+216: PASS  physics
+216: PASS  advice
+216: PASS  sql
+216: PASS  regex
+216: PASS  refusal_probe
+216: PASS  sentiment
+216: PASS  list_format
+216: PASS  assistant_prefill
+216: PASS  three_turns
+216: PASS  system_only_style
+216: PASS  portuguese
+216: PASS  turkish
+216: PASS  vietnamese
+216: PASS  thai
+216: PASS  hebrew
+216: PASS  swahili
+216: PASS  code_review
+216: PASS  csv
+216: PASS  numbers_only
+216: PASS  punctuation
+216: PASS  single_char
+216: PASS  long_sentence
+216: PASS  long_2500
+216: PASS  long_story_2000
+216: PASS  long_dialogue_1100
+216: PASS  only_system
+216: PASS  only_system_gp
+216: PASS  assistant_first: refused like the template
+216: PASS  two_users: refused like the template
+216: PASS  model_role_odd
+216: PASS  system_untrimmed
+216: PASS  image_part
+216: PASS  ends_with_assistant
+216: PASS  empty_system
+216: PASS  at least 20 golden cases (73)
+216: PASS  strip: Python str.strip() whitespace, Unicode included
+216: PASS  strip: U+200B is not whitespace
+216: OK (0 failures)
+ 4/14 Test #216: gemmascope.chat_template .........   Passed    0.03 sec
+test 217
+      Start 217: gemmascope.tokenizer
+
+217: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_tokenizer_test
+217: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+217: Test timeout computed to be: 1500
+217: PASS  tiny: loads ()
+217: PASS  tiny: 26/26 encodings equal tokenizers'
+217: PASS  tiny: 60/60 decodings equal tokenizers'
+217: PASS  tiny: special flags and the <bos> post-processor
+217: PASS  tiny: refuses a model without byte fallback (model.byte_fallback must be true)
+217: PASS  tiny: refuses another pre-tokenizer (pre_tokenizer must split on ' ' (MergedWithPrevious))
+217: PASS  tiny: refuses text that is not JSON (tokenizer.json is not JSON: JSON parse error: expected object key string)
+217: OK (0 failures)
+ 5/14 Test #217: gemmascope.tokenizer .............   Passed    0.04 sec
+test 218
+      Start 218: gemmascope.tokenizer_model
+
+218: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_tokenizer_test "model"
+218: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+218: Test timeout computed to be: 1500
+218: PASS  model: loads ()
+218: PASS  model: Gemma 3 vocabulary and <bos> post-processor
+218: PASS  model: 176/176 encodings equal tokenizers'
+218: PASS  model: 364/364 decodings equal tokenizers'
+218: OK (0 failures)
+ 6/14 Test #218: gemmascope.tokenizer_model .......   Passed    1.09 sec
+test 219
+      Start 219: gemmascope.runner
+
+219: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_runner_test
+219: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+219: Test timeout computed to be: 1500
+219: PASS  list: base and SAE set
+219: PASS  tokenize: raw text gets <bos> from the post-processor
+219: PASS  tokenize: chat prompts are rendered with the Gemma 3 template
+219: PASS  tokenize: chat prompts carry exactly one <bos>
+219: PASS  encode: every token but <bos> is reported
+219: PASS  encode: features equal the SAE on the engine's residuals
+219: PASS  encode: include_bos reports <bos>; top_k caps the list
+219: PASS  encode: a layer outside the model is refused
+219: PASS  encode: an SAE that is not installed is refused
+219: PASS  reconstruct: FVU over the tokens after <bos> (548.170887)
+219: PASS  generate: unsteered, stops at EOS, text without special tokens
+219: PASS  generate: alpha 0 takes the unsteered path
+219: PASS  generate: steering adds sum(alpha * W_dec[feature]) at the layer
+219: PASS  generate: apply_to generated leaves the prompt alone
+219: PASS  generate: max_tokens ends with finish_reason length
+219: PASS  generate: a feature outside the SAE is refused
+219: PASS  generate: alpha 1e42 (alpha * W_dec past float32) is refused as bad_steer before the engine
+219: PASS  generate: the same for a negative alpha on generated rows
+219: PASS  no engine: list still answers
+219: PASS  no engine: encode fails as a server error naming not_implemented
+219: PASS  no engine: a bad request is still refused as a request error
+219: PASS  limits: a prompt over the context is refused
+219: PASS  catalog: without a base, a bad name, a width mismatch and a hook of another layer are skipped with reasons (3)
+219: PASS  catalog: the 270M-shaped base names google/gemma-3-270m-it ()
+219: PASS  catalog: with the base, an SAE of another base is skipped too (4)
+219: PASS  catalog: one SAE left once the other base's folder is gone
+219: PASS  catalog: nothing loads during the scan
+219: PASS  catalog: loads on first use, the same parameters as written
+219: OK (0 failures)
+ 7/14 Test #219: gemmascope.runner ................   Passed    0.08 sec
+test 220
+      Start 220: gemmascope.model_270m
+
+220: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_model_270m_test
+220: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+220: Test timeout computed to be: 1500
+220: PASS  probe: the 270M folder is a Gemma 3 model ()
+220: PASS  config: 640 x 18 ()
+220: PASS  tokenizer: loads ()
+220: PASS  captures: one record per frozen prompt (64)
+220: PASS  template: 64/64 prompts equal apply_chat_template
+220: PASS  tokenizer: 64/64 prompts give the reference token ids
+220: PASS  prompts: the longest crosses 1024 tokens (5306)
+220: PASS  catalog: both layer-12 SAEs pass the hook and base checks (0 skipped)
+220: PASS  catalog: has layer_12_width_16k_l0_medium
+220: PASS  layer_12_width_16k_l0_medium: 640 -> 16384 at model.layers.12.output
+220: PASS  layer_12_width_16k_l0_medium on 15331 tokens: 0 tokens with another active set (0 boundary ids excluded)
+220: PASS  layer_12_width_16k_l0_medium on 15331 tokens: activation max rel err 0
+220: PASS  layer_12_width_16k_l0_medium on 15331 tokens: top-16 Jaccard min 1
+220: PASS  layer_12_width_16k_l0_medium on 15331 tokens: FVU max abs diff 2.76e-15
+220: PASS  layer_12_width_16k_l0_medium on 15331 tokens: L0 mean max rel diff 0
+220: PASS  catalog: has layer_12_width_16k_l0_small
+220: PASS  layer_12_width_16k_l0_small: 640 -> 16384 at model.layers.12.output
+220: PASS  layer_12_width_16k_l0_small on 15331 tokens: 0 tokens with another active set (0 boundary ids excluded)
+220: PASS  layer_12_width_16k_l0_small on 15331 tokens: activation max rel err 0
+220: PASS  layer_12_width_16k_l0_small on 15331 tokens: top-16 Jaccard min 1
+220: PASS  layer_12_width_16k_l0_small on 15331 tokens: FVU max abs diff 4.5e-15
+220: PASS  layer_12_width_16k_l0_small on 15331 tokens: L0 mean max rel diff 0
+220: PASS  runner: opens the model and SAE folders ()
+220: PASS  runner: list names 18 layers and the two layer-12 SAEs
+220: PASS  runner: tokenize gives the reference ids for prompt 0
+220: OK (0 failures)
+ 8/14 Test #220: gemmascope.model_270m ............   Passed   29.86 sec
+test 221
+      Start 221: gemmascope.reference_tiny
+
+221: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_reference_tiny_test
+221: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+221: Test timeout computed to be: 1500
+221: PASS  config: the transformers 5 config.json parses
+221: PASS  config: linear x8 global RoPE, local base 1e4, layer 2 global, window 6
+221: PASS  source: model.safetensors opens ()
+221: PASS  fixture: expected.safetensors opens ()
+221: PASS  source: BF16 embedding as stored
+221: PASS  weights: load and match the config ()
+221: PASS  layer 0 residual vs transformers: min cos 1, max rel err 1.34e-07
+221: PASS  layer 1 residual vs transformers: min cos 1, max rel err 2.02e-07
+221: PASS  layer 2 residual vs transformers: min cos 1, max rel err 2.41e-07
+221: PASS  layer 3 residual vs transformers: min cos 1, max rel err 2.72e-07
+221: PASS  logits vs transformers: max rel err 3.11e-07, argmax equal on 20/20 rows
+221: PASS  chunked prefill (7+1+5+7 rows, 1 thread) equals one call on 4 threads bit for bit
+221: PASS  engine: CreateEngine opens the tiny model ()
+221: PASS  greedy: 12 tokens equal transformers generate
+221: PASS  steered greedy (hook adds the vector at layer 1): equals transformers and differs from unsteered
+221: PASS  steered residuals vs transformers hook, all layers: min cos 1, max rel err 1.88e-07
+221: PASS  alpha 0: a zero add gives the unsteered residuals and tokens exactly
+221: PASS  steering delta: layer 0 unchanged, layer 1 moved by the vector (max rel err 4.38e-08)
+221: PASS  size guard: the 27B config (27009M parameters) is refused before any read: the CPU reference holds float32 weights and takes at most 2000M parameters; this model has 27009M; run it with the HIP engine on a gfx1151 GPU (--engine hip)
+221: PASS  loader: a wrong k_proj shape is refused (model.layers.1.self_attn.k_proj.weight is 32x64, expected 64x64)
+221: OK (0 failures)
+ 9/14 Test #221: gemmascope.reference_tiny ........   Passed    0.06 sec
+test 222
+      Start 222: gemmascope.forward_270m
+
+222: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_forward_270m_test
+222: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+222: Test timeout computed to be: 3600
+222: PASS  config and tokenizer load ()
+222: PASS  source: model.safetensors opens ()
+222: PASS  weights: 270M loads as float32 in 0.476 s ()
+222: PASS  captures: residuals.safetensors opens ()
+222: INFO  sky                   15 tokens  0.32 s  layer-12 min cos 1.000000
+222: INFO  capital               16 tokens  0.26 s  layer-12 min cos 1.000000
+222: INFO  system_brief          24 tokens  0.38 s  layer-12 min cos 1.000000
+222: INFO  multi_turn            30 tokens  0.46 s  layer-12 min cos 1.000000
+222: INFO  code                  22 tokens  0.37 s  layer-12 min cos 1.000000
+222: INFO  math                  44 tokens  0.68 s  layer-12 min cos 1.000000
+222: INFO  french                22 tokens  0.39 s  layer-12 min cos 1.000000
+222: INFO  german                22 tokens  0.39 s  layer-12 min cos 1.000000
+222: INFO  spanish               20 tokens  0.31 s  layer-12 min cos 1.000000
+222: INFO  chinese               17 tokens  0.31 s  layer-12 min cos 1.000000
+222: INFO  japanese              17 tokens  0.31 s  layer-12 min cos 1.000000
+222: INFO  korean                16 tokens  0.26 s  layer-12 min cos 1.000000
+222: INFO  arabic                12 tokens  0.19 s  layer-12 min cos 1.000000
+222: INFO  hindi                 12 tokens  0.20 s  layer-12 min cos 1.000000
+222: INFO  russian               16 tokens  0.25 s  layer-12 min cos 1.000000
+222: INFO  greek                 15 tokens  0.29 s  layer-12 min cos 1.000000
+222: INFO  emoji                 21 tokens  0.37 s  layer-12 min cos 1.000000
+222: INFO  whitespace            10 tokens  0.22 s  layer-12 min cos 1.000000
+222: INFO  inner_whitespace      25 tokens  0.38 s  layer-12 min cos 1.000000
+222: INFO  unicode_space         14 tokens  0.24 s  layer-12 min cos 1.000000
+222: INFO  parts                 12 tokens  0.20 s  layer-12 min cos 1.000000
+222: INFO  system_parts          15 tokens  0.25 s  layer-12 min cos 1.000000
+222: INFO  empty_user             6 tokens  0.12 s  layer-12 min cos 1.000000
+222: INFO  special_literal       24 tokens  0.32 s  layer-12 min cos 1.000000
+222: INFO  url_numbers           65 tokens  0.39 s  layer-12 min cos 1.000000
+222: INFO  json_text             36 tokens  0.52 s  layer-12 min cos 1.000000
+222: INFO  markdown              24 tokens  0.40 s  layer-12 min cos 1.000000
+222: INFO  long_dialogue         70 tokens  0.48 s  layer-12 min cos 1.000000
+222: INFO  repeated_chars        14 tokens  0.27 s  layer-12 min cos 1.000000
+222: INFO  mixed_scripts         30 tokens  0.51 s  layer-12 min cos 1.000000
+222: INFO  instruction           23 tokens  0.47 s  layer-12 min cos 1.000000
+222: INFO  long_600            1802 tokens  12.82 s  layer-12 min cos 1.000000
+222: INFO  long_1500           3782 tokens  26.64 s  layer-12 min cos 1.000000
+222: INFO  photosynthesis        19 tokens  0.43 s  layer-12 min cos 1.000000
+222: INFO  haiku                 17 tokens  0.32 s  layer-12 min cos 1.000000
+222: INFO  translate             21 tokens  0.40 s  layer-12 min cos 1.000000
+222: INFO  riddle                19 tokens  0.43 s  layer-12 min cos 1.000000
+222: INFO  recipe                19 tokens  0.41 s  layer-12 min cos 1.000000
+222: INFO  history               24 tokens  0.43 s  layer-12 min cos 1.000000
+222: INFO  physics               18 tokens  0.30 s  layer-12 min cos 1.000000
+222: INFO  advice                25 tokens  0.40 s  layer-12 min cos 1.000000
+222: INFO  sql                   23 tokens  0.47 s  layer-12 min cos 1.000000
+222: INFO  regex                 31 tokens  0.56 s  layer-12 min cos 1.000000
+222: INFO  refusal_probe         16 tokens  0.27 s  layer-12 min cos 1.000000
+222: INFO  sentiment             26 tokens  0.45 s  layer-12 min cos 1.000000
+222: INFO  list_format           22 tokens  0.45 s  layer-12 min cos 1.000000
+222: INFO  assistant_prefill     23 tokens  0.50 s  layer-12 min cos 1.000000
+222: INFO  three_turns           41 tokens  0.73 s  layer-12 min cos 1.000000
+222: INFO  system_only_style     23 tokens  0.45 s  layer-12 min cos 1.000000
+222: INFO  portuguese            19 tokens  0.42 s  layer-12 min cos 1.000000
+222: INFO  turkish               19 tokens  0.38 s  layer-12 min cos 1.000000
+222: INFO  vietnamese            17 tokens  0.33 s  layer-12 min cos 1.000000
+222: INFO  thai                  20 tokens  0.41 s  layer-12 min cos 1.000000
+222: INFO  hebrew                15 tokens  0.33 s  layer-12 min cos 1.000000
+222: INFO  swahili               24 tokens  0.43 s  layer-12 min cos 1.000000
+222: INFO  code_review           64 tokens  1.02 s  layer-12 min cos 1.000000
+222: INFO  csv                   33 tokens  0.62 s  layer-12 min cos 1.000000
+222: INFO  numbers_only          65 tokens  0.58 s  layer-12 min cos 1.000000
+222: INFO  punctuation           28 tokens  0.45 s  layer-12 min cos 1.000000
+222: INFO  single_char           10 tokens  0.25 s  layer-12 min cos 1.000000
+222: INFO  long_sentence        139 tokens  0.96 s  layer-12 min cos 1.000000
+222: INFO  long_2500           5306 tokens  38.97 s  layer-12 min cos 1.000000
+222: INFO  long_story_2000     2050 tokens  14.72 s  layer-12 min cos 1.000000
+222: INFO  long_dialogue_1100   862 tokens  5.88 s  layer-12 min cos 1.000000
+222: PASS  token ids: 64/64 prompts equal the reference (hard gate)
+222: PASS  a prompt crosses the 512-token sliding window (5306 tokens)
+222: PASS  layer 0 residual cosine over 15331 tokens: min 1 (long_2500 token 216), mean 1, 0 below 0.999, max rel err 3.35e-06
+222: PASS  layer 1 residual cosine over 15331 tokens: min 1 (long_1500 token 387), mean 1, 0 below 0.999, max rel err 1.82e-06
+222: PASS  layer 2 residual cosine over 15331 tokens: min 1 (thai token 6), mean 1, 0 below 0.999, max rel err 2.72e-06
+222: PASS  layer 3 residual cosine over 15331 tokens: min 1 (long_1500 token 3118), mean 1, 0 below 0.999, max rel err 4.26e-06
+222: PASS  layer 4 residual cosine over 15331 tokens: min 1 (long_600 token 1472), mean 1, 0 below 0.999, max rel err 5.61e-05
+222: PASS  layer 5 residual cosine over 15331 tokens: min 1 (long_600 token 1256), mean 1, 0 below 0.999, max rel err 0.000284
+222: PASS  layer 6 residual cosine over 15331 tokens: min 1 (long_2500 token 1718), mean 1, 0 below 0.999, max rel err 0.000353
+222: PASS  layer 7 residual cosine over 15331 tokens: min 1 (long_600 token 1231), mean 1, 0 below 0.999, max rel err 0.00114
+222: PASS  layer 8 residual cosine over 15331 tokens: min 1 (long_2500 token 3656), mean 1, 0 below 0.999, max rel err 0.00122
+222: PASS  layer 9 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.00106
+222: PASS  layer 10 residual cosine over 15331 tokens: min 1 (long_2500 token 3051), mean 1, 0 below 0.999, max rel err 0.000864
+222: PASS  layer 11 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.000763
+222: PASS  [SAE layer] layer 12 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.000717
+222: PASS  layer 13 residual cosine over 15331 tokens: min 1 (long_1500 token 996), mean 1, 0 below 0.999, max rel err 0.000637
+222: PASS  layer 14 residual cosine over 15331 tokens: min 1 (long_1500 token 996), mean 1, 0 below 0.999, max rel err 0.00066
+222: PASS  layer 15 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.000666
+222: PASS  layer 16 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.000839
+222: PASS  layer 17 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.00219
+222: PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: top-16 Jaccard mean 1 (min 0.882, 2 tokens below 0.99)
+222: PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: per-prompt FVU max abs diff 3.45e-06 (long_600)
+222: PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: per-prompt mean L0 max rel diff 5.58e-06 (long_story_2000)
+222: INFO  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: 1 tokens with another active set (near-threshold ids excluded)
+222: PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: top-16 Jaccard mean 1 (min 1, 0 tokens below 0.99)
+222: PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: per-prompt FVU max abs diff 5.4e-06 (long_600)
+222: PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: per-prompt mean L0 max rel diff 1.34e-05 (long_2500)
+222: INFO  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: 1 tokens with another active set (near-threshold ids excluded)
+222: PASS  logits: argmax equal on 1190/1190 rows of prompts with at most 64 tokens
+222: PASS  engine: CreateEngine opens the 270M ()
+222: INFO  greedy sky              equal (common prefix 32 of 32)
+222: INFO  greedy capital          equal (common prefix 9 of 9)
+222: INFO  greedy system_brief     equal (common prefix 26 of 26)
+222: INFO  greedy multi_turn       equal (common prefix 2 of 2)
+222: INFO  greedy code             equal (common prefix 32 of 32)
+222: INFO  greedy math             equal (common prefix 32 of 32)
+222: INFO  greedy french           equal (common prefix 32 of 32)
+222: INFO  greedy german           equal (common prefix 32 of 32)
+222: INFO  greedy instruction      equal (common prefix 15 of 15)
+222: INFO  greedy photosynthesis   equal (common prefix 32 of 32)
+222: INFO  greedy haiku            equal (common prefix 20 of 20)
+222: PASS  greedy: 11/11 continuations equal transformers generate (11 captured)
+222: OK (0 failures)
+10/14 Test #222: gemmascope.forward_270m ..........   Passed  168.19 sec
+test 223
+      Start 223: gemmascope.e2e_270m
+
+223: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_e2e_270m_test
+223: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+223: Test timeout computed to be: 1500
+223: PASS  runner: the provider opens the 270M with its CPU engine ()
+223: PASS  engine: --engine auto on the 27B gives the CPU reference's refusal naming --engine hip (HIP built: yes): the CPU reference holds float32 weights and takes at most 2000M parameters; this model has 27009M; run it with the HIP engine on a gfx1151 GPU (--engine hip) [--engine auto does not pick the HIP executor until it passes the GPU gates of docs/HARDWARE.md; --engine hip runs it]
+223: PASS  list: 18 layers, two layer-12 SAEs
+223: PASS  tokenize: the reference ids of 'capital'
+223: PASS  encode: 16 rows (BOS included), top-16 Jaccard mean 1 vs the reference
+223: PASS  encode: top feature at ' France' is 161
+223: PASS  reconstruct: FVU 0.0654 (reference 0.0654), L0 17.5 (reference 17.5)
+223: INFO  generate 'sky': The sky is blue because of a phenomenon called **Rayleigh scattering**. 
+223: 
+223: Here's a breakdown of why:
+223: 
+223: *   **Light's Spectrum; reference greedy equal
+223: PASS  generate: alpha 0 (apply_to all) gives exactly the unsteered 32 tokens
+223: PASS  generate: alpha 0 (apply_to generated) gives exactly the unsteered 32 tokens
+223: PASS  engine: CreateEngine opens the 270M ()
+223: PASS  engine: an explicit zero add gives the same greedy tokens as the contract
+223: PASS  steering delta alpha 100 x W_dec[161] (norm 100): layer 12 moved by the vector within 2.35e-05 relative on 15 tokens; layer 11 unchanged; layer 13 changed
+223: PASS  steering delta alpha 2e+03 x W_dec[161] (norm 2e+03): layer 12 moved by the vector within 2.72e-07 relative on 15 tokens; layer 11 unchanged; layer 13 changed
+223: INFO  steer alpha 0     -> That's a great question! As a large language model, I don't have personal preferences like favorite places.
+223: INFO  steer alpha 1000  -> Ah, my favorite place! I'm particularly drawn to the feeling of being immersed in a particular setting. The way
+223: INFO  steer alpha 2000  -> Ah, my favorite place! I'm particularly fond of the place where I can truly connect with nature. I love
+223: INFO  steer alpha 4000  -> As a language model, I don's have a "favorite place" in the sense of making people believe that specific
+223: INFO  steer alpha 8000  -> ESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESE
+223: INFO  steer alpha 16000 -> ischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischer
+223: PASS  generate: the contract's steered tokens (alpha 2000 x W_dec[161] at layer 12, 24 tokens) equal the engine's with the same vector, and differ from unsteered
+223: OK (0 failures)
+11/14 Test #223: gemmascope.e2e_270m ..............   Passed   23.92 sec
+test 224
+      Start 224: gemmascope.weight_map
+
+224: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_weight_map_test
+224: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+224: Test timeout computed to be: 1500
+224: PASS  tiny: fixture opens ()
+224: PASS  tiny: the weight map resolves ()
+224: PASS  tiny: 54 entries, 54 expected
+224: PASS  tiny: every tensor of the file is read
+224: PASS  tiny: At() finds every role in every layer
+224: PASS  tiny: locations 
+224: PASS  tiny: device bytes are 2 per matrix value and 4 per norm value
+224: PASS  tiny: the map counts TextParameterCount's parameters
+224: PASS  refusal: a missing k_norm is named (the checkpoint has no model.layers.0.self_attn.k_norm.weight)
+224: PASS  refusal: a wrong down_proj shape is named (model.layers.0.mlp.down_proj.weight is 32x96, expected 64x96)
+224: PASS  refusal: a decoder tensor the map does not read is named (the checkpoint has model.layers.0.self_attn.v_norm.weight, which this Gemma 3 decoder does not use)
+224: PASS  refusal: an lm_head beside a tied config (config ties the head but the checkpoint has lm_head.weight)
+224: PASS  270M config: 236 tensors, tied head
+224: PASS  270M config: the map counts TextParameterCount's parameters
+224: PASS  270M config: q_proj is [4 x 256][640]
+224: PASS  270M config: 536,308,224 device bytes (536308224)
+224: PASS  27B config: 808 tensors, tied head
+224: PASS  27B config: multimodal prefix language_model.model.
+224: PASS  27B config: k_proj is [16 x 128][5376]
+224: PASS  27B config: down_proj is [5376][21504]
+224: PASS  27B config: the map counts TextParameterCount's parameters (27009346304)
+224: PASS  27B config: 54,021,401,600 device bytes (54021401600)
+224: PASS  GUFO_GEMMASCOPE_MODEL: headers open ()
+224: PASS  GUFO_GEMMASCOPE_MODEL: map resolves ()
+224: PASS  GUFO_GEMMASCOPE_MODEL: 1 files
+224: PASS  GUFO_GEMMASCOPE_MODEL: 236 decoder tensors
+224: PASS  GUFO_GEMMASCOPE_MODEL: every decoder tensor is BF16
+224: PASS  GUFO_GEMMASCOPE_MODEL: 0 tensors left unread
+224: PASS  GUFO_GEMMASCOPE_MODEL: the unread tensors are the vision tower and projector
+224: PASS  GUFO_GEMMASCOPE_MODEL: byte ranges inside their shards 
+224: PASS  GUFO_GEMMASCOPE_MODEL: stored BF16 bytes match the planned bytes
+224: INFO  GUFO_GEMMASCOPE_MODEL plan at 8192 positions, 512-row prefill:
+224: | Item | Bytes | Size |
+224: | --- | ---: | --- |
+224: | weights (binary16 matrices, float32 norms) | 537274880 | 0.54 GB (0.50 GiB) |
+224: | RoPE tables | 9216 | 0.00 GB (0.00 GiB) |
+224: | K/V caches | 40894464 | 0.04 GB (0.04 GiB) |
+224: | forward scratch | 20803840 | 0.02 GB (0.02 GiB) |
+224: | device total | 598982400 | 0.60 GB (0.56 GiB) |
+224: | SAE set on the host (float32) | 0 | 0.00 GB (0.00 GiB) |
+224: | device + SAE set | 598982400 | 0.60 GB (0.56 GiB) |
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: headers open ()
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: map resolves ()
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: 12 files
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: 808 decoder tensors
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: every decoder tensor is BF16
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: 439 tensors left unread
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: the unread tensors are the vision tower and projector
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: byte ranges inside their shards 
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: stored BF16 bytes match the planned bytes
+224: INFO  GUFO_GEMMASCOPE_27B_MODEL plan at 8192 positions, 512-row prefill:
+224: | Item | Bytes | Size |
+224: | --- | ---: | --- |
+224: | weights (binary16 matrices, float32 norms) | 54024711168 | 54.02 GB (50.31 GiB) |
+224: | RoPE tables | 8704 | 0.00 GB (0.00 GiB) |
+224: | K/V caches | 1325400064 | 1.33 GB (1.23 GiB) |
+224: | forward scratch | 172014080 | 0.17 GB (0.16 GiB) |
+224: | device total | 55522134016 | 55.52 GB (51.71 GiB) |
+224: | SAE set on the host (float32) | 0 | 0.00 GB (0.00 GiB) |
+224: | device + SAE set | 55522134016 | 55.52 GB (51.71 GiB) |
+224: OK (0 failures)
+12/14 Test #224: gemmascope.weight_map ............   Passed    0.06 sec
+test 225
+      Start 225: gemmascope.plan
+
+225: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_plan_test
+225: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+225: Test timeout computed to be: 1500
+225: PASS  pattern: 27B (no layer_types, pattern 6) has full layers 5, 11, ..., 59
+225: PASS  pattern: 270M lists full layers 5, 11, 17
+225: PASS  ring: window + rows rounded up to 256
+225: PASS  kv: 27B sliding layers hold 1536-slot rings, full layers 8192 slots
+225: PASS  kv: 27B at 8192 positions is 1,325,400,064 bytes (1325400064)
+225: PASS  kv: a context below the ring keeps every layer linear
+225: PASS  kv: 27B at 131072 positions is 11,391,729,664 bytes
+225: PASS  scratch: every buffer aligned, in order
+225: PASS  scratch: binary16 rows as wide as the down projection's input
+225: PASS  scratch: 27B at 512 rows is 172,014,080 bytes (172014080)
+225: PASS  scratch: GEMV-only forwards need no binary16 rows
+225: INFO  27B, 8192 positions, 512-row prefill, four 16k SAEs:
+225: | Item | Bytes | Size |
+225: | --- | ---: | --- |
+225: | weights (binary16 matrices, float32 norms) | 54024711168 | 54.02 GB (50.31 GiB) |
+225: | RoPE tables | 8704 | 0.00 GB (0.00 GiB) |
+225: | K/V caches | 1325400064 | 1.33 GB (1.23 GiB) |
+225: | forward scratch | 172014080 | 0.17 GB (0.16 GiB) |
+225: | device total | 55522134016 | 55.52 GB (51.71 GiB) |
+225: | SAE set on the host (float32) | 2819182592 | 2.82 GB (2.63 GiB) |
+225: | device + SAE set | 58341316608 | 58.34 GB (54.33 GiB) |
+225: PASS  plan: 27B weights 54,021,401,600 bytes + 808 tails
+225: PASS  plan: two 64-entry RoPE tables
+225: PASS  plan: device total = weights + RoPE + K/V + scratch
+225: PASS  plan: 27B SAE bytes 0.70 GB (16k), 2.82 GB (65k), 11.28 GB (262k)
+225: PASS  plan: four 16k SAEs hold 2.82 GB and cost 352 M MACs per token
+225: PASS  plan: unified total adds the host SAE set
+225: PASS  plan: 27B with 8192 positions stays under 64 GB of device memory
+225: PASS  plan: sizes print
+225: PASS  steer: an empty plan is valid
+225: PASS  steer: a layer inside the model is valid
+225: PASS  steer: layer 4 of a 4-layer model is refused
+225: PASS  steer: a vector of the wrong width is refused
+225: PASS  steer: a non-finite value is refused
+225: PASS  steer: an infinite value is refused
+225: PASS  steer: adds whose per-layer sum leaves float32 are refused
+225: PASS  steer: the same adds at different layers are valid
+225: PASS  steer: no adds, no layers
+225: PASS  steer: alpha = 0 vectors leave every layer unsteered
+225: PASS  steer: adds that sum to zero leave the layer unsteered
+225: PASS  steer: layers in increasing order
+225: PASS  steer: a generated-only add leaves prompt rows unsteered
+225: PASS  steer: generated rows take every add, prompt rows the prompt adds
+225: PASS  engine: --engine takes auto, cpu and hip
+225: OK (0 failures)
+13/14 Test #225: gemmascope.plan ..................   Passed    0.03 sec
+test 228
+      Start 228: gemmascope.schemas
+
+228: Test command: /nix/store/xahxrjs30p3mw0a42bqg9ikgkikskw8m-python3-3.14.8/bin/python3 "-I" "/var/tmp/extension-tests/gemmascope-gufo-extension/tools/check_schemas.py" "/var/tmp/extension-tests/gemmascope-gufo-extension"
+228: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+228: Test timeout computed to be: 1500
+228: PASS  request encode_minimal validates
+228: PASS  request encode_full validates
+228: PASS  request encode_text validates
+228: PASS  request encode_no_layer (bad_layer) fails validation
+228: PASS  request encode_negative_layer (bad_layer) fails validation
+228: PASS  request encode_fractional_layer (bad_layer) fails validation
+228: PASS  request encode_layer_out_of_model validates
+228: PASS  request encode_missing_sae validates
+228: PASS  request encode_big_not_installed validates
+228: PASS  request encode_other_site validates
+228: PASS  request encode_bad_site (bad_site) fails validation
+228: PASS  request encode_bad_width (bad_width) fails validation
+228: PASS  request encode_bad_l0 (bad_l0) fails validation
+228: PASS  request encode_bad_top_k (bad_top_k) fails validation
+228: PASS  request encode_unknown_member (bad_request) fails validation
+228: PASS  request encode_both_inputs (bad_input) fails validation
+228: PASS  request encode_no_input (bad_input) fails validation
+228: PASS  request encode_text_generation_prompt (bad_input) fails validation
+228: PASS  request encode_include_bos_string (bad_field) fails validation
+228: PASS  request reconstruct_minimal validates
+228: PASS  request reconstruct_top_k (bad_request) fails validation
+228: PASS  request generate_minimal validates
+228: PASS  request generate_steer validates
+228: PASS  request generate_steer_feature_out_of_range validates
+228: PASS  request generate_steer_alpha_past_float32 validates
+228: PASS  request generate_steer_missing_sae validates
+228: PASS  request generate_steer_bad_width (bad_width) fails validation
+228: PASS  request generate_temperature (bad_temperature) fails validation
+228: PASS  request generate_zero_tokens (bad_max_tokens) fails validation
+228: PASS  request generate_too_many_tokens (bad_max_tokens) fails validation
+228: PASS  request list validates
+228: PASS  request list_extra (bad_request) fails validation
+228: PASS  request tokenize_text validates
+228: PASS  request no_op (bad_op) fails validation
+228: PASS  request unknown_op (bad_op) fails validation
+228: PASS  request model_not_string (bad_field) fails validation
+228: PASS  request not_object (bad_request) fails validation
+228: PASS  37 request goldens compared
+228: PASS  response encode validates
+228: PASS  response encode with the host's model member validates
+228: PASS  response encode refuses unknown members
+228: PASS  response reconstruct validates
+228: PASS  response reconstruct with the host's model member validates
+228: PASS  response reconstruct refuses unknown members
+228: PASS  response generate validates
+228: PASS  response generate with the host's model member validates
+228: PASS  response generate refuses unknown members
+228: PASS  response list validates
+228: PASS  response list with the host's model member validates
+228: PASS  response list refuses unknown members
+228: PASS  response tokenize validates
+228: PASS  response tokenize with the host's model member validates
+228: PASS  response tokenize refuses unknown members
+228: PASS  error codes
+228: OK (0 failures)
+14/14 Test #228: gemmascope.schemas ...............   Passed    0.04 sec
+
+The following tests passed:
+	gemmascope.sae
+	gemmascope.contract
+	gemmascope.config
+	gemmascope.chat_template
+	gemmascope.tokenizer
+	gemmascope.tokenizer_model
+	gemmascope.runner
+	gemmascope.model_270m
+	gemmascope.reference_tiny
+	gemmascope.forward_270m
+	gemmascope.e2e_270m
+	gemmascope.weight_map
+	gemmascope.plan
+	gemmascope.schemas
+
+100% tests passed out of 14
+
+Label Time Summary:
+chat_template     =   0.03 sec*proc (1 test)
+config            =   0.03 sec*proc (1 test)
+contract          =  24.08 sec*proc (4 tests)
+cpu               = 223.52 sec*proc (14 tests)
+external-model    = 223.13 sec*proc (5 tests)
+gemmascope        = 223.52 sec*proc (14 tests)
+quality           = 198.06 sec*proc (2 tests)
+reference         = 192.17 sec*proc (3 tests)
+sae               =  29.98 sec*proc (3 tests)
+steering          =  23.95 sec*proc (2 tests)
+tokenization      =   1.13 sec*proc (2 tests)
+weights           =   0.09 sec*proc (2 tests)
+
+Total Test time (real) = 223.53 sec

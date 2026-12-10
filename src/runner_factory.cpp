@@ -75,7 +75,9 @@ std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
     RunnerParts parts;
     parts.config = *config;
     parts.tokenizer = std::make_unique<Tokenizer>(std::move(*tokenizer));
-    parts.catalog = SaeCatalog::Scan(sae_root, nullptr);
+    // Folders whose hook names another layer, or SAEs of another base, are
+    // skipped here rather than failing a request later.
+    parts.catalog = SaeCatalog::Scan(sae_root, nullptr, &*config);
     parts.threads =
         std::max(1U, std::min(8U, std::thread::hardware_concurrency()));
     parts.stop_tokens = StopTokens(*config, dir);

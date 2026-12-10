@@ -180,7 +180,13 @@ int main() {
 
   // SAE parity on the captured residuals.
   std::vector<std::string> skipped;
-  const SaeCatalog catalog = SaeCatalog::Scan(sae_dir, &skipped);
+  // With the base: the release's folders must pass the hook-layer and
+  // model_name checks the provider applies.
+  const SaeCatalog catalog = SaeCatalog::Scan(sae_dir, &skipped, &*config);
+  Expect(skipped.empty() && catalog.entries().size() == 2,
+         "catalog: both layer-12 SAEs pass the hook and base checks (" +
+             std::to_string(skipped.size()) + " skipped" +
+             (skipped.empty() ? std::string() : ": " + skipped[0]) + ")");
   const Value& meta = *captures.find("meta");
   const auto layer = static_cast<std::uint32_t>(meta.member_size("sae_layer"));
   std::set<std::int64_t> masked;

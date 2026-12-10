@@ -10,6 +10,7 @@
 #include <string>
 
 #include "src/engine.hpp"
+#include "src/tensor_source.hpp"
 
 namespace gufo::models::gemmascope::rocm {
 
@@ -21,6 +22,12 @@ namespace gufo::models::gemmascope::rocm {
 /// options.max_context and options.prefill_rows. nullptr with the reason.
 [[nodiscard]] std::unique_ptr<ResidualEngine> CreateHipEngine(
     const TextConfig& config, const std::filesystem::path& model_dir,
+    const EngineOptions& options, std::string* why);
+
+/// The same over an open source backed by safetensors files (the engine
+/// keeps it). Tests pass a source that substitutes a tensor.
+[[nodiscard]] std::unique_ptr<ResidualEngine> CreateHipEngine(
+    const TextConfig& config, std::unique_ptr<TensorSource> source,
     const EngineOptions& options, std::string* why);
 
 }  // namespace gufo::models::gemmascope::rocm

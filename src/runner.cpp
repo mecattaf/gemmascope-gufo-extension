@@ -240,6 +240,13 @@ private:
       add.vector.assign(sum.begin(), sum.end());
       plan.push_back(std::move(add));
     }
+    // The contract bounds alpha only by finiteness; an alpha large enough
+    // to round alpha * W_dec past float32 is a request error for every
+    // engine, refused before any forward.
+    if (std::string why =
+            CheckSteerPlan(plan, p_.config.hidden_size, p_.config.num_layers);
+        !why.empty())
+      throw ContractError("bad_steer", why);
     const std::size_t room =
         p_.max_context > prompt.size() ? p_.max_context - prompt.size() : 0;
     const std::size_t budget = std::min(r.max_tokens, room);

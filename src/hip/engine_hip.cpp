@@ -162,6 +162,18 @@ std::unique_ptr<ResidualEngine> CreateHipEngine(
       *why = error;
     return nullptr;
   }
+  return CreateHipEngine(config, std::move(source), options, why);
+}
+
+std::unique_ptr<ResidualEngine> CreateHipEngine(
+    const TextConfig& config, std::unique_ptr<TensorSource> source,
+    const EngineOptions& options, std::string* why) {
+  std::string error;
+  if (!source) {
+    if (why)
+      *why = "no tensor source";
+    return nullptr;
+  }
   auto model = DeviceModel::Upload(config, *source, &error);
   if (!model) {
     if (why)

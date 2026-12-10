@@ -15,7 +15,7 @@ been submitted: the entry is a draft (`gemmascope.json`, README.md here).
 | Changes since the previous release | new extension |
 | Source licence (SPDX) | MIT (`LICENSE`); adapted code from gemma4-gufo-extension, pplx-decider-gufo-extension and gufo, all MIT, texts in `LICENSES/`, inventory in `NOTICE` and `UPSTREAM.md` |
 | Model weight licences and how users obtain them | Gemma 3 base: Gemma Terms of Use, gated on Hugging Face (accept the terms, then `gufo model install`); Gemma Scope 2 SAEs: CC-BY-4.0, ungated. `models[].license` is `gemma AND cc-by-4.0`. Weights are never bundled |
-| Model sources | official Google repositories only (google/gemma-3-27b-it@005ad340, google/gemma-scope-2-27b-it@5c58dd4c, google/gemma-3-270m-it@ac82b4e8, google/gemma-scope-2-270m-it@49801301); every component pinned per folder with explicit file names (no glob) and every file's size and sha256 in `models.lock.json`, which passes gufo's `tools/models/lock.py --check` and equals the acquisition receipts |
+| Model sources | official Google repositories only (google/gemma-3-27b-it@005ad340, google/gemma-scope-2-27b-it@5c58dd4c, google/gemma-3-270m-it@ac82b4e8, google/gemma-scope-2-270m-it@49801301); every component pinned per folder with explicit file names (no glob) and every file's size and sha256 in `models.lock.json`, which passes gufo's `tools/models/lock.py --check` and equals the acquisition receipts. The bases this repository was tested with were fetched from pinned ungated mirrors (the official gated repositories refused the build host's token) with every sha256 proven equal to the official files; UPSTREAM.md names the mirrors |
 | Maintainers agree to be contacted | `@mecattaf` (repository owner) |
 | Builds with `gufo extension install <source>@<commit>` | in-tree build and SDK install (`gufo extension install <dir>`) on Linux with gufo 0.41.0 (`06aea4c2`, API 0.3.76), gfx1151 HIP toolchain; install by URL at the release commit not yet done |
 | Evidence | docs/STATUS.md (labelled claims), docs/QUALITY.md, docs/EVALUATION.md; CPU tests only. **The HIP executor has never run**; docs/HARDWARE.md lists the GPU gates still owed |
@@ -42,7 +42,9 @@ been submitted: the entry is a draft (`gemmascope.json`, README.md here).
 
 - The GPU gates of docs/HARDWARE.md (G0-G4 at least): the 27B, the
   extension's main model, has never run, and the HIP executor has never
-  executed.
+  executed. Until they pass, `--engine auto` stays on the CPU reference;
+  after them, set `kAutoSelectsHip` in `src/engine_select.cpp` to true so
+  auto picks the executor on a gfx1151 GPU again.
 - Install by URL at the release commit into an empty store, and offline
   install; a tag and GitHub release `v0.1.0`.
 - the owner's approval; the registry pull request itself (one entry, the entry

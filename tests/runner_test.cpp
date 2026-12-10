@@ -302,6 +302,17 @@ void Generate() {
   Expect(Code(s, R"({"op":"generate","text":"hello","steer":[{"layer":2,"l0":"small","feature":16384,"alpha":1}]})") ==
              "bad_steer",
          "generate: a feature outside the SAE is refused");
+  // A finite alpha whose alpha * W_dec rounds past float32: refused with a
+  // stable code before any engine runs (the engine's last plan stays put).
+  s.engine->last_steer = {SteerAdd{3, true, std::vector<float>(kHidden, 1.0F)}};
+  Expect(Code(s, R"({"op":"generate","text":"hello","steer":[{"layer":2,"l0":"small","feature":5,"alpha":1e42}]})") ==
+                 "bad_steer" &&
+             s.engine->last_steer.size() == 1 && s.engine->last_steer[0].layer == 3,
+         "generate: alpha 1e42 (alpha * W_dec past float32) is refused as bad_steer "
+         "before the engine");
+  Expect(Code(s, R"({"op":"generate","text":"hello","steer":[{"layer":2,"l0":"small","feature":5,"alpha":-1e42,"apply_to":"generated"}]})") ==
+             "bad_steer",
+         "generate: the same for a negative alpha on generated rows");
 }
 
 void Limits() {
@@ -367,30 +378,76 @@ void Catalog() {
   std::filesystem::remove_all(root);
   const auto good = root / "resid_post" / "layer_1_width_16k_l0_medium";
   const auto wrong = root / "resid_post" / "layer_2_width_16k_l0_small";
-  std::filesystem::create_directories(good);
-  std::filesystem::create_directories(wrong);
+  const auto moved = root / "resid_post" / "layer_3_width_16k_l0_small";
+  const auto other = root / "resid_post" / "layer_1_width_16k_l0_small";
+  for (const auto& dir : {good, wrong, moved, other})
+    std::filesystem::create_directories(dir);
   std::filesystem::create_directories(root / "resid_post" / "notes");
   const Sae::Tensors t = Tensors(11);
-  WriteParams(good / "params.safetensors", t);
-  WriteParams(wrong / "params.safetensors", t);
-  const char* config =
-      R"({"hf_hook_point_in":"model.layers.1.output","hf_hook_point_out":"model.layers.1.output","width":16384,"model_name":"synthetic","architecture":"jump_relu","l0":33,"affine_connection":false,"type":"sae"})";
-  std::ofstream(good / "config.json") << config;
+  for (const auto& dir : {good, wrong, moved, other})
+    WriteParams(dir / "params.safetensors", t);
+  const auto config = [](const char* hook, const char* model) {
+    return std::string(R"({"hf_hook_point_in":")") + hook +
+           R"(","hf_hook_point_out":")" + hook +
+           R"(","width":16384,"model_name":")" + model +
+           R"(","architecture":"jump_relu","l0":33,"affine_connection":false,"type":"sae"})";
+  };
+  std::ofstream(good / "config.json")
+      << config("model.layers.1.output", "google/gemma-3-270m-it");
   std::ofstream(wrong / "config.json")
       << R"({"hf_hook_point_in":"x","width":65536,"architecture":"jump_relu"})";
+  // A layer-1 SAE filed under layer 3, and a layer-1 SAE of another base.
+  std::ofstream(moved / "config.json")
+      << config("model.layers.1.output", "google/gemma-3-270m-it");
+  std::ofstream(other / "config.json")
+      << config("model.layers.1.output", "google/gemma-3-1b-it");
+  const auto has = [](const std::vector<std::string>& notes, const std::string& folder,
+                      const std::string& words) {
+    for (const auto& n : notes)
+      if (n.rfind("resid_post/" + folder + ": ", 0) == 0 && n.find(words) != std::string::npos)
+        return true;
+    return false;
+  };
   std::vector<std::string> skipped;
   const SaeCatalog catalog = SaeCatalog::Scan(root, &skipped);
-  Expect(catalog.entries().size() == 1 && skipped.size() == 2,
-         "catalog: one SAE found, a bad name and a width mismatch skipped (" +
-             std::to_string(skipped.size()) + ")");
-  if (catalog.entries().size() == 1) {
-    const SaeName name = catalog.entries()[0].name;
-    Expect(!catalog.Loaded(name), "catalog: nothing loads during the scan");
-    const auto sae = catalog.Get(name);
-    std::string error;
+  Expect(catalog.entries().size() == 2 && skipped.size() == 3 &&
+             has(skipped, "layer_2_width_16k_l0_small", "width differs") &&
+             has(skipped, "layer_3_width_16k_l0_small", "is layer 1, the folder name layer 3") &&
+             has(skipped, "notes", "not a Gemma Scope 2 SAE folder name"),
+         "catalog: without a base, a bad name, a width mismatch and a hook of another "
+         "layer are skipped with reasons (" + std::to_string(skipped.size()) + ")");
+  // With the base (a 270M-shaped config): the SAE of another base too.
+  std::string error;
+  const auto base = ParseTextConfig(
+      R"({"model_type":"gemma3_text","hidden_size":640,"num_hidden_layers":18,
+          "num_attention_heads":4,"num_key_value_heads":1,"head_dim":256,
+          "intermediate_size":2048,"vocab_size":300,"max_position_embeddings":64,
+          "eos_token_id":[1]})",
+      &error);
+  Expect(base && base->BaseModelName() == "google/gemma-3-270m-it",
+         "catalog: the 270M-shaped base names google/gemma-3-270m-it (" + error + ")");
+  if (base) {
+    std::vector<std::string> notes;
+    const SaeCatalog strict = SaeCatalog::Scan(root, &notes, &*base);
+    Expect(strict.entries().size() == 1 && notes.size() == 4 &&
+               strict.entries()[0].name.Folder() == "resid_post/layer_1_width_16k_l0_medium" &&
+               has(notes, "layer_1_width_16k_l0_small",
+                   "model_name 'google/gemma-3-1b-it' is not the loaded base"),
+           "catalog: with the base, an SAE of another base is skipped too (" +
+               std::to_string(notes.size()) + ")");
+  }
+  // Lazy loading, on a catalog of the one good folder.
+  std::filesystem::remove_all(other);
+  const SaeCatalog kept = SaeCatalog::Scan(root, nullptr);
+  Expect(kept.entries().size() == 1,
+         "catalog: one SAE left once the other base's folder is gone");
+  if (kept.entries().size() == 1) {
+    const SaeName name = kept.entries()[0].name;
+    Expect(!kept.Loaded(name), "catalog: nothing loads during the scan");
+    const auto sae = kept.Get(name);
     const auto direct = Sae::FromTensors(Tensors(11), Config(1, 33), &error);
     std::vector<float> x(kHidden, 1.5F);
-    Expect(sae && catalog.Loaded(name) && sae->Encode(x) == direct->Encode(x),
+    Expect(sae && kept.Loaded(name) && sae->Encode(x) == direct->Encode(x),
            "catalog: loads on first use, the same parameters as written");
   }
   std::filesystem::remove_all(root);

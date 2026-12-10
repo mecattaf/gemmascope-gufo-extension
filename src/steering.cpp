@@ -38,6 +38,14 @@ std::string CheckSteerPlan(const SteerPlan& plan, std::uint32_t hidden,
         return "steering vector at layer " + std::to_string(add.layer) +
                " holds a value that is not finite";
   }
+  // Generated rows take the sum of every add of a layer, rounded once; two
+  // finite float32 vectors can sum past the float32 range.
+  for (const LayerSteer& layer : SteerByLayer(plan))
+    for (const auto* v : {&layer.prompt, &layer.generated})
+      for (const float x : *v)
+        if (!std::isfinite(x))
+          return "the steering adds at layer " + std::to_string(layer.layer) +
+                 " sum to a value outside the float32 range";
   return {};
 }
 

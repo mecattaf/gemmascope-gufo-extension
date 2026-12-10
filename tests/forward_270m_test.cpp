@@ -9,8 +9,11 @@
 //   - our layer-12 residuals through the C++ SAE: mean top-16 Jaccard >= 0.99
 //     against the numpy reference (near-threshold ids excluded), per-prompt
 //     FVU within 0.005, per-prompt mean L0 within 2%;
-//   - reported, not gated: argmax agreement on prompts of at most 64 tokens
-//     and the 11 greedy continuations.
+//   - argmax of every row of the prompts of at most 64 tokens equals the
+//     captured argmax (1,190 rows), and the 11 greedy continuations equal
+//     transformers generate token for token. Both were measured at 100% and
+//     are gated there: the reference is deterministic (fixed reduction
+//     order, no FMA contraction), so a lost row is a regression to explain.
 // Needs GUFO_GEMMASCOPE_MODEL, GUFO_GEMMASCOPE_SAE_DIR and
 // GUFO_GEMMASCOPE_CAPTURES; skips (77) without them. Optional:
 // GUFO_GEMMASCOPE_REPORT (write the numbers as JSON there) and
@@ -349,8 +352,9 @@ int main() {
     one["l0_mean_max_rel_diff_prompt"] = st.max_l0_prompt;
     sae_report[sae_names[s]] = std::move(one);
   }
-  std::printf("INFO  argmax equal on %zu/%zu rows of prompts with at most 64 tokens\n",
-              argmax_equal, argmax_rows);
+  Expect(argmax_rows > 0 && argmax_equal == argmax_rows,
+         "logits: argmax equal on " + std::to_string(argmax_equal) + "/" +
+             std::to_string(argmax_rows) + " rows of prompts with at most 64 tokens");
 
   // Greedy continuations through the engine, as the provider runs them.
   Value greedy_report = Value::array();
@@ -387,7 +391,9 @@ int main() {
                   r.member_str("name").c_str(), equal ? "equal" : "DIFFERS", same, want.size());
     }
   }
-  std::printf("INFO  greedy continuations equal: %zu/%zu\n", greedy_equal, greedy_total);
+  Expect(greedy_total == 11 && greedy_equal == greedy_total,
+         "greedy: " + std::to_string(greedy_equal) + "/" + std::to_string(greedy_total) +
+             " continuations equal transformers generate (11 captured)");
 
   if (const char* path = std::getenv("GUFO_GEMMASCOPE_REPORT"); path && *path) {
     Value report = Value::object();

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // GPU test (labels gpu;hip;gfx1151; written, not yet run): the executor's
 // kernels against double-precision host formulas on random inputs.
-//   - EmbedRows, ScaleRmsNorm, RmsNorm, PostAttentionNorm, PostFeedForwardNorm
-//     (with and without the fused next norm), GeGlu, AddRows;
+//   - EmbedRows, ScaleRmsNorm (h and the scaled x written back),
+//     RmsNorm, PostAttentionNorm, PostFeedForwardNorm (with and without the
+//     fused next norm), GeGlu, AddRows;
 //   - QkvPost (q/k norms, table RoPE at large positions, binary16 caches, a
 //     ring slot) and Attention (GQA, sliding window over a ring, full
 //     causal) at head_dim 128 (27B) and 256 (270M);
@@ -121,6 +122,10 @@ void Norms() {
         for (double& v : xs) v *= 25.3F;
         const double e = RowError(h.Get(), HostRms(xs, w1, dim, eps), dim);
         Expect(e < 2e-6, "ScaleRmsNorm" + tag + " rel " + Sci(e));
+        // x is the residual stream of every later layer: the scaled
+        // embedding must be written back.
+        const double ex = RowError(x.Get(), xs, dim);
+        Expect(ex < 2e-6, "ScaleRmsNorm writes x * scale back to x" + tag + " rel " + Sci(ex));
       }
       for (const bool fused : {true, false}) {
         Device<float> x(x0), h(x0.size()), df(f), dp(w1), dn(w2);

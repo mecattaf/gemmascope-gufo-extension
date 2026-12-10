@@ -17,11 +17,12 @@ accumulation, float32 weights, transferred from the gemma4 extension's
 (docs/EVALUATION.md, T1); and a dense Gemma 3 HIP executor for gfx1151
 (binary16 weights, FP32 residual stream, residual taps and steering adds;
 transferred from the gemma4 extension's `hip/`), which compiles for gfx1151
-and has not been executed. `--engine auto` (the default) picks the HIP
-executor when it is built and a gfx1151 GPU is visible, else the CPU
-reference, which refuses models above 2 B parameters: on a machine without
-the GPU the 27B entry answers `list` and `tokenize` and reports
-`not_implemented` for the forward ops. Nothing in this repository has run on
+and has not been executed. Until it passes the GPU gates of
+docs/HARDWARE.md, `--engine auto` (the default) never picks it and does not
+query the HIP runtime: auto runs the CPU reference, which refuses models
+above 2 B parameters, so by default the 27B entry answers `list` and
+`tokenize` and reports `not_implemented` for the forward ops. The HIP
+executor runs only on request (`--engine hip`). Nothing in this repository has run on
 a GPU, and the 27B base has never been loaded. GPU qualification plan:
 [docs/HARDWARE.md](docs/HARDWARE.md); claims and evidence:
 [docs/STATUS.md](docs/STATUS.md).
@@ -35,7 +36,7 @@ a GPU, and the 27B base has never been loaded. GPU qualification plan:
   (gfx1151 toolchain); GPU execution not tested.
 - **Engine option:** `--engine auto|cpu|hip` (`gufo decide`, `gufo serve
   decision`); `hip` fails the load when the executor or the device is
-  missing.
+  missing; `auto` is the CPU reference until the GPU gates pass.
 
 ## Models and files
 
@@ -54,7 +55,10 @@ into one directory. The 27B entry has these components:
 The provider finds SAE folders by name under `--sae-dir` (default: the
 model directory): `<site>/layer_<L>_width_<W>_l0_<size>/` with `config.json`
 and `params.safetensors`, exactly as the release stores them. Folders load
-on first use.
+on first use. A folder is skipped when its `config.json` width differs from
+the folder name, its `hf_hook_point_in` names another layer than the folder,
+its layer is outside the base, or its `model_name` is not the loaded base
+(`google/gemma-3-<size>-it` for the sizes Gemma Scope 2 covers).
 
 ## Requests
 

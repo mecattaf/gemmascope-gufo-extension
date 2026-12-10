@@ -77,8 +77,9 @@ public:
   /// output rows (after any steering add). With `logits`, the last row's
   /// vocab logits are copied there (resized). Synchronous: returns after
   /// the device finished, throwing ActivationOverflow when a binary16
-  /// prefill activation overflowed and std::runtime_error when a K/V value
-  /// did or a HIP call failed.
+  /// prefill activation overflowed (checked first: the NaN rows it leaves
+  /// also overflow the next layer's K/V), else std::runtime_error when a
+  /// K/V value overflowed or a HIP call failed.
   void Forward(std::span<const std::int32_t> tokens, bool generated,
                std::span<const TapCopy> taps, std::vector<float>* logits);
 

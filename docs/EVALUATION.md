@@ -75,7 +75,8 @@ layers, and is compared with the capture:
 | FVU per prompt (BOS/EOS/PAD masked) | abs diff <= 0.005 |
 | Mean L0 per prompt (masked) | within 2% |
 | A prompt longer than the 512-token sliding window | yes (5 prompts of 862 to 5,306 tokens) |
-| Argmax of every row of prompts with at most 64 tokens; the 11 greedy continuations (32 tokens, stop at ids 1/106) | reported, not gated |
+| Argmax of every row of prompts with at most 64 tokens (1,190 rows) | all equal (gated since the 0.1.0 review; measured 1,190/1,190 before) |
+| The 11 greedy continuations (32 tokens, stop at ids 1/106) | 11/11 equal token for token (gated since the 0.1.0 review; measured 11/11 before) |
 
 The Jaccard gate is read as a mean over tokens: per token, a single rank
 swap at the 16th place gives 15/17 = 0.88, and features whose activations
@@ -91,7 +92,10 @@ global layer, random (1 + w) norms, BF16 on disk) against transformers 5.17.0
 FP32: residuals of all layers and logits within 1e-5 relative (min cosine
 0.999999), argmax on every row and 12 greedy tokens equal; chunked prefill
 and thread count bit-identical; the size guard refuses the 27B config before
-any read.
+any read. The fixture's greedy sequences are constant (12 x token 195, the
+last prompt token, unsteered; 12 x token 77, the steer token, steered), so
+its greedy equality is a weak check: the residual and logit comparisons on
+this fixture and the 270M continuations above are the evidence.
 
 ### Steering (`gemmascope.e2e_270m`, `gemmascope.reference_tiny`, this version)
 
@@ -100,6 +104,8 @@ any read.
 | `alpha` 0 through the contract (dropped there), apply_to `all` and `generated` | token ids equal the unsteered greedy run exactly (hard gate) |
 | An explicit zero vector through the engine (not dropped) | token ids, and on the tiny model every layer's residual, equal the unsteered run exactly |
 | `alpha` > 0 at layer L on the 270M (alpha 100 and 2000, feature from the encode of ' France') | layer-L tap moves by `alpha * W_dec[f]` within 1e-3 relative on every token; layer L-1 bit-identical; layer L+1 changed |
+| A steered `generate` through the contract (alpha 2000, the same feature, layer 12, apply_to `all`, 24 tokens) | token ids equal the engine's greedy run with `alpha * W_dec[f]` built in the test, and differ from the unsteered run (the runner's vector construction on the real SAE) |
+| `alpha` so large that `alpha * W_dec` leaves float32 (`1e42`) | `bad_steer` before any engine runs (`gemmascope.runner`; summed per-layer vectors: `gemmascope.plan`) |
 | Tiny model, against transformers with a forward hook adding the same vector | steered residuals of every layer within 1e-5 relative, 12 steered greedy tokens equal |
 | Recorded example | an alpha sweep on one feature, transcript in docs/STATUS.md; no semantic gate |
 

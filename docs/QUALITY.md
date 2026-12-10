@@ -16,13 +16,14 @@ held to.
 | T0: SAE library vs numpy (synthetic SAE and affine transcoder) | identical active sets, activations and x_hat within 1e-5 | cpu-tested |
 | T1 front end: template and token ids vs transformers on 64 frozen prompts | 64/64 equal | cpu-tested |
 | T1 SAE library on the captured layer-12 residuals (15,331 tokens, both SAEs) | bit-identical activations, top-16 Jaccard 1.0 on every token | cpu-tested |
-| Forward, no weights: CPU reference vs transformers FP32 on a seeded random tiny Gemma 3 (GQA, query width != hidden, window crossed, linear RoPE, BF16 on disk) | residuals of every layer and logits within 3.1e-7 relative, argmax 20/20 rows, 12/12 greedy tokens, steered residuals within 1.9e-7, steered greedy equal | cpu-tested |
+| Forward, no weights: CPU reference vs transformers FP32 on a seeded random tiny Gemma 3 (GQA, query width != hidden, window crossed, linear RoPE, BF16 on disk) | residuals of every layer and logits within 3.1e-7 relative, argmax 20/20 rows, 12/12 greedy tokens, steered residuals within 1.9e-7, steered greedy equal. Both greedy sequences are constant (12 x token 195, the last prompt token; steered 12 x token 77, the steer token), so the greedy rows are a weak check; the residuals and logits are the evidence here | cpu-tested |
 | Forward, T1: CPU reference vs the 270M transformers FP32 capture, every token of 64 prompts (15 to 5,306 tokens; five cross the 512-token window), all 18 layers | min per-token residual cosine 0.99999993 at layer 12 and 0.99999949 at worst (layer 17); 0 of 15,331 tokens below 0.999 at any layer; max relative error 7.2e-4 at layer 12, 2.2e-3 at layer 17 | cpu-tested |
 | T1 SAE on our layer-12 residuals vs the reference features | top-16 Jaccard mean 0.999985 (medium; min 0.88 on 2 tokens) and 1.0 (small); per-prompt FVU within 5.4e-6, mean L0 within 1.4e-5 relative; 1 token per SAE with another active set outside the near-threshold ids | cpu-tested |
-| Logits | argmax equal on 1,190/1,190 rows of the 55 prompts of at most 64 tokens | cpu-tested |
-| Greedy generation | 11/11 continuations (up to 32 tokens) equal transformers `generate` token for token | cpu-tested |
+| Logits | argmax equal on 1,190/1,190 rows of the 55 prompts of at most 64 tokens (a gate since the 0.1.0 review) | cpu-tested |
+| Greedy generation | 11/11 continuations (up to 32 tokens) equal transformers `generate` token for token (a gate since the 0.1.0 review) | cpu-tested |
 | Steering identity | alpha 0 gives exactly the unsteered greedy tokens (contract, apply_to all and generated; and an explicit zero vector through the engine) | cpu-tested |
 | Steering delta | alpha x W_dec[161] at layer 12 moves the layer-12 tap by the vector within 2.4e-5 (alpha 100) and 2.7e-7 (alpha 2000) relative on every token; layer 11 bit-identical, layer 13 changed | cpu-tested |
+| Steered generate through the contract | alpha 2000 x W_dec[161] at layer 12: the contract's 24 tokens equal the engine's with the vector built in the test, and differ from unsteered | cpu-tested (since the 0.1.0 review) |
 | Host side of the HIP executor: weight map against the 270M file and the 27B's 12 shard headers, memory plan, layer pattern, steering validation | all checks pass (808 27B decoder tensors located; 55.52 GB device plan at 8,192 positions) | cpu-tested (header reads only) |
 | End to end through gufo (installed module, deployed gufo 0.41.0, CPU, no GPU device) | `gufo decide --jsonl`: 8 valid requests answered, the 9th refused (`sae_not_found`, exit 2); `gufo serve decision`: HTTP 200 on the 8 with bodies equal to `gufo decide`'s, HTTP 400 on the 9th; `gemmascope-sae: available` | cpu-tested (`docs/evidence/smoke_270m/`) |
 
@@ -39,4 +40,6 @@ row is from version 0.0.2 (CPU engine); it was not repeated with 0.1.0. The
 T1 gates were rechecked at 0.1.0, after the reference moved onto the shared
 weight map: `forward_270m`, `model_270m` and `e2e_270m` pass
 (`docs/evidence/ctest_cpu_0.1.0.log`); the numbers above are from the 0.0.2
-run, which printed them.
+run, which printed them. After the 0.1.0 review the argmax and greedy rows
+became gates and the steered-generate row was added; all pass
+(`docs/evidence/ctest_cpu_0.1.0_review.log`).

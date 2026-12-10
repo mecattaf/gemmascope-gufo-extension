@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "src/config.hpp"
 #include "src/sae.hpp"
 
 namespace gufo::models::gemmascope {
@@ -27,10 +28,16 @@ struct CatalogEntry {
 class SaeCatalog {
 public:
   /// Scans the site directories of `root` (resid_post, attn_out, mlp_out,
-  /// transcoder). Folders that do not parse, or whose config.json does not,
-  /// are skipped and named in `skipped`. Never loads parameters.
+  /// transcoder). Skipped, each with its reason in `skipped`: folders whose
+  /// name does not parse; a missing params.safetensors or config.json; a
+  /// config.json that does not parse, whose width differs from the folder
+  /// name, or whose hf_hook_point_in names another layer than the folder
+  /// (or none). With `base`, also folders whose layer is outside the base
+  /// and SAEs whose model_name is not the base's (TextConfig::BaseModelName,
+  /// when the base is a size Gemma Scope 2 covers). Never loads parameters.
   [[nodiscard]] static SaeCatalog Scan(const std::filesystem::path& root,
-                                       std::vector<std::string>* skipped);
+                                       std::vector<std::string>* skipped,
+                                       const TextConfig* base = nullptr);
   /// A catalog of SAEs already in memory (tests).
   void Add(CatalogEntry entry, std::shared_ptr<const Sae> loaded = nullptr);
 

@@ -81,6 +81,9 @@ struct TextConfig {
   /// "gemma-scope-2-<size>-it" for the sizes Gemma Scope 2 covers (270m, 1b,
   /// 4b, 12b, 27b), from hidden size and depth; empty otherwise.
   [[nodiscard]] std::string ScopeModelId() const;
+  /// "google/gemma-3-<size>-it" for the same sizes (the `model_name` a
+  /// Gemma Scope 2 SAE of this base records); empty otherwise.
+  [[nodiscard]] std::string BaseModelName() const;
 };
 
 /// Parses config.json text. Returns nullopt with a reason for files that are

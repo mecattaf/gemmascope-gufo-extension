@@ -101,8 +101,7 @@ std::string CpuReferenceRefusal(const TextConfig& config) {
   return "the CPU reference holds float32 weights and takes at most " +
          std::to_string(kCpuReferenceMaxParameters / 1'000'000) +
          "M parameters; this model has " + std::to_string(params / 1'000'000) +
-         "M; run it with the HIP engine on a gfx1151 GPU (--engine auto or "
-         "hip)";
+         "M; run it with the HIP engine on a gfx1151 GPU (--engine hip)";
 }
 
 std::optional<Gemma3Weights> Gemma3Weights::Load(const TextConfig& config,

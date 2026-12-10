@@ -29,6 +29,7 @@ public:
   void Prefill(std::span<const TokenId> tokens,
                std::span<const std::uint32_t> taps, const SteerPlan& steer,
                std::map<std::uint32_t, std::vector<float>>* out) override {
+    Check(steer);
     reference_.Reset();
     const auto adds = Adds(steer, /*prompt_rows=*/true);
     reference_.Forward(tokens, adds, taps, out,
@@ -42,6 +43,7 @@ public:
     std::vector<TokenId> out;
     if (prompt.empty() || max_tokens == 0)
       return out;
+    Check(steer);
     reference_.Reset();
     // apply_to "all" steers prompt rows and generated rows; "generated"
     // only the rows whose input is a generated token.
@@ -65,6 +67,14 @@ public:
   }
 
 private:
+  /// The HIP engine's check (engine_hip.cpp Steer), so both engines refuse
+  /// the same plans.
+  void Check(const SteerPlan& steer) const {
+    const std::string why = CheckSteerPlan(steer, hidden_size(), num_layers());
+    if (!why.empty())
+      throw std::invalid_argument(why);
+  }
+
   static std::vector<Gemma3Reference::Add> Adds(const SteerPlan& steer,
                                                 bool prompt_rows) {
     std::vector<Gemma3Reference::Add> adds;
