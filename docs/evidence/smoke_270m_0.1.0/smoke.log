@@ -1,0 +1,110 @@
+# End-to-end smoke of gemmascope 0.1.0 (commit 497d0a5, staged tree without .git),
+# 2026-12-10, compute-host CPU. Module: the SDK route (sdk_install.log beside
+# this file) into a fresh store; deployed gufo 0.41.0 (06aea4c). Command (ref.lock,
+# 12 GiB scope, nice 10, runtime-test with no GPU option; /dev/kfd and /dev/dri absent):
+#   env HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES= HOME=/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/home \
+#     GUFO_EXTENSIONS_DIR=/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/store sh tools/smoke/smoke_270m.sh \
+#     /var/tmp/extension-tests/sdk/gufo-0.41.0/bin/gufo /opt/models/weights/gufoext-gemma-3-270m-it \
+#     /opt/models/weights/gufoext-gemma-scope-2-270m-it tools/smoke/requests_270m.jsonl <out>/{cpu,auto} 1843{1,2} {cpu,auto}
+== engine cpu (2026-12-10T22:35:05+01:00)
+== gufo --version
+gufo version 0.41.0 (06aea4c)
+Extension API: 0.3.76
+Extension selection: lock
+Built extensions:
+  deepseek41flash 0.7.0 (src/models/deepseek41flash)
+  embedding_gemma2 0.1.0 (src/models/embedding_gemma2)
+  inkling2 0.1.0 (src/models/inkling2)
+  loom 0.3.6 (src/models/loom)
+  minimax_h3 0.1.0 (src/models/minimax_h3)
+  qwen 0.1.0 (src/models/qwen)
+  qwen38_flash_next 0.1.0 (src/models/qwen38_flash_next)
+  qwen3_asr 0.1.0 (src/models/qwen3_asr)
+  qwen3_reranker 0.1.0 (src/models/qwen3_reranker)
+  qwen3_tts 0.1.0 (src/models/qwen3_tts)
+  qwen4_35b_a3b 0.1.0 (src/models/qwen4_35b_a3b)
+  qwen_image_21 0.1.0 (src/models/qwen_image_21)
+  gemmascope 0.1.0 (module:/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
+  provider deepseek41: available
+  provider embeddinggemma-2: available
+  provider inkling2: available
+  provider loom-text: available
+  provider minimax-h3: available
+  provider qwen27-q4: available
+  provider flash-next-q4: available
+  provider qwen3-asr: available
+  provider qwen3-reranker: available
+  provider qwen3-tts: available
+  provider qwen4-35b-a3b-q4: available
+  provider qwen-image-21: available
+  provider gemmascope-sae: available
+  shared key gguf:qwen4exp (text_generation): the first probe to accept a file serves it, asked in this order
+    1. flash-next-q4 (qwen38_flash_next), skipped for files with unsized tensors
+    2. qwen4-35b-a3b-q4 (qwen4_35b_a3b), skipped for files with unsized tensors
+== gufo decide --jsonl (9 requests)
+decide exit=2 seconds=8
+== gufo serve decision on 127.0.0.1:18431
+health: {"status":"ok"}
+POST {"op":"list"}... -> HTTP 200
+POST {"op":"tokenize","messages":[{"role":"user","content":"What ... -> HTTP 200
+POST {"op":"encode","messages":[{"role":"user","content":"What is... -> HTTP 200
+POST {"op":"reconstruct","messages":[{"role":"user","content":"Wh... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Why i... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Why i... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Tell ... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Tell ... -> HTTP 200
+POST {"op":"encode","messages":[{"role":"user","content":"hi"}],"... -> HTTP 400
+serve stopped
+smoke cpu exit=0
+== engine auto (2026-12-10T22:35:23+01:00)
+== gufo --version
+gufo version 0.41.0 (06aea4c)
+Extension API: 0.3.76
+Extension selection: lock
+Built extensions:
+  deepseek41flash 0.7.0 (src/models/deepseek41flash)
+  embedding_gemma2 0.1.0 (src/models/embedding_gemma2)
+  inkling2 0.1.0 (src/models/inkling2)
+  loom 0.3.6 (src/models/loom)
+  minimax_h3 0.1.0 (src/models/minimax_h3)
+  qwen 0.1.0 (src/models/qwen)
+  qwen38_flash_next 0.1.0 (src/models/qwen38_flash_next)
+  qwen3_asr 0.1.0 (src/models/qwen3_asr)
+  qwen3_reranker 0.1.0 (src/models/qwen3_reranker)
+  qwen3_tts 0.1.0 (src/models/qwen3_tts)
+  qwen4_35b_a3b 0.1.0 (src/models/qwen4_35b_a3b)
+  qwen_image_21 0.1.0 (src/models/qwen_image_21)
+  gemmascope 0.1.0 (module:/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
+  provider deepseek41: available
+  provider embeddinggemma-2: available
+  provider inkling2: available
+  provider loom-text: available
+  provider minimax-h3: available
+  provider qwen27-q4: available
+  provider flash-next-q4: available
+  provider qwen3-asr: available
+  provider qwen3-reranker: available
+  provider qwen3-tts: available
+  provider qwen4-35b-a3b-q4: available
+  provider qwen-image-21: available
+  provider gemmascope-sae: available
+  shared key gguf:qwen4exp (text_generation): the first probe to accept a file serves it, asked in this order
+    1. flash-next-q4 (qwen38_flash_next), skipped for files with unsized tensors
+    2. qwen4-35b-a3b-q4 (qwen4_35b_a3b), skipped for files with unsized tensors
+== gufo decide --jsonl (9 requests)
+decide exit=2 seconds=7
+== gufo serve decision on 127.0.0.1:18432
+health: {"status":"ok"}
+POST {"op":"list"}... -> HTTP 200
+POST {"op":"tokenize","messages":[{"role":"user","content":"What ... -> HTTP 200
+POST {"op":"encode","messages":[{"role":"user","content":"What is... -> HTTP 200
+POST {"op":"reconstruct","messages":[{"role":"user","content":"Wh... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Why i... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Why i... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Tell ... -> HTTP 200
+POST {"op":"generate","messages":[{"role":"user","content":"Tell ... -> HTTP 200
+POST {"op":"encode","messages":[{"role":"user","content":"hi"}],"... -> HTTP 400
+serve stopped
+smoke auto exit=0
+ls: cannot access '/dev/kfd': No such file or directory
+ls: cannot access '/dev/dri': No such file or directory

@@ -120,9 +120,10 @@ The installed module (SDK route, `gufo extension install`) under the
 deployed gufo 0.41.0: `gufo decide --jsonl` and `gufo serve decision` with
 one POST per request of `tools/smoke/requests_270m.jsonl` (list, tokenize,
 encode, reconstruct, generate, generate with alpha 0, a steered generate and
-a request error), on the CPU with no GPU device visible. The transcript is
-kept in `docs/evidence/smoke_270m/`; results in docs/STATUS.md and
-docs/QUALITY.md.
+a request error), on the CPU with no GPU device visible. The transcripts
+are kept in `docs/evidence/smoke_270m/` (0.0.2 module) and
+`docs/evidence/smoke_270m_0.1.0/` (0.1.0 module, `--engine cpu` and
+`auto`); results in docs/STATUS.md and docs/QUALITY.md.
 
 ## T2: Gemma 3 1B tier (not run)
 

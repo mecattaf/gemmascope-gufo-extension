@@ -25,7 +25,7 @@ held to.
 | Steering delta | alpha x W_dec[161] at layer 12 moves the layer-12 tap by the vector within 2.4e-5 (alpha 100) and 2.7e-7 (alpha 2000) relative on every token; layer 11 bit-identical, layer 13 changed | cpu-tested |
 | Steered generate through the contract | alpha 2000 x W_dec[161] at layer 12: the contract's 24 tokens equal the engine's with the vector built in the test, and differ from unsteered | cpu-tested (since the 0.1.0 review) |
 | Host side of the HIP executor: weight map against the 270M file and the 27B's 12 shard headers, memory plan, layer pattern, steering validation | all checks pass (808 27B decoder tensors located; 55.52 GB device plan at 8,192 positions) | cpu-tested (header reads only) |
-| End to end through gufo (installed module, deployed gufo 0.41.0, CPU, no GPU device) | `gufo decide --jsonl`: 8 valid requests answered, the 9th refused (`sae_not_found`, exit 2); `gufo serve decision`: HTTP 200 on the 8 with bodies equal to `gufo decide`'s, HTTP 400 on the 9th; `gemmascope-sae: available` | cpu-tested (`docs/evidence/smoke_270m/`) |
+| End to end through gufo (installed 0.1.0 module, deployed gufo 0.41.0, CPU, no GPU device; `--engine cpu` and the default `auto`) | `gufo decide --jsonl`: 8 valid requests answered, the 9th refused (`sae_not_found`, exit 2); `gufo serve decision`: HTTP 200 on the 8 with bodies equal to `gufo decide`'s apart from the `model` field the server adds, HTTP 400 on the 9th; `gemmascope-sae: available`; decide output identical for `cpu` and `auto` and to the 0.0.2 run | cpu-tested (`docs/evidence/smoke_270m_0.1.0/`; 0.0.2 run: `docs/evidence/smoke_270m/`) |
 
 Speed is not a goal of the CPU reference: the 64-prompt pass took 56 s of
 forward time on 12 threads (5,306 tokens: 14 s), plus 50 s to read the BF16
@@ -35,11 +35,15 @@ checkpoint from NFS into float32; peak RSS 3.2 GB (measured,
 The match is a fidelity result against transformers FP32, the same oracle
 the frozen captures come from. It says the reference implements Gemma 3 as
 transformers does, including its float32 RoPE angles; it says nothing about
-GPU kernels (T3), the 27B (T4) or what any SAE feature means. The end-to-end
-row is from version 0.0.2 (CPU engine); it was not repeated with 0.1.0. The
+GPU kernels (T3), the 27B (T4) or what any SAE feature means. The
 T1 gates were rechecked at 0.1.0, after the reference moved onto the shared
 weight map: `forward_270m`, `model_270m` and `e2e_270m` pass
-(`docs/evidence/ctest_cpu_0.1.0.log`); the numbers above are from the 0.0.2
-run, which printed them. After the 0.1.0 review the argmax and greedy rows
-became gates and the steered-generate row was added; all pass
-(`docs/evidence/ctest_cpu_0.1.0_review.log`).
+(`docs/evidence/ctest_cpu_0.1.0.log`). After the 0.1.0 review the argmax and
+greedy rows became gates and the steered-generate row was added; all pass
+(`docs/evidence/ctest_cpu_0.1.0_review.log`). The numbers above were first
+printed by the 0.0.2 run. A rerun at 0.1.0 after the review (497d0a5)
+wrote the JSON reports again, and every gated number equals the 0.0.2
+report (`docs/evidence/forward_270m_0.1.0.json`,
+`docs/evidence/e2e_270m_0.1.0.json`). The end-to-end smoke was also
+repeated with the installed 0.1.0 module (docs/STATUS.md, "End to end rerun
+at 0.1.0").

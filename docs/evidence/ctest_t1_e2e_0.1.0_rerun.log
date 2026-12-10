@@ -1,0 +1,209 @@
+# gemmascope 0.1.0 (commit 497d0a5) rerun of the two model-backed end-to-end tests, 2026-12-10,
+# compute-host CPU, fresh in-tree configure + build (build.lock, -j16, 12 GiB cap; 32 s).
+# Each test: flock ref.lock, 12 GiB scope, nice 10, checked dev profile, runtime-test (no GPU option),
+#   env HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES=
+#   GUFO_GEMMASCOPE_MODEL=/opt/models/weights/gufoext-gemma-3-270m-it
+#   GUFO_GEMMASCOPE_SAE_DIR=/opt/models/weights/gufoext-gemma-scope-2-270m-it
+#   GUFO_GEMMASCOPE_CAPTURES=/var/tmp/extension-tests/gemmascope-gufo-extension.ref/t1
+#   GUFO_GEMMASCOPE_REPORT=<forward_270m_0.1.0.json | e2e_270m_0.1.0.json>
+#   ctest --test-dir <build> -L cpu -LE 'gpu|hip|npu' -R '^gemmascope\.<test>$' -V
+# ===== gemmascope.forward_270m =====
+UpdateCTestConfiguration  from :/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
+Parse Config file:/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
+Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 222
+    Start 222: gemmascope.forward_270m
+
+222: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_forward_270m_test
+222: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+222: Test timeout computed to be: 3600
+222: PASS  config and tokenizer load ()
+222: PASS  source: model.safetensors opens ()
+222: PASS  weights: 270M loads as float32 in 4.91 s ()
+222: PASS  captures: residuals.safetensors opens ()
+222: INFO  sky                   15 tokens  0.17 s  layer-12 min cos 1.000000
+222: INFO  capital               16 tokens  0.13 s  layer-12 min cos 1.000000
+222: INFO  system_brief          24 tokens  0.20 s  layer-12 min cos 1.000000
+222: INFO  multi_turn            30 tokens  0.27 s  layer-12 min cos 1.000000
+222: INFO  code                  22 tokens  0.21 s  layer-12 min cos 1.000000
+222: INFO  math                  44 tokens  0.38 s  layer-12 min cos 1.000000
+222: INFO  french                22 tokens  0.22 s  layer-12 min cos 1.000000
+222: INFO  german                22 tokens  0.21 s  layer-12 min cos 1.000000
+222: INFO  spanish               20 tokens  0.19 s  layer-12 min cos 1.000000
+222: INFO  chinese               17 tokens  0.17 s  layer-12 min cos 1.000000
+222: INFO  japanese              17 tokens  0.17 s  layer-12 min cos 1.000000
+222: INFO  korean                16 tokens  0.15 s  layer-12 min cos 1.000000
+222: INFO  arabic                12 tokens  0.11 s  layer-12 min cos 1.000000
+222: INFO  hindi                 12 tokens  0.12 s  layer-12 min cos 1.000000
+222: INFO  russian               16 tokens  0.14 s  layer-12 min cos 1.000000
+222: INFO  greek                 15 tokens  0.16 s  layer-12 min cos 1.000000
+222: INFO  emoji                 21 tokens  0.20 s  layer-12 min cos 1.000000
+222: INFO  whitespace            10 tokens  0.12 s  layer-12 min cos 1.000000
+222: INFO  inner_whitespace      25 tokens  0.24 s  layer-12 min cos 1.000000
+222: INFO  unicode_space         14 tokens  0.14 s  layer-12 min cos 1.000000
+222: INFO  parts                 12 tokens  0.11 s  layer-12 min cos 1.000000
+222: INFO  system_parts          15 tokens  0.17 s  layer-12 min cos 1.000000
+222: INFO  empty_user             6 tokens  0.07 s  layer-12 min cos 1.000000
+222: INFO  special_literal       24 tokens  0.21 s  layer-12 min cos 1.000000
+222: INFO  url_numbers           65 tokens  0.25 s  layer-12 min cos 1.000000
+222: INFO  json_text             36 tokens  0.32 s  layer-12 min cos 1.000000
+222: INFO  markdown              24 tokens  0.23 s  layer-12 min cos 1.000000
+222: INFO  long_dialogue         70 tokens  0.26 s  layer-12 min cos 1.000000
+222: INFO  repeated_chars        14 tokens  0.15 s  layer-12 min cos 1.000000
+222: INFO  mixed_scripts         30 tokens  0.29 s  layer-12 min cos 1.000000
+222: INFO  instruction           23 tokens  0.23 s  layer-12 min cos 1.000000
+222: INFO  long_600            1802 tokens  8.54 s  layer-12 min cos 1.000000
+222: INFO  long_1500           3782 tokens  22.33 s  layer-12 min cos 1.000000
+222: INFO  photosynthesis        19 tokens  0.41 s  layer-12 min cos 1.000000
+222: INFO  haiku                 17 tokens  0.33 s  layer-12 min cos 1.000000
+222: INFO  translate             21 tokens  0.36 s  layer-12 min cos 1.000000
+222: INFO  riddle                19 tokens  0.38 s  layer-12 min cos 1.000000
+222: INFO  recipe                19 tokens  0.31 s  layer-12 min cos 1.000000
+222: INFO  history               24 tokens  0.44 s  layer-12 min cos 1.000000
+222: INFO  physics               18 tokens  0.30 s  layer-12 min cos 1.000000
+222: INFO  advice                25 tokens  0.48 s  layer-12 min cos 1.000000
+222: INFO  sql                   23 tokens  0.46 s  layer-12 min cos 1.000000
+222: INFO  regex                 31 tokens  0.56 s  layer-12 min cos 1.000000
+222: INFO  refusal_probe         16 tokens  0.32 s  layer-12 min cos 1.000000
+222: INFO  sentiment             26 tokens  0.50 s  layer-12 min cos 1.000000
+222: INFO  list_format           22 tokens  0.46 s  layer-12 min cos 1.000000
+222: INFO  assistant_prefill     23 tokens  0.45 s  layer-12 min cos 1.000000
+222: INFO  three_turns           41 tokens  0.67 s  layer-12 min cos 1.000000
+222: INFO  system_only_style     23 tokens  0.44 s  layer-12 min cos 1.000000
+222: INFO  portuguese            19 tokens  0.42 s  layer-12 min cos 1.000000
+222: INFO  turkish               19 tokens  0.41 s  layer-12 min cos 1.000000
+222: INFO  vietnamese            17 tokens  0.31 s  layer-12 min cos 1.000000
+222: INFO  thai                  20 tokens  0.33 s  layer-12 min cos 1.000000
+222: INFO  hebrew                15 tokens  0.35 s  layer-12 min cos 1.000000
+222: INFO  swahili               24 tokens  0.47 s  layer-12 min cos 1.000000
+222: INFO  code_review           64 tokens  1.05 s  layer-12 min cos 1.000000
+222: INFO  csv                   33 tokens  0.54 s  layer-12 min cos 1.000000
+222: INFO  numbers_only          65 tokens  0.52 s  layer-12 min cos 1.000000
+222: INFO  punctuation           28 tokens  0.48 s  layer-12 min cos 1.000000
+222: INFO  single_char           10 tokens  0.22 s  layer-12 min cos 1.000000
+222: INFO  long_sentence        139 tokens  1.05 s  layer-12 min cos 1.000000
+222: INFO  long_2500           5306 tokens  36.03 s  layer-12 min cos 1.000000
+222: INFO  long_story_2000     2050 tokens  14.08 s  layer-12 min cos 1.000000
+222: INFO  long_dialogue_1100   862 tokens  6.08 s  layer-12 min cos 1.000000
+222: PASS  token ids: 64/64 prompts equal the reference (hard gate)
+222: PASS  a prompt crosses the 512-token sliding window (5306 tokens)
+222: PASS  layer 0 residual cosine over 15331 tokens: min 1 (long_2500 token 216), mean 1, 0 below 0.999, max rel err 3.35e-06
+222: PASS  layer 1 residual cosine over 15331 tokens: min 1 (long_1500 token 387), mean 1, 0 below 0.999, max rel err 1.82e-06
+222: PASS  layer 2 residual cosine over 15331 tokens: min 1 (thai token 6), mean 1, 0 below 0.999, max rel err 2.72e-06
+222: PASS  layer 3 residual cosine over 15331 tokens: min 1 (long_1500 token 3118), mean 1, 0 below 0.999, max rel err 4.26e-06
+222: PASS  layer 4 residual cosine over 15331 tokens: min 1 (long_600 token 1472), mean 1, 0 below 0.999, max rel err 5.61e-05
+222: PASS  layer 5 residual cosine over 15331 tokens: min 1 (long_600 token 1256), mean 1, 0 below 0.999, max rel err 0.000284
+222: PASS  layer 6 residual cosine over 15331 tokens: min 1 (long_2500 token 1718), mean 1, 0 below 0.999, max rel err 0.000353
+222: PASS  layer 7 residual cosine over 15331 tokens: min 1 (long_600 token 1231), mean 1, 0 below 0.999, max rel err 0.00114
+222: PASS  layer 8 residual cosine over 15331 tokens: min 1 (long_2500 token 3656), mean 1, 0 below 0.999, max rel err 0.00122
+222: PASS  layer 9 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.00106
+222: PASS  layer 10 residual cosine over 15331 tokens: min 1 (long_2500 token 3051), mean 1, 0 below 0.999, max rel err 0.000864
+222: PASS  layer 11 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.000763
+222: PASS  [SAE layer] layer 12 residual cosine over 15331 tokens: min 1 (long_2500 token 2186), mean 1, 0 below 0.999, max rel err 0.000717
+222: PASS  layer 13 residual cosine over 15331 tokens: min 1 (long_1500 token 996), mean 1, 0 below 0.999, max rel err 0.000637
+222: PASS  layer 14 residual cosine over 15331 tokens: min 1 (long_1500 token 996), mean 1, 0 below 0.999, max rel err 0.00066
+222: PASS  layer 15 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.000666
+222: PASS  layer 16 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.000839
+222: PASS  layer 17 residual cosine over 15331 tokens: min 1 (long_600 token 1351), mean 1, 0 below 0.999, max rel err 0.00219
+222: PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: top-16 Jaccard mean 1 (min 0.882, 2 tokens below 0.99)
+222: PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: per-prompt FVU max abs diff 3.45e-06 (long_600)
+222: PASS  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: per-prompt mean L0 max rel diff 5.58e-06 (long_story_2000)
+222: INFO  layer_12_width_16k_l0_medium on our layer-12 residuals, 15331 tokens: 1 tokens with another active set (near-threshold ids excluded)
+222: PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: top-16 Jaccard mean 1 (min 1, 0 tokens below 0.99)
+222: PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: per-prompt FVU max abs diff 5.4e-06 (long_600)
+222: PASS  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: per-prompt mean L0 max rel diff 1.34e-05 (long_2500)
+222: INFO  layer_12_width_16k_l0_small on our layer-12 residuals, 15331 tokens: 1 tokens with another active set (near-threshold ids excluded)
+222: PASS  logits: argmax equal on 1190/1190 rows of prompts with at most 64 tokens
+222: PASS  engine: CreateEngine opens the 270M ()
+222: INFO  greedy sky              equal (common prefix 32 of 32)
+222: INFO  greedy capital          equal (common prefix 9 of 9)
+222: INFO  greedy system_brief     equal (common prefix 26 of 26)
+222: INFO  greedy multi_turn       equal (common prefix 2 of 2)
+222: INFO  greedy code             equal (common prefix 32 of 32)
+222: INFO  greedy math             equal (common prefix 32 of 32)
+222: INFO  greedy french           equal (common prefix 32 of 32)
+222: INFO  greedy german           equal (common prefix 32 of 32)
+222: INFO  greedy instruction      equal (common prefix 15 of 15)
+222: INFO  greedy photosynthesis   equal (common prefix 32 of 32)
+222: INFO  greedy haiku            equal (common prefix 20 of 20)
+222: PASS  greedy: 11/11 continuations equal transformers generate (11 captured)
+222: OK (0 failures)
+1/1 Test #222: gemmascope.forward_270m ..........   Passed  159.42 sec
+
+The following tests passed:
+	gemmascope.forward_270m
+
+100% tests passed out of 1
+
+Label Time Summary:
+cpu               = 159.42 sec*proc (1 test)
+external-model    = 159.42 sec*proc (1 test)
+gemmascope        = 159.42 sec*proc (1 test)
+quality           = 159.42 sec*proc (1 test)
+reference         = 159.42 sec*proc (1 test)
+
+Total Test time (real) = 159.46 sec
+# ===== gemmascope.e2e_270m =====
+UpdateCTestConfiguration  from :/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
+Parse Config file:/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
+Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 223
+    Start 223: gemmascope.e2e_270m
+
+223: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_e2e_270m_test
+223: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+223: Test timeout computed to be: 1500
+223: PASS  runner: the provider opens the 270M with its CPU engine ()
+223: PASS  engine: --engine auto on the 27B gives the CPU reference's refusal naming --engine hip (HIP built: yes): the CPU reference holds float32 weights and takes at most 2000M parameters; this model has 27009M; run it with the HIP engine on a gfx1151 GPU (--engine hip) [--engine auto does not pick the HIP executor until it passes the GPU gates of docs/HARDWARE.md; --engine hip runs it]
+223: PASS  list: 18 layers, two layer-12 SAEs
+223: PASS  tokenize: the reference ids of 'capital'
+223: PASS  encode: 16 rows (BOS included), top-16 Jaccard mean 1 vs the reference
+223: PASS  encode: top feature at ' France' is 161
+223: PASS  reconstruct: FVU 0.0654 (reference 0.0654), L0 17.5 (reference 17.5)
+223: INFO  generate 'sky': The sky is blue because of a phenomenon called **Rayleigh scattering**. 
+223: 
+223: Here's a breakdown of why:
+223: 
+223: *   **Light's Spectrum; reference greedy equal
+223: PASS  generate: alpha 0 (apply_to all) gives exactly the unsteered 32 tokens
+223: PASS  generate: alpha 0 (apply_to generated) gives exactly the unsteered 32 tokens
+223: PASS  engine: CreateEngine opens the 270M ()
+223: PASS  engine: an explicit zero add gives the same greedy tokens as the contract
+223: PASS  steering delta alpha 100 x W_dec[161] (norm 100): layer 12 moved by the vector within 2.35e-05 relative on 15 tokens; layer 11 unchanged; layer 13 changed
+223: PASS  steering delta alpha 2e+03 x W_dec[161] (norm 2e+03): layer 12 moved by the vector within 2.72e-07 relative on 15 tokens; layer 11 unchanged; layer 13 changed
+223: INFO  steer alpha 0     -> That's a great question! As a large language model, I don't have personal preferences like favorite places.
+223: INFO  steer alpha 1000  -> Ah, my favorite place! I'm particularly drawn to the feeling of being immersed in a particular setting. The way
+223: INFO  steer alpha 2000  -> Ah, my favorite place! I'm particularly fond of the place where I can truly connect with nature. I love
+223: INFO  steer alpha 4000  -> As a language model, I don's have a "favorite place" in the sense of making people believe that specific
+223: INFO  steer alpha 8000  -> ESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESEESE
+223: INFO  steer alpha 16000 -> ischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischerischer
+223: PASS  generate: the contract's steered tokens (alpha 2000 x W_dec[161] at layer 12, 24 tokens) equal the engine's with the same vector, and differ from unsteered
+223: OK (0 failures)
+1/1 Test #223: gemmascope.e2e_270m ..............   Passed   22.51 sec
+
+The following tests passed:
+	gemmascope.e2e_270m
+
+100% tests passed out of 1
+
+Label Time Summary:
+contract          =  22.51 sec*proc (1 test)
+cpu               =  22.51 sec*proc (1 test)
+external-model    =  22.51 sec*proc (1 test)
+gemmascope        =  22.51 sec*proc (1 test)
+reference         =  22.51 sec*proc (1 test)
+steering          =  22.51 sec*proc (1 test)
+
+Total Test time (real) =  22.53 sec
