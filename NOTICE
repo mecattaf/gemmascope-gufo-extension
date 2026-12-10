@@ -1,0 +1,24 @@
+gemmascope-gufo-extension
+Copyright (c) 2026 mecattaf. MIT License (LICENSE).
+
+This extension contains code adapted from the following projects, each under
+the MIT License; their licence texts are in LICENSES/. UPSTREAM.md lists the
+files and revisions.
+
+- gemma4-gufo-extension, Copyright (c) 2026 Francesco Moca
+  https://github.com/franzmoca/gemma4-gufo-extension (LICENSES/gemma4.txt):
+  the extension layout and test helper, the configuration and tokenizer
+  structure.
+- pplx-decider-gufo-extension, Copyright (c) 2026 Conjunction Creature
+  https://github.com/ConjunctionCreature/pplx-decider-gufo-extension
+  (LICENSES/pplx-decider.txt): the decision provider registration, runner
+  and probe structure.
+- gufo, Copyright (c) 2026 gufo contributors
+  https://github.com/gufo-org/gufo (LICENSES/gufo.txt): the SentencePiece-BPE
+  tokenizer of src/models/embedding_gemma2 that src/tokenizer.cpp follows.
+
+Model weights are not part of this repository. Gemma 3 is provided under and
+subject to the Gemma Terms of Use (https://ai.google.dev/gemma/terms). The
+Gemma Scope 2 SAEs are released by Google DeepMind under CC-BY-4.0. Tests in
+tests/fixtures contain configuration files copied from Gemma 3 checkpoints
+(config.json) and numbers computed from Gemma 3 and Gemma Scope 2 outputs.

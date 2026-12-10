@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: MIT
+// The gemmascope-sae decision runner.
+#ifndef GUFO_MODELS_GEMMASCOPE_RUNNER_HPP_
+#define GUFO_MODELS_GEMMASCOPE_RUNNER_HPP_
+
+#include <gufo/ext/decision.hpp>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "src/config.hpp"
+#include "src/engine.hpp"
+#include "src/sae_catalog.hpp"
+#include "src/tokenizer.hpp"
+
+namespace gufo::models::gemmascope {
+
+struct RunnerParts {
+  TextConfig config;
+  std::unique_ptr<Tokenizer> tokenizer;
+  SaeCatalog catalog;
+  /// Null in this version: encode, reconstruct and generate then answer
+  /// not_implemented after checking the request.
+  std::unique_ptr<ResidualEngine> engine;
+  std::string engine_missing;  ///< Why there is no engine.
+  std::vector<TokenId> stop_tokens;
+  std::size_t max_context{8192};
+  unsigned threads{1};
+};
+
+/// A runner over parts built elsewhere (tests use a fake engine).
+[[nodiscard]] std::unique_ptr<gufo::ext::DecisionRunner> MakeRunner(
+    RunnerParts parts);
+
+/// The provider's factory: reads config.json, tokenizer.json and
+/// generation_config.json from the model directory and scans --sae-dir (the
+/// model directory when absent).
+[[nodiscard]] std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
+    const gufo::ext::DecisionRunnerOptions& options, std::string* error);
+
+}  // namespace gufo::models::gemmascope
+
+#endif  // GUFO_MODELS_GEMMASCOPE_RUNNER_HPP_
