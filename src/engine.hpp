@@ -41,7 +41,7 @@ using SteerPlan = std::vector<SteerAdd>;
                                          std::uint32_t hidden,
                                          std::uint32_t layers);
 
-/// The adds of one layer as an engine applies them: `prompt` to prompt
+/// The adds of one layer as both engines apply them: `prompt` to prompt
 /// rows (the adds with prompt set), `generated` to generated rows (every
 /// add), each summed in double and rounded once. A sum that is exactly zero
 /// is left empty, so that layer takes the unsteered path.

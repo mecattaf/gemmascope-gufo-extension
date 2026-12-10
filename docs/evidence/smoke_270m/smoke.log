@@ -15,7 +15,7 @@ Built extensions:
   qwen3_tts 0.1.0 (src/models/qwen3_tts)
   qwen4_35b_a3b 0.1.0 (src/models/qwen4_35b_a3b)
   qwen_image_21 0.1.0 (src/models/qwen_image_21)
-  gemmascope 0.0.2 (module:/var/tmp/extension-tests/gemmascope-gufo-extension.modules/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
+  gemmascope 0.0.2 (module:<module dir>/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
   provider deepseek41: available
   provider embeddinggemma-2: available
   provider inkling2: available

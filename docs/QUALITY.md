@@ -21,7 +21,8 @@ held to.
 | T1 SAE on our layer-12 residuals vs the reference features | top-16 Jaccard mean 0.999985 (medium; min 0.88 on 2 tokens) and 1.0 (small); per-prompt FVU within 5.4e-6, mean L0 within 1.4e-5 relative; 1 token per SAE with another active set outside the near-threshold ids | cpu-tested |
 | Logits | argmax equal on 1,190/1,190 rows of the 55 prompts of at most 64 tokens (a gate since the 0.1.0 review) | cpu-tested |
 | Greedy generation | 11/11 continuations (up to 32 tokens) equal transformers `generate` token for token (a gate since the 0.1.0 review) | cpu-tested |
-| Steering identity | alpha 0 gives exactly the unsteered greedy tokens (contract, apply_to all and generated; and an explicit zero vector through the engine) | cpu-tested |
+| Steering identity | alpha 0 gives exactly the unsteered greedy tokens (contract, apply_to all and generated; and a zero vector through the engine, which drops it as the HIP engine does); on the tiny model an explicit zero add in the reference (not dropped) gives bit-identical residuals, logits and tokens | cpu-tested |
+| Steering with both apply_to kinds at one layer (tiny model, since the second 0.1.0 review) | prompt-row taps bit-identical to the `all` vector alone; the engine's greedy tokens equal the reference's with one rounded add per generated row, and with none for a pair cancelling on generated rows (`all` 2^30, `generated` -2^30), where two float32 adds give other tokens | cpu-tested |
 | Steering delta | alpha x W_dec[161] at layer 12 moves the layer-12 tap by the vector within 2.4e-5 (alpha 100) and 2.7e-7 (alpha 2000) relative on every token; layer 11 bit-identical, layer 13 changed | cpu-tested |
 | Steered generate through the contract | alpha 2000 x W_dec[161] at layer 12: the contract's 24 tokens equal the engine's with the vector built in the test, and differ from unsteered | cpu-tested (since the 0.1.0 review) |
 | Host side of the HIP executor: weight map against the 270M file and the 27B's 12 shard headers, memory plan, layer pattern, steering validation | all checks pass (808 27B decoder tensors located; 55.52 GB device plan at 8,192 positions) | cpu-tested (header reads only) |
@@ -49,4 +50,9 @@ repeated with the installed 0.1.0 module (docs/STATUS.md, "End to end rerun
 at 0.1.0"). At 8bd1303 the HIP package's checks were rerun: a fresh build of
 every target, the HIP target included; all 14 CPU tests; and the SDK
 install. All pass (`docs/evidence/hip_rerun_0.1.0/`; docs/STATUS.md, "HIP
-package acceptance rerun at 0.1.0").
+package acceptance rerun at 0.1.0"). After the second review the CPU
+engine applies steering through the HIP engine's `SteerByLayer`. The config
+test now reads the official 27B `config.json`, and the tiny model gained the
+mixed-plan steering rows. A fresh build and all 14 CPU tests pass again
+(`docs/evidence/review2_0.1.0/`; docs/STATUS.md, "Fixed after the second
+0.1.0 review").

@@ -38,7 +38,7 @@ std::vector<std::uint32_t> FullLayers(const TextConfig& c) {
 }
 
 void Pattern() {
-  const TextConfig big = ConfigFixture("gemma-3-27b-it.unsloth-mirror.config.json");
+  const TextConfig big = ConfigFixture("gemma-3-27b-it.config.json");
   Expect(FullLayers(big) ==
              std::vector<std::uint32_t>{5, 11, 17, 23, 29, 35, 41, 47, 53, 59},
          "pattern: 27B (no layer_types, pattern 6) has full layers 5, 11, ..., 59");
@@ -77,7 +77,7 @@ void Pattern() {
 }
 
 void Scratch() {
-  const TextConfig big = ConfigFixture("gemma-3-27b-it.unsloth-mirror.config.json");
+  const TextConfig big = ConfigFixture("gemma-3-27b-it.config.json");
   const ScratchLayout s = PlanScratch(big, 512);
   const std::size_t offsets[] = {s.tokens, s.x,    s.h,    s.q,      s.k,
                                  s.v,      s.attn, s.o,    s.gate,   s.up,
@@ -97,7 +97,7 @@ void Scratch() {
 
 void Device() {
   DevicePlanInput in;
-  in.config = ConfigFixture("gemma-3-27b-it.unsloth-mirror.config.json");
+  in.config = ConfigFixture("gemma-3-27b-it.config.json");
   in.max_context = 8192;
   in.max_rows = 512;
   for (const std::uint32_t layer : {16U, 31U, 40U, 53U})

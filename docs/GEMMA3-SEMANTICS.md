@@ -2,7 +2,7 @@
 
 Every row below was read in the transformers source the T1 captures ran
 (transformers 5.17.0 in the parity run's CPU environment,
-`/var/tmp/extension-tests/venv/python/lib/python3.13/site-packages/transformers/`
+`<venv dir>/python/lib/python3.13/site-packages/transformers/`
 on the build host) and checked against the checkpoint's own `config.json`.
 Nothing here is from memory. Line numbers refer to these files:
 

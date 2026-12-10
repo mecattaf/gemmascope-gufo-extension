@@ -102,7 +102,8 @@ this fixture and the 270M continuations above are the evidence.
 | Test | Gate |
 | --- | --- |
 | `alpha` 0 through the contract (dropped there), apply_to `all` and `generated` | token ids equal the unsteered greedy run exactly (hard gate) |
-| An explicit zero vector through the engine (not dropped) | token ids, and on the tiny model every layer's residual, equal the unsteered run exactly |
+| A zero vector through the engine (dropped by `SteerByLayer` since the second 0.1.0 review, as on the HIP engine), and on the tiny model an explicit zero add in the reference (not dropped) on prompt and generated rows | token ids, and on the tiny model every layer's residual and the logits, equal the unsteered run exactly |
+| Both `apply_to` kinds at one layer (tiny model; since the second 0.1.0 review): `all` v with `generated` -v/2, and `all` 2^30 with `generated` -2^30 | prompt-row taps bit-identical to the `all` vector alone; the engine's greedy tokens equal the reference run with one rounded add per generated row (v/2), and with no add for the cancelling pair; the cancelling pair applied as two float32 adds gives other tokens, so the check tells the two semantics apart |
 | `alpha` > 0 at layer L on the 270M (alpha 100 and 2000, feature from the encode of ' France') | layer-L tap moves by `alpha * W_dec[f]` within 1e-3 relative on every token; layer L-1 bit-identical; layer L+1 changed |
 | A steered `generate` through the contract (alpha 2000, the same feature, layer 12, apply_to `all`, 24 tokens) | token ids equal the engine's greedy run with `alpha * W_dec[f]` built in the test, and differ from the unsteered run (the runner's vector construction on the real SAE) |
 | `alpha` so large that `alpha * W_dec` leaves float32 (`1e42`) | `bad_steer` before any engine runs (`gemmascope.runner`; summed per-layer vectors: `gemmascope.plan`) |
@@ -139,4 +140,7 @@ written and compiles, and `gemmascope.hip_parity_270m` implements the 270M
 gates, but has not run (docs/HARDWARE.md, G1). T4: 27B, layers 16/31/40/53, 16k and
 65k SAEs, against a transformers BF16 capture (55 GB of weights do not fit
 the 12 GiB CPU budget; a GPU capture or a layer-sliced CPU capture is
-needed), 128 sequences labelled a smoke test. Nothing here has run on a GPU.
+needed), 128 sequences labelled a smoke test. The capture's FVU and L0 must
+mask the ids the runner masks on the 27B, {0, 1, 2, 106} (BOS, PAD and the
+top-level EOS [1, 106] of its config.json; docs/CONTRACT.md), where T1
+masks {0, 1, 2}. Nothing here has run on a GPU.

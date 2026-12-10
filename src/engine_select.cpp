@@ -16,7 +16,8 @@ namespace {
 /// until the executor passes the GPU gates G0-G4 of docs/HARDWARE.md: its
 /// kernels have never run, so they run only on request (--engine hip) and
 /// auto stays on the CPU reference, which refuses bases above 2 B
-/// parameters. Set to true once the gates pass.
+/// parameters. Set to true once the gates pass, and change the --engine
+/// help in extension.json with it (it describes this rule).
 constexpr bool kAutoSelectsHip = false;
 
 }  // namespace

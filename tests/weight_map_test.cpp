@@ -195,7 +195,7 @@ void Configs() {
                std::to_string(map.DeviceBytes()) + ")");
   }
   {
-    const TextConfig c = ConfigFixture("gemma-3-27b-it.unsloth-mirror.config.json");
+    const TextConfig c = ConfigFixture("gemma-3-27b-it.config.json");
     const WeightMap map = ExpectedWeightMap(c);
     Expect(map.entries.size() == 2 + 62 * kLayerRoles && map.tied,
            "27B config: 808 tensors, tied head");

@@ -2,8 +2,8 @@
 
 Version 0.1.0, 2026-12-10 (0.0.1 was the device-independent half; 0.0.2
 added the CPU engine; 0.1.0 adds the HIP executor, compiled and never run;
-the review fixes below are part of 0.1.0, which has not been released or
-tagged). Evidence labels: **written** (code or file
+the fixes of both reviews below are part of 0.1.0, which has not been
+released or tagged). Evidence labels: **written** (code or file
 exists, not run), **compiled**, **cpu-tested** (run under CTest on the CPU,
 no GPU device visible), **reference-captured** (produced by the transformers
 reference), **measured**, **read** (taken from a file or document, not
@@ -13,13 +13,42 @@ or NPU: no HIP kernel, HIP device query or GPU test has executed. The 27B
 base has never been loaded (its config, index and shard headers only were
 read); the CPU engine refuses it by design.
 
-Environment for every run below: compute-host (AMD Strix Halo, Linux
-7.3.4), gufo v0.41.0 `06aea4c2a05a199eb053e10a14ec6ee4b858673f` (extension
+Environment for every run below: the build host (an AMD Strix Halo
+machine, Linux 7.3.4), gufo v0.41.0 `06aea4c2a05a199eb053e10a14ec6ee4b858673f` (extension
 API 0.3.76), the `checked` development profile (GCC 16.2.0, CMake 4.4.4,
 HIP toolchain for gfx1151), tests under `runtime-test` with
 `HIP_VISIBLE_DEVICES=` `ROCR_VISIBLE_DEVICES=` and no `/dev/kfd` or
 `/dev/dri`, 12 GiB memory cap. Reference environment: Python 3.13.16,
 torch 2.14.1 (CPU), transformers 5.17.0, tokenizers 0.23.2, numpy 2.5.3.
+
+## Fixed after the second 0.1.0 review (2026-12-10)
+
+A second verifier pass found one major and three minor issues. All four
+are fixed as below. Nothing ran on a GPU or NPU; the HIP-side test change
+is compiled, not run.
+
+| Finding | Fix | Label | Where |
+| --- | --- | --- | --- |
+| (major) The manifest's `--engine` help said `auto` picks the HIP executor when it is built and a gfx1151 GPU is visible. Since the first review the code does the opposite (`kAutoSelectsHip = false`) | The help now reads "auto (the CPU reference, which takes bases up to 2 B parameters, until the HIP executor passes its GPU gates), cpu, or hip (the gfx1151 executor, compiled and not yet run on a GPU)". The `kAutoSelectsHip` comment and registry/REVIEW.md say to change the help together with the flag | compiled (the in-tree build and the SDK install generate the option table from it); read against `src/engine_select.cpp` | `extension.json`, `src/engine_select.cpp`, `registry/REVIEW.md` |
+| The 27B config the tests parsed was the unsloth mirror's rewrite, not the official `config.json` that `models[]` pins. The official file's EOS ids are the top-level [1, 106]; the mirror's are 106 only. No test asserted the official file's token ids or RoPE values, and the different masks of the two tiers were undocumented | The official file (sha256 `cabd884f...`, equal to the lock; git blob `11752a47`, equal to the official `blobId` at `005ad340` in the saved Hugging Face API response) is now a fixture. `gemmascope.config` asserts the values it parses: vocab 262208, 131072 positions, eps 1e-6, RoPE 1e6 linear x8 on global layers and 1e4 on sliding layers, pattern 6 (layers 5, 11, ..., 59), window 1024, BOS 2, PAD 0, EOS [1, 106]. A second check asserts that the mirror parses to the same values apart from EOS. `plan`, `weight_map`, `reference_tiny` and `e2e_270m` now read the official file. docs/CONTRACT.md lists the masked ids per tier: 270M {0, 1, 2}; 27B {0, 1, 2, 106}, so `<end_of_turn>` is left out of the aggregates on the 27B only. HARDWARE.md G3 and EVALUATION.md T4 require the owed 27B capture to mask {0, 1, 2, 106}. The 0.0.1 row below that called the fixtures "ungated mirrors of the same configs" is corrected | cpu-tested (`gemmascope.config`); fixture provenance measured (sha256, git blob id) | `tests/fixtures/configs/`, `tests/config_test.cpp`, docs/CONTRACT.md |
+| With an `apply_to` "all" and a "generated" entry at one layer, the CPU engine added the two vectors to generated rows as two float32 additions. The HIP engine adds their double sum, rounded once, and drops a pair that cancels | The CPU engine now builds its adds from `SteerByLayer`, as the HIP engine does: one vector per layer and row kind, and a zero sum is dropped. docs/CONTRACT.md states the rounding: once per layer and `apply_to` value, then once more for generated rows at a layer with both. `gemmascope.reference_tiny` gains three checks. With `all` v and `generated` -v/2, the prompt-row taps are bit-identical to v alone, and the greedy tokens equal the reference with one rounded add of v/2 per generated row. Two float32 adds give the same tokens there and different last logits. With `all` 2^30 and `generated` -2^30, the tokens equal the reference with no add on generated rows (12 x 198). Two float32 adds, the old CPU behaviour, give 198 159 159 159 159 92 ..., so the check would have failed before the fix. The not-dropped zero-add identity moved from the engine to the reference. G4 in `gemmascope.hip_parity_270m` checks that the prompt taps of a mixed plan are bit-identical to the `all` vector alone, and reports the HIP engine's tokens against the CPU engine's for the mixed and the cancelling plan | cpu-tested (`gemmascope.reference_tiny`, `gemmascope.e2e_270m`); the G4 addition compiled, not run | `src/engine_cpu.cpp`, `tests/reference_tiny_test.cpp`, `tests/hip_parity_270m_test.cpp` |
+| Committed docs and evidence named the build host and its absolute paths | Host names and absolute host paths in docs/ and docs/evidence/ are replaced with placeholders: `<build host>`, `<source dir>`, `<build dir>`, `<270M model dir>` and so on (legend in docs/evidence/README.md). Only those strings changed: every rewritten evidence file equals the same substitution applied to its previous version, with the same line count. Earlier commits still contain the originals (registry/REVIEW.md, "Open before a submission") | measured (file comparison) | `docs/`, `docs/evidence/README.md` |
+
+Rerun after the fixes (the build host, same environment and data set as
+the earlier runs; `docs/evidence/review2_0.1.0/`). A fresh configure and
+build in a new build directory compiled every manifest and test target,
+the HIP target and both GPU test binaries included: status 0, configure
+6.3 s, build 19 s (compiler cache warm), memory peak 2.81 GB. All 13
+warnings come from Gufo's own sources, none from this repository's. All 14
+CPU tests pass in one `-V` run under `runtime-test`, with HIP/ROCR/CUDA
+visibility empty and `/dev/kfd`, `/dev/dri` and `/dev/accel` absent: 122 s,
+`forward_270m` 89 s, `e2e_270m` 10 s, 483 PASS lines, no FAIL. The 27B
+header checks of `weight_map` ran against the Library's 12 shards. The SDK
+route (`gufo extension install`, fresh store, empty HOME, no GPU visible)
+built and installed `gemmascope 0.1.0` in 11 s, with sha256 cbac657225db.
+That digest covers the staged tree just before this section and the logs
+were added; it equals the registry digest algorithm run on the working tree
+at that point. Labels: compiled and cpu-tested. Nothing ran on a GPU.
 
 ## Fixed after the 0.1.0 review (2026-12-10)
 
@@ -39,7 +68,7 @@ HIP-side fixes are compiled, not run (no GPU execution in this phase).
 | `hip_ops` checked ScaleRmsNorm's `h` only, not the scaled embedding it writes back into `x` | G0 also compares `x` with `x0 * scale` | written, compiled; GPU test not run | `tests/hip_ops_test.cpp` |
 | `--engine auto` (the default) picked the never-run HIP executor whenever it was built and a gfx1151 GPU was visible | Until the GPU gates G0-G4 pass, auto runs the CPU reference and does not query the HIP runtime (`kAutoSelectsHip = false` in `src/engine_select.cpp`; set it to true to restore); the HIP executor runs only with `--engine hip`. The 27B under auto answers `not_implemented` with a reason naming `--engine hip` | cpu-tested (`gemmascope.e2e_270m`, on the 27B config; no 27B file read) | `src/engine_select.cpp`, `src/reference.cpp` |
 
-Rerun after the fixes (compute-host, same environment and data set as
+Rerun after the fixes (the build host, same environment and data set as
 below): fresh configure and in-tree build of every manifest and test target
 (`-j16`, build.lock, 12 GiB cap; no warnings in this repository's sources;
 43 s, memory peak 4.9 GB), including the HIP target and both GPU test
@@ -59,7 +88,7 @@ Nothing ran on a GPU.
 
 The CPU end-to-end evidence was last produced by the 0.0.2 module. It was
 rerun at 497d0a5 (0.1.0 with the review fixes; the code equals a0b1747) on
-compute-host with the same environment and data set. Nothing ran on a
+the build host with the same environment and data set. Nothing ran on a
 GPU: every run was under `runtime-test` with no GPU option (`/dev/kfd` and
 `/dev/dri` absent, checked in the smoke log), HIP/ROCR/CUDA visibility
 empty, and no line of any log mentions HIP or a device.
@@ -76,7 +105,7 @@ empty, and no line of any log mentions HIP or a device.
 
 The HIP package's acceptance checks were rerun at 8bd1303. That commit's
 code equals a0b1747; it differs from it only in docs and evidence. The runs
-were on compute-host, with the same environment and data set as the
+were on the build host, with the same environment and data set as the
 other runs in this file. Nothing ran on a GPU or NPU. Every test ran under
 `runtime-test` with no GPU option (`/dev/kfd` and `/dev/dri` absent, shown
 at the top of the test log) and with HIP/ROCR/CUDA visibility empty. The
@@ -115,7 +144,7 @@ code changed.
 | Host SAE encode cost at d_in 5376: 88 M (16k), 352 M (65k), 1.41 G (262k) multiply-adds per token and SAE; 0.70 / 2.82 / 11.28 GB of float32 parameters | arithmetic; time not measured | docs/HARDWARE.md |
 | GPU tests written with labels `gpu;hip;gfx1151` and skip code 77: `gemmascope.hip_ops` (kernels vs double host formulas) and `gemmascope.hip_parity_270m` (HIP vs CPU reference: cosine >= 0.995, Jaccard >= 0.95, FVU diff <= 0.01; steering identity and delta; since the review, the activation-overflow rerun) | written, compiled, not run | `tests/hip_ops_test.cpp`, `tests/hip_parity_270m_test.cpp` |
 | CTest at 0.1.0 before the review fixes (rerun after them: see above), one run under `runtime-test` with HIP/ROCR/CUDA visibility empty, 270M data set and 27B headers: all 14 CPU tests pass (`sae`, `contract`, `config`, `chat_template`, `tokenizer`, `tokenizer_model`, `runner`, `model_270m`, `reference_tiny`, `forward_270m` (the T1 residual gate, now with the reference loading through the weight map; 123 s), `e2e_270m` with both steering tests, `weight_map`, `plan`, `schemas`); 180 s in all. The GPU tests are excluded by label | cpu-tested | `docs/evidence/ctest_cpu_0.1.0.log` |
-| `models[]`: the 27B base shard glob replaced by the 12 explicit file names; every component pinned per folder; every lock entry's size and sha256 equal to the acquisition provenance (27B: 24 files rehashed on compute-host; SAE folders: 41 files, 21 rehashed, 20 size-checked); `tools/models/lock.py --check` passes offline | measured | `extension.json`, `models.lock.json` |
+| `models[]`: the 27B base shard glob replaced by the 12 explicit file names; every component pinned per folder; every lock entry's size and sha256 equal to the acquisition provenance (27B: 24 files rehashed on the build host; SAE folders: 41 files, 21 rehashed, 20 size-checked); `tools/models/lock.py --check` passes offline | measured | `extension.json`, `models.lock.json` |
 
 ## Done in 0.0.2 (CPU engine)
 
@@ -135,7 +164,7 @@ code changed.
 | Argmax of every position of the 55 prompts with at most 64 tokens: 1,190/1,190 equal (reported in 0.0.2; a gate since the review) | cpu-tested | same |
 | Greedy continuations: 11/11 equal transformers `generate` token for token (up to 32 tokens, stop at ids 1/106; reported in 0.0.2; a gate since the review) | cpu-tested | same |
 | Contract ops end to end on the CPU engine through the provider factory: list, tokenize, encode (16 rows, top-16 Jaccard 1.0 vs the reference), reconstruct (FVU 0.0654 and L0 17.5, equal to the reference to 3 digits), generate | cpu-tested | `gemmascope.e2e_270m`, `docs/evidence/e2e_270m.json` |
-| Steering identity (hard gate): `alpha` 0 through the contract, apply_to `all` and `generated`, gives exactly the unsteered 32 greedy tokens; an explicit zero vector through the engine (not dropped) gives the same tokens (270M) and bit-identical residuals at every layer (tiny model) | cpu-tested | `gemmascope.e2e_270m`, `gemmascope.reference_tiny` |
+| Steering identity (hard gate): `alpha` 0 through the contract, apply_to `all` and `generated`, gives exactly the unsteered 32 greedy tokens; an explicit zero vector through the engine (not dropped) gives the same tokens (270M) and bit-identical residuals at every layer (tiny model). Since the second review the CPU engine drops a zero sum as the HIP engine does, and the not-dropped zero add is applied in the reference on the tiny model | cpu-tested | `gemmascope.e2e_270m`, `gemmascope.reference_tiny` |
 | Steering delta: `alpha * W_dec[161]` (layer-12 small SAE, the top feature at ' France') at layer 12 moves the layer-12 tap by the vector within 2.35e-5 (alpha 100) and 2.72e-7 (alpha 2000) relative on all 15 tokens; layer 11 bit-identical; layer 13 changed | cpu-tested | `gemmascope.e2e_270m` |
 | Steering vs an independent implementation: on the tiny model, transformers with a forward hook adding the same vector at layer 1: steered residuals of every layer within 1.9e-7 relative, 12 steered greedy tokens equal (and different from unsteered; both sequences constant, see above) | cpu-tested | `gemmascope.reference_tiny` |
 | Recorded steering example (no semantic gate): "Tell me about your favorite place.", feature 161 at layer 12, 24 greedy tokens. alpha 0: "That's a great question! As a large language model, I don't have personal preferences like favorite places." alpha 1000: "Ah, my favorite place! I'm particularly drawn to the feeling of being immersed in a particular setting. The way" alpha 2000: "Ah, my favorite place! I'm particularly fond of the place where I can truly connect with nature. I love" alpha 4000: "As a language model, I don's have a \"favorite place\" ..." alpha 8000 and 16000: degenerate repetition. Layer-12 residual norms are about 1.2e4 and decoder rows unit norm, hence alphas in the thousands | measured | `docs/evidence/e2e_270m.json` |
@@ -154,7 +183,7 @@ code changed.
 | T0: C++ JumpReLU SAE and affine transcoder equal the numpy reference (same active sets, max relative error 1e-5 for activations and x_hat, FVU, L0, top-5), plus edge cases | cpu-tested | `gemmascope.sae` |
 | Contract: 46 request goldens (parse and model checks, stable error codes) and 5 response goldens | cpu-tested | `gemmascope.contract` |
 | JSON Schemas agree with the goldens (36 request cases, 5 responses, error pattern) | cpu-tested | `gemmascope.schemas`, `schemas/` |
-| Gemma 3 config.json reader: 270M (official file), 1B and 27B (ungated mirrors of the same configs), transformers 5.17 defaults, `rope_parameters`, refusals | cpu-tested | `gemmascope.config` |
+| Gemma 3 config.json reader: 270M (official file), 1B and 27B (the unsloth mirrors' rewritten files, not the official ones: the 27B rewrite writes out the defaults and sets EOS 106 where the official file has [1, 106]; since the second review the official 27B file is a fixture too, see above), transformers 5.17 defaults, `rope_parameters`, refusals | cpu-tested | `gemmascope.config` |
 | Gemma 3 chat template equals `apply_chat_template` on 73 cases (64 frozen prompts and 9 edge cases, 2 of them the template's own errors) | cpu-tested | `gemmascope.chat_template` |
 | Tokenizer equals `tokenizers` 0.23.2: tiny synthetic tokenizer (26 encodings, 60 decodings) and the Gemma 3 270M tokenizer.json (176 encodings of the 64 rendered prompts and 24 edge strings with and without special tokens; 364 decodings) | cpu-tested | `gemmascope.tokenizer`, `gemmascope.tokenizer_model` |
 | Runner over a fake engine: list, tokenize, encode, reconstruct, steering vectors, finish reasons, limits, request vs server errors; SAE catalog scan and lazy load | cpu-tested | `gemmascope.runner` |
@@ -239,12 +268,14 @@ code changed.
 | 27B throughput, prefill and decode | not measured | G5 |
 | `gufo decide` / `gufo serve decision` with the 0.1.0 module on the GPU (`--engine hip`) | not run | on the CPU (`--engine cpu` and `auto`) it was rerun at 0.1.0: section "End to end rerun at 0.1.0" |
 | 27B base loaded or run anywhere | not done | never loaded on the CPU (12 GiB cap; the guard refuses it); only `config.json`, `model.safetensors.index.json` and shard headers were read |
-| 27B lock entries (sizes, sha256) | measured | equal to the acquisition receipts (24 base files rehashed on compute-host by the acquisition, row "models[]" above); the 13 LFS entries of the base equal the official LFS sha256 of google/gemma-3-27b-it@005ad340 from the Hugging Face API (rechecked at the review) |
+| 27B lock entries (sizes, sha256) | measured | equal to the acquisition receipts (24 base files rehashed on the build host by the acquisition, row "models[]" above); the 13 LFS entries of the base equal the official LFS sha256 of google/gemma-3-27b-it@005ad340 from the Hugging Face API (rechecked at the review) |
 | 270M lock entries | measured | every file re-hashed against the manifests by the 0.0.1 capture run |
 | T2 (1B tier) | not run | weights not acquired; the CPU engine accepts it (1.0 B parameters) |
 | Semantic quality of steering | not claimed | one recorded sweep, no gate; feature 161's meaning is not established (no Neuronpedia labels used) |
 | `gufo diagnose` with the installed module; `gufo model install` of the `models[]` entries | not run | |
-| Registry entry | written (draft, not submitted) | `registry/gemmascope.json` names release 0.1.0 with the last commit before it (the HIP package rerun above) and that commit's clean-clone digest; `registry/REVIEW.md` is the reviewer checklist self-audit; see `registry/README.md`. At release it moves to the tagged commit |
+| Registry entry | written (draft, not submitted) | `registry/gemmascope.json` names release 0.1.0 with the last commit outside `registry/` (since the second review, the commit with its fixes) and that commit's clean-clone digest; `registry/REVIEW.md` is the reviewer checklist self-audit; see `registry/README.md`. At release it moves to the tagged commit |
+| Host names and paths in git history | open (the owner's decision) | the tree's docs and evidence use placeholders since the second review; earlier commits still contain the build host's name and paths, so publishing this history publishes them |
+| The 27B capture for G3/T4 with the 27B mask | not written | must leave out {0, 1, 2, 106} (docs/HARDWARE.md G3) |
 | CPU engine speed | not a goal | scalar double loops on up to 8 threads in the provider; about 20-35 ms per generated token on the 270M (measured from the smoke: 0.55-0.73 s for 24-32 tokens including prefill) |
 
 ## Reproduce
@@ -265,7 +296,7 @@ Model tests: set `GUFO_GEMMASCOPE_MODEL`, `GUFO_GEMMASCOPE_SAE_DIR` and
 `tools/reference/summarize_t1.py`; lock: `tools/models/lock_from_manifests.py`.
 
 The T1 capture the model tests read is kept on the build host at
-`/var/tmp/extension-tests/gemmascope-gufo-extension.ref/t1/`
+`<reference dir>/t1/`
 (`residuals.safetensors`, `captures.json`, `receipt.json`; sha256 in
 `tests/fixtures/t1_270m/summary.json`). Capture run: 123 s, 10.3 GiB peak
 RSS (assumed: mostly the float64 SAE products on the 5,306-token prompt).

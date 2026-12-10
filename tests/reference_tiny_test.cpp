@@ -4,11 +4,18 @@
 // residuals after every layer, logits, greedy tokens, and steering through a
 // forward hook. Also: chunked prefill and thread count give bit-identical
 // results, alpha = 0 steering is the identity, a steering add changes the
-// tapped residual by exactly the vector, the size guard refuses the 27B
-// config before reading, and the loader names a wrong tensor shape.
+// tapped residual by exactly the vector, both apply_to kinds at one layer
+// are applied as SteerByLayer gives them (prompt rows the "all" vector,
+// generated rows the sum rounded once, a cancelling pair dropped), the size
+// guard refuses the 27B config before reading, and the loader names a wrong
+// tensor shape.
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <map>
+#include <span>
+#include <string>
+#include <vector>
 
 #include "src/config.hpp"
 #include "src/engine.hpp"
@@ -65,6 +72,37 @@ Diff Compare(const std::vector<float>& a, const std::vector<float>& b,
     out.min_cos = std::min(out.min_cos, ab / std::sqrt(aa * bb));
     out.max_rel = std::max(out.max_rel, std::sqrt(dd / bb));
   }
+  return out;
+}
+
+/// Greedy decoding on the reference itself, the loop of
+/// CpuReferenceEngine::GenerateGreedy with explicit adds: `prompt_adds` on
+/// the prompt rows, `generated_adds` on each generated row (an add here is
+/// never dropped, and two adds at one layer are two float32 additions).
+/// `logits` receives the last row's logits.
+std::vector<TokenId> ReferenceGreedy(
+    Gemma3Reference& ref, std::span<const TokenId> prompt, std::size_t max_tokens,
+    std::span<const TokenId> stop, std::span<const Gemma3Reference::Add> prompt_adds,
+    std::span<const Gemma3Reference::Add> generated_adds, std::vector<float>* logits) {
+  std::vector<TokenId> out;
+  ref.Reset();
+  ref.Forward(prompt, prompt_adds, {}, nullptr, Gemma3Reference::Logits::kLast, logits);
+  for (;;) {
+    const TokenId next = Argmax(*logits);
+    out.push_back(next);
+    if (std::find(stop.begin(), stop.end(), next) != stop.end() ||
+        out.size() >= max_tokens)
+      break;
+    const TokenId one[] = {next};
+    ref.Forward(one, generated_adds, {}, nullptr, Gemma3Reference::Logits::kLast, logits);
+  }
+  return out;
+}
+
+std::string IdsText(const std::vector<TokenId>& ids) {
+  std::string out;
+  for (const TokenId id : ids)
+    out += (out.empty() ? "" : " ") + std::to_string(id);
   return out;
 }
 
@@ -180,14 +218,34 @@ int main() {
            "steered residuals vs transformers hook, all layers: min cos " +
                Sci(worst_cos) + ", max rel err " + Sci(worst_rel));
 
-    // Identity: an explicit all-zero add (not dropped) changes nothing.
-    SteerPlan zero{{layer, true, std::vector<float>(d, 0.0F)}};
-    std::map<std::uint32_t, std::vector<float>> zero_taps;
-    engine->Prefill(prompt, all_layers, zero, &zero_taps);
-    bool identical = engine->GenerateGreedy(prompt, want.size(), stop, zero) == got;
-    for (std::uint32_t l = 0; l < layers; ++l)
-      identical = identical && zero_taps[l] == taps[l];
-    Expect(identical, "alpha 0: a zero add gives the unsteered residuals and tokens exactly");
+    // Identity. The engines drop a zero sum (SteerByLayer), so a zero plan
+    // through the engine takes the unsteered path; the reference applies an
+    // explicit all-zero add (not dropped) on prompt and generated rows. Both
+    // give the unsteered residuals, logits and tokens exactly.
+    {
+      const std::vector<float> zeros(d, 0.0F);
+      const Gemma3Reference::Add zero_add[] = {{layer, zeros}};
+      std::map<std::uint32_t, std::vector<float>> zero_taps;
+      std::vector<float> zero_logits, last;
+      ref.Reset();
+      ref.Forward(prompt, zero_add, all_layers, &zero_taps, Gemma3Reference::Logits::kAll,
+                  &zero_logits);
+      bool identical = zero_logits == logits &&
+                       ReferenceGreedy(ref, prompt, want.size(), stop, zero_add, zero_add,
+                                       &last) == got;
+      for (std::uint32_t l = 0; l < layers; ++l)
+        identical = identical && zero_taps[l] == taps[l];
+      Expect(identical, "alpha 0: an explicit zero add in the reference (not dropped) gives "
+                        "the unsteered residuals, logits and tokens exactly");
+      const SteerPlan zero{{layer, true, zeros}, {layer, false, zeros}};
+      std::map<std::uint32_t, std::vector<float>> engine_zero_taps;
+      engine->Prefill(prompt, all_layers, zero, &engine_zero_taps);
+      identical = engine->GenerateGreedy(prompt, want.size(), stop, zero) == got;
+      for (std::uint32_t l = 0; l < layers; ++l)
+        identical = identical && engine_zero_taps[l] == taps[l];
+      Expect(identical, "alpha 0: a zero plan through the engine (dropped) gives the "
+                        "unsteered residuals and tokens exactly");
+    }
 
     // The tapped residual moves by the vector at the steered layer only.
     const Diff before = Compare(steered_taps[layer - 1], taps[layer - 1], d);
@@ -205,6 +263,68 @@ int main() {
            "steering delta: layer " + std::to_string(layer - 1) +
                " unchanged, layer " + std::to_string(layer) +
                " moved by the vector (max rel err " + Sci(worst) + ")");
+
+    // Both apply_to kinds at one layer (docs/CONTRACT.md, Steering). Prompt
+    // rows take the "all" vector only; generated rows take the two vectors
+    // summed in double and rounded once to float32 (one addition, as the
+    // HIP engine applies them), not two float32 additions.
+    using Add = Gemma3Reference::Add;
+    {
+      std::vector<float> half(d), sum(d);
+      for (std::size_t i = 0; i < d; ++i) {
+        half[i] = -0.5F * vector[i];
+        sum[i] = static_cast<float>(double(vector[i]) + double(half[i]));
+      }
+      const SteerPlan mixed{{layer, true, vector}, {layer, false, half}};
+      std::map<std::uint32_t, std::vector<float>> mixed_taps;
+      engine->Prefill(prompt, all_layers, mixed, &mixed_taps);
+      bool prompt_same = true;
+      for (std::uint32_t l = 0; l < layers; ++l)
+        prompt_same = prompt_same && mixed_taps[l] == steered_taps[l];
+      Expect(prompt_same, "both kinds at one layer: prompt rows take the \"all\" vector only "
+                          "(every tap bit-identical to that vector alone)");
+      const Add on_prompt[] = {{layer, vector}};
+      const Add once[] = {{layer, sum}};
+      const Add twice[] = {{layer, vector}, {layer, half}};
+      std::vector<float> logits_once, logits_twice;
+      const auto ids_once =
+          ReferenceGreedy(ref, prompt, want.size(), stop, on_prompt, once, &logits_once);
+      const auto ids_twice =
+          ReferenceGreedy(ref, prompt, want.size(), stop, on_prompt, twice, &logits_twice);
+      const auto ids_engine = engine->GenerateGreedy(prompt, want.size(), stop, mixed);
+      Expect(ids_engine == ids_once,
+             "both kinds at one layer (all v, generated -v/2): the engine's tokens equal "
+             "the reference with one rounded add of v/2 per generated row (" +
+                 IdsText(ids_engine) + ")");
+      std::printf("INFO  the same plan as two float32 adds per generated row: tokens %s, "
+                  "last logits %s\n",
+                  ids_twice == ids_once ? "equal" : "different",
+                  logits_twice == logits_once ? "bit-identical" : "different");
+    }
+    // A pair that cancels exactly: generated rows take the unsteered path.
+    // With a vector of 2^30, two float32 additions would round each
+    // generated row's residual to a multiple of 128 (the float32 spacing at
+    // 2^30). On this fixture that changes the greedy tokens, so this case
+    // tells the two semantics apart (with 2^12, 2^16 or 2^24 the tokens did
+    // not differ).
+    {
+      const std::vector<float> big(d, 1073741824.0F), minus(d, -1073741824.0F);
+      const SteerPlan cancel{{layer, true, big}, {layer, false, minus}};
+      const Add on_prompt[] = {{layer, big}};
+      const Add twice[] = {{layer, big}, {layer, minus}};
+      std::vector<float> logits_none, logits_twice;
+      const auto ids_none =
+          ReferenceGreedy(ref, prompt, want.size(), stop, on_prompt, {}, &logits_none);
+      const auto ids_twice =
+          ReferenceGreedy(ref, prompt, want.size(), stop, on_prompt, twice, &logits_twice);
+      const auto ids_engine = engine->GenerateGreedy(prompt, want.size(), stop, cancel);
+      Expect(ids_engine == ids_none,
+             "both kinds cancelling at one layer (all 2^30, generated -2^30): the engine "
+             "leaves generated rows unsteered (" + IdsText(ids_engine) + ")");
+      Expect(ids_twice != ids_none,
+             "the cancelling plan as two float32 adds gives other tokens (" +
+                 IdsText(ids_twice) + "), so the check above tells the two apart");
+    }
   }
 
   // The size guard refuses the 27B before reading anything: the folder
@@ -212,7 +332,7 @@ int main() {
   {
     const auto big = ParseTextConfig(
         gemmascope_test::ReadText(gemmascope_test::Fixtures() / "configs" /
-                                  "gemma-3-27b-it.unsloth-mirror.config.json"),
+                                  "gemma-3-27b-it.config.json"),
         &error);
     std::string why;
     const bool refused = big && CreateCpuEngine(*big, dir, 1, &why) == nullptr &&

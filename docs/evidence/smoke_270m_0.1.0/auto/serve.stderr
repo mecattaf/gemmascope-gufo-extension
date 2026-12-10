@@ -1,5 +1,5 @@
 2026-12-10 22:35:30 [INFO] [gpu] event=queue_budget kind=decision observed=5 budget=8 expected_max=3 cap=2
-2026-12-10 22:35:30 [INFO] [loader] event=load_started kind=decision artifact=/opt/models/weights/gufoext-gemma-3-270m-it rss_mib=136 host_available_mib=38712
+2026-12-10 22:35:30 [INFO] [loader] event=load_started kind=decision artifact=<270M model dir> rss_mib=136 host_available_mib=38712
 2026-12-10 22:35:32 [INFO] [loader] event=load_completed kind=decision elapsed_ms=1662 monotonic_us=1300711631862 model=gemma-scope-2-270m-it context_tokens=8192 rss_mib=1208 host_available_mib=37918
 2026-12-10 22:35:32 [INFO] [server] event=listening monotonic_us=1300711632873 address=http://127.0.0.1:18432 max_connections=16 max_body_bytes=8388608
 2026-12-10 22:35:32 [INFO] [http] request=r2 event=received method=POST path=/v1/systemone body_bytes=13

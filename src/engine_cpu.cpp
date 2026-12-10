@@ -31,7 +31,8 @@ public:
                std::map<std::uint32_t, std::vector<float>>* out) override {
     Check(steer);
     reference_.Reset();
-    const auto adds = Adds(steer, /*prompt_rows=*/true);
+    const std::vector<LayerSteer> layers = SteerByLayer(steer);
+    const auto adds = Adds(layers, /*generated=*/false);
     reference_.Forward(tokens, adds, taps, out,
                        Gemma3Reference::Logits::kNone, nullptr);
   }
@@ -46,9 +47,13 @@ public:
     Check(steer);
     reference_.Reset();
     // apply_to "all" steers prompt rows and generated rows; "generated"
-    // only the rows whose input is a generated token.
-    const auto prompt_adds = Adds(steer, true);
-    const auto all_adds = Adds(steer, false);
+    // only the rows whose input is a generated token. As in the HIP engine,
+    // SteerByLayer gives one vector per layer and row kind: a generated row
+    // at a layer with both kinds takes their sum, rounded once, and a sum
+    // that is exactly zero is dropped.
+    const std::vector<LayerSteer> layers = SteerByLayer(steer);
+    const auto prompt_adds = Adds(layers, /*generated=*/false);
+    const auto generated_adds = Adds(layers, /*generated=*/true);
     std::vector<float> logits;
     reference_.Forward(prompt, prompt_adds, {}, nullptr,
                        Gemma3Reference::Logits::kLast, &logits);
@@ -60,7 +65,7 @@ public:
           reference_.Position() >= weights_.config.max_position_embeddings)
         break;
       const TokenId one[] = {next};
-      reference_.Forward(one, all_adds, {}, nullptr,
+      reference_.Forward(one, generated_adds, {}, nullptr,
                          Gemma3Reference::Logits::kLast, &logits);
     }
     return out;
@@ -75,12 +80,16 @@ private:
       throw std::invalid_argument(why);
   }
 
-  static std::vector<Gemma3Reference::Add> Adds(const SteerPlan& steer,
-                                                bool prompt_rows) {
+  /// The reference's adds for prompt rows or generated rows: at most one
+  /// per layer. The spans point into `layers`, which must outlive them.
+  static std::vector<Gemma3Reference::Add> Adds(
+      const std::vector<LayerSteer>& layers, bool generated) {
     std::vector<Gemma3Reference::Add> adds;
-    for (const SteerAdd& add : steer)
-      if (!prompt_rows || add.prompt)
-        adds.push_back({add.layer, add.vector});
+    for (const LayerSteer& layer : layers) {
+      const std::vector<float>& v = generated ? layer.generated : layer.prompt;
+      if (!v.empty())
+        adds.push_back({layer.layer, v});
+    }
     return adds;
   }
 

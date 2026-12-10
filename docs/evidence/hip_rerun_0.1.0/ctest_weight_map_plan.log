@@ -1,10 +1,10 @@
-# gemmascope 0.1.0 at 8bd1303 (code equal to a0b1747), gemmascope-hip acceptance rerun, 2026-12-10, compute-host.
+# gemmascope 0.1.0 at 8bd1303 (code equal to a0b1747), gemmascope-hip acceptance rerun, 2026-12-10, <build host>.
 # Staged tree equal to 8bd1303 (rsync --dry-run showed no difference). Nothing ran on a GPU or NPU.
 # gemmascope.weight_map and gemmascope.plan with -V (header reads only), same wrapper and env as ctest_cpu.log
 # without the SAE and capture variables.
-UpdateCTestConfiguration  from :/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
-Parse Config file:/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
-Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
 Constructing a list of tests
 Done constructing a list of tests
 Updating test list for fixtures
@@ -14,8 +14,8 @@ Checking test dependency graph end
 test 224
     Start 224: gemmascope.weight_map
 
-224: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_weight_map_test
-224: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+224: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_weight_map_test
+224: Working Directory: <build dir>/extensions/build/gemmascope/build
 224: Test timeout computed to be: 1500
 224: PASS  tiny: fixture opens ()
 224: PASS  tiny: the weight map resolves ()
@@ -82,8 +82,8 @@ test 224
 test 225
     Start 225: gemmascope.plan
 
-225: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_plan_test
-225: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+225: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_plan_test
+225: Working Directory: <build dir>/extensions/build/gemmascope/build
 225: Test timeout computed to be: 1500
 225: PASS  pattern: 27B (no layer_types, pattern 6) has full layers 5, 11, ..., 59
 225: PASS  pattern: 270M lists full layers 5, 11, 17

@@ -12,6 +12,11 @@
 //   - alpha * W_dec[f] at layer 12 moves the layer-12 tap by the vector
 //     within 1e-3 relative on every token, and leaves layers below 12
 //     bit-identical;
+//   - with an apply_to "all" and an apply_to "generated" entry at layer 12,
+//     the prompt rows' taps are bit-identical to the "all" vector alone;
+//     greedy tokens of that plan (generated rows take the sum, rounded once)
+//     and of a pair that cancels on generated rows are reported against the
+//     CPU engine, which applies plans through the same SteerByLayer;
 // and the activation-overflow rerun (docs/HARDWARE.md, overflow guards):
 //   - with layer 0's pre-FFN norm weight (1 + w) set to 1e5 on every
 //     channel, every prefill row's narrowed FFN input passes 65504; one
@@ -382,6 +387,28 @@ int main() {
     const auto b = hip->GenerateGreedy(ids, 16, stop, {SteerAdd{12, false, std::vector<float>(d, 0.0F)}});
     Expect(a == b, "steering: zero generated-row steering keeps the greedy tokens");
     report["steer_rel"] = worst_rel;
+
+    // Both apply_to kinds at layer 12 (docs/CONTRACT.md, Steering).
+    std::vector<float> half(d), minus(d);
+    for (std::size_t k = 0; k < d; ++k) {
+      half[k] = -0.5F * add.vector[k];
+      minus[k] = -add.vector[k];
+    }
+    const SteerPlan mixed{add, SteerAdd{12, false, half}};
+    const SteerPlan cancel{add, SteerAdd{12, false, minus}};
+    std::map<std::uint32_t, std::vector<float>> mixed_taps;
+    hip->Prefill(ids, all_layers, mixed, &mixed_taps);
+    Expect(mixed_taps == steered,
+           "steering: with both kinds at layer 12, prompt rows take the \"all\" vector only "
+           "(taps bit-identical to it alone)");
+    std::size_t mixed_equal = 0;
+    for (const SteerPlan* plan : {&mixed, &cancel})
+      mixed_equal += hip->GenerateGreedy(ids, 16, stop, *plan) ==
+                     cpu->GenerateGreedy(ids, 16, stop, *plan);
+    std::printf("INFO  both kinds at one layer (all v + generated -v/2; all v + generated -v): "
+                "greedy tokens equal to the CPU engine's on %zu/2 plans\n",
+                mixed_equal);
+    report["steer_mixed_greedy_equal_of_2"] = mixed_equal;
   }
 
   // The activation-overflow guard (its own weights; the engines above are

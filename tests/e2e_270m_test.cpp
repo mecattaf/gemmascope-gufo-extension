@@ -5,7 +5,8 @@
 // tests of docs/EVALUATION.md:
 //   - alpha = 0 gives exactly the unsteered greedy tokens (hard gate), through
 //     the contract (where zero sums are dropped) and through the engine with
-//     an explicit zero vector (not dropped);
+//     an explicit zero vector (which the engine's SteerByLayer drops, as the
+//     HIP engine does; reference_tiny applies a zero add that is not dropped);
 //   - alpha > 0 moves the tapped layer-L residual by alpha * W_dec[feature]
 //     within 1e-3 relative on every token, leaves layer L-1 unchanged and
 //     changes layer L+1;
@@ -99,7 +100,7 @@ int main() {
 
   {
     std::ifstream in(gemmascope_test::Fixtures() / "configs" /
-                         "gemma-3-27b-it.unsloth-mirror.config.json",
+                         "gemma-3-27b-it.config.json",
                      std::ios::binary);
     std::ostringstream text;
     text << in.rdbuf();
@@ -241,7 +242,8 @@ int main() {
     SteerPlan zero{{12, true, std::vector<float>(640, 0.0F)}};
     Expect(engine->GenerateGreedy(prompt, 32, stop, zero) == base &&
                std::vector<std::int64_t>(base.begin(), base.end()) == plain_ids,
-           "engine: an explicit zero add gives the same greedy tokens as the contract");
+           "engine: an explicit zero vector (dropped by SteerByLayer) gives the same greedy "
+           "tokens as the contract");
 
     const auto row = sae->DecoderRow(static_cast<std::uint32_t>(france_feature));
     const std::uint32_t taps[] = {11, 12, 13};

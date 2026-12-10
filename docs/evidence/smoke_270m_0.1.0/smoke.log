@@ -1,11 +1,11 @@
 # End-to-end smoke of gemmascope 0.1.0 (commit 497d0a5, staged tree without .git),
-# 2026-12-10, compute-host CPU. Module: the SDK route (sdk_install.log beside
+# 2026-12-10, <build host> CPU. Module: the SDK route (sdk_install.log beside
 # this file) into a fresh store; deployed gufo 0.41.0 (06aea4c). Command (ref.lock,
 # 12 GiB scope, nice 10, runtime-test with no GPU option; /dev/kfd and /dev/dri absent):
-#   env HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES= HOME=/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/home \
-#     GUFO_EXTENSIONS_DIR=/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/store sh tools/smoke/smoke_270m.sh \
-#     /var/tmp/extension-tests/sdk/gufo-0.41.0/bin/gufo /opt/models/weights/gufoext-gemma-3-270m-it \
-#     /opt/models/weights/gufoext-gemma-scope-2-270m-it tools/smoke/requests_270m.jsonl <out>/{cpu,auto} 1843{1,2} {cpu,auto}
+#   env HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES= HOME=<module dir>/home \
+#     GUFO_EXTENSIONS_DIR=<module dir>/store sh tools/smoke/smoke_270m.sh \
+#     <gufo>/bin/gufo <270M model dir> \
+#     <270M SAE dir> tools/smoke/requests_270m.jsonl <out>/{cpu,auto} 1843{1,2} {cpu,auto}
 == engine cpu (2026-12-10T22:35:05+01:00)
 == gufo --version
 gufo version 0.41.0 (06aea4c)
@@ -24,7 +24,7 @@ Built extensions:
   qwen3_tts 0.1.0 (src/models/qwen3_tts)
   qwen4_35b_a3b 0.1.0 (src/models/qwen4_35b_a3b)
   qwen_image_21 0.1.0 (src/models/qwen_image_21)
-  gemmascope 0.1.0 (module:/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
+  gemmascope 0.1.0 (module:<module dir>/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
   provider deepseek41: available
   provider embeddinggemma-2: available
   provider inkling2: available
@@ -74,7 +74,7 @@ Built extensions:
   qwen3_tts 0.1.0 (src/models/qwen3_tts)
   qwen4_35b_a3b 0.1.0 (src/models/qwen4_35b_a3b)
   qwen_image_21 0.1.0 (src/models/qwen_image_21)
-  gemmascope 0.1.0 (module:/var/tmp/extension-tests/gemmascope-gufo-extension.modules-1796937930/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
+  gemmascope 0.1.0 (module:<module dir>/store/gemmascope/modules/34d29fdce5b91f013a87c9cdbae69b1566b8c30f1cf0a780758574b5dea48ae0.so)
   provider deepseek41: available
   provider embeddinggemma-2: available
   provider inkling2: available

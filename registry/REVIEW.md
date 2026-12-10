@@ -38,7 +38,7 @@ README.md here).
 | Third-party sources pinned with licences | gemma4 @ a71716a (dense files identical at the registry-reviewed 8dcfdbb8), pplx-decider @ e03b0ad, gufo v0.41.0 @ 06aea4c2, Gufo fork feat/gemma @ 83b764b4 (through gemma4) | `UPSTREAM.md` |
 | Public surface only | `<gufo/ext/...>` headers and `gufo_ext_runtime`, `gufo_ext_core`, `gufo_ext_hip` targets. Experimental headers, disclosed: `experimental/weight_upload.hpp`, `experimental/managed_alloc.hpp`, `experimental/hip_utils.hpp` (HIP target only). No `families/` header, no `gufo::qwen_family`, no hipBLAS(Lt) | `grep '#include <gufo'` |
 | Libraries declared | only Gufo's own targets and `Threads::Threads`; no `packages` needed | `extension.cmake` |
-| Truthful metadata | one provider `gemmascope-sae` (decision; keys `safetensors:gemma3`, `safetensors:gemma3_text`; model ids `gemma-scope-2-27b-it`, `gemma-scope-2-270m-it`, not used by other entries known to us); options `--sae-dir`, `--engine`; targets as built; `models[]` components equal the lock | `extension.json`, `models.lock.json` |
+| Truthful metadata | one provider `gemmascope-sae` (decision; keys `safetensors:gemma3`, `safetensors:gemma3_text`; model ids `gemma-scope-2-27b-it`, `gemma-scope-2-270m-it`, not used by other entries known to us); options `--sae-dir`, `--engine` (its help says what the code does: `auto` runs the CPU reference until the HIP executor passes its GPU gates, and `hip` names an executor that has not run; until the second 0.1.0 review the help still described the earlier auto rule); targets as built; `models[]` components equal the lock | `extension.json` against `src/engine_select.cpp` (`kAutoSelectsHip`), `models.lock.json` |
 | Truthful catalogue fields | as in the template row above; they match README and `extension.json` | the registry's `validate()` and `drafting_error()` at `8790aee`, run on the entry without adding it: no errors, no warnings |
 | `api_version` | floor `>= 0.3.76`, no upper bound (a gufo 0.41.0 client rejects a bounded entry); the experimental headers make that a reviewer note, as on earlier entries | README |
 | Weights not bundled | yes | |
@@ -50,8 +50,14 @@ README.md here).
   extension's main model, has never run, and the HIP executor has never
   executed. Until they pass, `--engine auto` stays on the CPU reference;
   after them, set `kAutoSelectsHip` in `src/engine_select.cpp` to true so
-  auto picks the executor on a gfx1151 GPU again.
+  auto picks the executor on a gfx1151 GPU again, and change the `--engine`
+  help in `extension.json` with it.
 - Install by URL at the release commit into an empty store, and offline
   install; a tag and GitHub release `v0.1.0`.
+- Host names and absolute host paths: replaced with placeholders in the
+  tree's docs and evidence (docs/evidence/README.md), but earlier commits
+  of this repository still contain them. Publishing the repository with its
+  history publishes them; whether to publish a fresh history is the owner's
+  decision.
 - the owner's approval; the registry pull request itself (one entry, the entry
   file and `index.json` only).

@@ -1,16 +1,16 @@
 # gemmascope 0.1.0 (commit 497d0a5) rerun of the two model-backed end-to-end tests, 2026-12-10,
-# compute-host CPU, fresh in-tree configure + build (build.lock, -j16, 12 GiB cap; 32 s).
+# <build host> CPU, fresh in-tree configure + build (build.lock, -j16, 12 GiB cap; 32 s).
 # Each test: flock ref.lock, 12 GiB scope, nice 10, checked dev profile, runtime-test (no GPU option),
 #   env HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES=
-#   GUFO_GEMMASCOPE_MODEL=/opt/models/weights/gufoext-gemma-3-270m-it
-#   GUFO_GEMMASCOPE_SAE_DIR=/opt/models/weights/gufoext-gemma-scope-2-270m-it
-#   GUFO_GEMMASCOPE_CAPTURES=/var/tmp/extension-tests/gemmascope-gufo-extension.ref/t1
+#   GUFO_GEMMASCOPE_MODEL=<270M model dir>
+#   GUFO_GEMMASCOPE_SAE_DIR=<270M SAE dir>
+#   GUFO_GEMMASCOPE_CAPTURES=<reference dir>/t1
 #   GUFO_GEMMASCOPE_REPORT=<forward_270m_0.1.0.json | e2e_270m_0.1.0.json>
 #   ctest --test-dir <build> -L cpu -LE 'gpu|hip|npu' -R '^gemmascope\.<test>$' -V
 # ===== gemmascope.forward_270m =====
-UpdateCTestConfiguration  from :/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
-Parse Config file:/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
-Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
 Constructing a list of tests
 Done constructing a list of tests
 Updating test list for fixtures
@@ -20,8 +20,8 @@ Checking test dependency graph end
 test 222
     Start 222: gemmascope.forward_270m
 
-222: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_forward_270m_test
-222: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+222: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_forward_270m_test
+222: Working Directory: <build dir>/extensions/build/gemmascope/build
 222: Test timeout computed to be: 3600
 222: PASS  config and tokenizer load ()
 222: PASS  source: model.safetensors opens ()
@@ -150,9 +150,9 @@ reference         = 159.42 sec*proc (1 test)
 
 Total Test time (real) = 159.46 sec
 # ===== gemmascope.e2e_270m =====
-UpdateCTestConfiguration  from :/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
-Parse Config file:/var/tmp/extension-tests/gemmascope-gufo-extension.build/DartConfiguration.tcl
-Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
 Constructing a list of tests
 Done constructing a list of tests
 Updating test list for fixtures
@@ -162,8 +162,8 @@ Checking test dependency graph end
 test 223
     Start 223: gemmascope.e2e_270m
 
-223: Test command: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_e2e_270m_test
-223: Working Directory: /var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build
+223: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_e2e_270m_test
+223: Working Directory: <build dir>/extensions/build/gemmascope/build
 223: Test timeout computed to be: 1500
 223: PASS  runner: the provider opens the 270M with its CPU engine ()
 223: PASS  engine: --engine auto on the 27B gives the CPU reference's refusal naming --engine hip (HIP built: yes): the CPU reference holds float32 weights and takes at most 2000M parameters; this model has 27009M; run it with the HIP engine on a gfx1151 GPU (--engine hip) [--engine auto does not pick the HIP executor until it passes the GPU gates of docs/HARDWARE.md; --engine hip runs it]

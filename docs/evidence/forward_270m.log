@@ -109,7 +109,7 @@ INFO  greedy photosynthesis   equal (common prefix 32 of 32)
 INFO  greedy haiku            equal (common prefix 20 of 20)
 INFO  greedy continuations equal: 11/11
 OK (0 failures)
-	Command being timed: "/var/tmp/extension-tests/gemmascope-gufo-extension.build/extensions/build/gemmascope/build/gemmascope_forward_270m_test"
+	Command being timed: "<build dir>/extensions/build/gemmascope/build/gemmascope_forward_270m_test"
 	User time (seconds): 638.82
 	System time (seconds): 3.36
 	Percent of CPU this job got: 240%

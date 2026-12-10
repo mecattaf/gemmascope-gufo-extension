@@ -1,4 +1,4 @@
-Test project /var/tmp/extension-tests/gemmascope-gufo-extension.build
+Test project <build dir>
       Start 213: gemmascope.sae
  1/14 Test #213: gemmascope.sae ...................   Passed    0.04 sec
       Start 214: gemmascope.contract
