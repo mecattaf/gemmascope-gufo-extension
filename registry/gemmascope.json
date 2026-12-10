@@ -10,14 +10,14 @@
   "source": "https://github.com/mecattaf/gemmascope-gufo-extension",
   "releases": [
     {
-      "version": "0.0.2",
-      "revision": "FILL-AT-RELEASE-40-hex-commit",
-      "digest": "sha256:FILL-AT-RELEASE-tools-registry.py-digest",
+      "version": "0.1.0",
+      "revision": "143d1f1286380cd4d744d9bf64f3b7e6b79c3fc3",
+      "digest": "sha256:841fa9d82daee797bb0438e5d5611bcb26e5c2385a9be79b0ce59e06cbac3a64",
       "api_version": ">= 0.3.76",
       "platforms": [
         "linux"
       ],
-      "notes": "DRAFT, not submitted. Not a releasable state: the only engine is the scalar CPU reference (test tiers up to 2 B parameters); the 27B needs the HIP executor, which is not written yet. Built against gufo 0.41.0 (06aea4c2, API 0.3.76) on Linux; CPU-tested only, never run on a GPU."
+      "notes": "DRAFT, not submitted. Not a releasable state: the HIP executor for the 27B compiles for gfx1151 and has never run; the GPU gates of docs/HARDWARE.md (270M parity, 27B load and headroom, 27B parity, steering, throughput) are owed. The CPU reference (bases up to 2 B parameters) passes T1 at 270M. Built against gufo 0.41.0 (06aea4c2, API 0.3.76) on Linux; CPU-tested only."
     }
   ]
 }
