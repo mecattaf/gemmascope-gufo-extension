@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "gemmascope",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "api_version": ">= 0.3.76",
   "entry": "gemmascope_register",
   "registration_target": "gufo_gemmascope",
@@ -21,7 +21,7 @@
         "gemma-scope-2-27b-it",
         "gemma-scope-2-270m-it"
       ],
-      "target": "gufo_gemmascope_cpu",
+      "target": "gufo_gemmascope_decision",
       "entry": "gemmascope_provider_register"
     }
   ],
@@ -37,6 +37,18 @@
         "gemmascope-sae"
       ],
       "help": "Folder holding Gemma Scope 2 SAE folders (<site>/layer_<L>_width_<W>_l0_<size>/); default: the model directory"
+    },
+    {
+      "name": "--engine",
+      "type": "string",
+      "commands": [
+        "decide",
+        "serve decision"
+      ],
+      "providers": [
+        "gemmascope-sae"
+      ],
+      "help": "Forward engine: auto (the HIP executor when built and a gfx1151 GPU is visible, else the CPU reference), cpu, or hip"
     }
   ],
   "targets": {
@@ -44,6 +56,14 @@
       "requires": []
     },
     "gufo_gemmascope_cpu": {
+      "requires": []
+    },
+    "gufo_gemmascope_hip": {
+      "requires": [
+        "hip"
+      ]
+    },
+    "gufo_gemmascope_decision": {
       "requires": []
     },
     "gemmascope_sae_test": {
@@ -105,6 +125,32 @@
         "testing"
       ],
       "role": "test"
+    },
+    "gemmascope_weight_map_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_plan_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_hip_ops_test": {
+      "requires": [
+        "hip",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_hip_parity_270m_test": {
+      "requires": [
+        "hip",
+        "testing"
+      ],
+      "role": "test"
     }
   },
   "licenses": [
@@ -115,6 +161,14 @@
     "LICENSES/pplx-decider.txt"
   ],
   "license": "MIT",
+  "docs": {
+    "title": "Gemma Scope 2",
+    "inputs": "Gemma 3 IT BF16 safetensors and Gemma Scope 2 SAE folders (config.json, params.safetensors); chat messages per request",
+    "guide": "docs/CONTRACT.md"
+  },
+  "test_labels": [
+    "gemmascope"
+  ],
   "models": [
     {
       "id": "gemma-scope-2-27b-it",
@@ -140,7 +194,18 @@
             "tokenizer_config.json",
             "chat_template.json",
             "model.safetensors.index.json",
-            "model-000*-of-00012.safetensors"
+            "model-00001-of-00012.safetensors",
+            "model-00002-of-00012.safetensors",
+            "model-00003-of-00012.safetensors",
+            "model-00004-of-00012.safetensors",
+            "model-00005-of-00012.safetensors",
+            "model-00006-of-00012.safetensors",
+            "model-00007-of-00012.safetensors",
+            "model-00008-of-00012.safetensors",
+            "model-00009-of-00012.safetensors",
+            "model-00010-of-00012.safetensors",
+            "model-00011-of-00012.safetensors",
+            "model-00012-of-00012.safetensors"
           ]
         },
         {

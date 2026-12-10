@@ -8,15 +8,22 @@ greedy generation steered along SAE feature directions. It is a `decision`
 provider (`gemmascope-sae`) served at `/v1/systemone` by `gufo decide` and
 `gufo serve decision`.
 
-**Status: version 0.0.2 runs on the CPU, for the test tier only.** Its
-engine is a scalar Gemma 3 reference forward (double accumulation, float32
-weights, transferred from the gemma4 extension's `reference.cpp`): every op
-of the contract works end to end on `gemma-scope-2-270m-it`, matching the
-transformers FP32 reference (docs/EVALUATION.md, T1). It refuses models
-above 2 B parameters, so the 27B entry answers `list` and `tokenize` but
-`encode`, `reconstruct` and `generate` report `not_implemented` until the
-HIP executor exists (not written yet). Nothing in this repository has run on
-a GPU, and the 27B base has never been loaded. See
+**Status: version 0.1.0. The CPU engine works on the test tier; the GPU
+engine for the 27B is written and compiles but has never run.** Two engines
+sit behind one seam: a scalar Gemma 3 reference forward (double
+accumulation, float32 weights, transferred from the gemma4 extension's
+`reference.cpp`), with which every op of the contract works end to end on
+`gemma-scope-2-270m-it`, matching the transformers FP32 reference
+(docs/EVALUATION.md, T1); and a dense Gemma 3 HIP executor for gfx1151
+(binary16 weights, FP32 residual stream, residual taps and steering adds;
+transferred from the gemma4 extension's `hip/`), which compiles for gfx1151
+and has not been executed. `--engine auto` (the default) picks the HIP
+executor when it is built and a gfx1151 GPU is visible, else the CPU
+reference, which refuses models above 2 B parameters: on a machine without
+the GPU the 27B entry answers `list` and `tokenize` and reports
+`not_implemented` for the forward ops. Nothing in this repository has run on
+a GPU, and the 27B base has never been loaded. GPU qualification plan:
+[docs/HARDWARE.md](docs/HARDWARE.md); claims and evidence:
 [docs/STATUS.md](docs/STATUS.md).
 
 - **gufo version:** 0.41.0 (`06aea4c2`), extension API 0.3.76 or newer
@@ -26,6 +33,9 @@ a GPU, and the 27B base has never been loaded. See
   `models.lock.json`.
 - **Platform:** Linux. Built and CPU-tested on an AMD Strix Halo host
   (gfx1151 toolchain); GPU execution not tested.
+- **Engine option:** `--engine auto|cpu|hip` (`gufo decide`, `gufo serve
+  decision`); `hip` fails the load when the executor or the device is
+  missing.
 
 ## Models and files
 
@@ -82,17 +92,35 @@ The CPU engine is a reference, not a fast path: it holds float32 weights
 (1.1 GB for the 270M) and runs scalar double-precision loops on up to 8
 threads.
 
+`gemmascope.weight_map` and `gemmascope.plan` check the HIP executor's host
+side without a GPU: the tensor names and shapes it uploads (also against the
+27B's shard headers when `GUFO_GEMMASCOPE_27B_MODEL` names the folder), its
+memory plan, and steering validation. The GPU tests `gemmascope.hip_ops` and
+`gemmascope.hip_parity_270m` carry the labels `gpu;hip;gfx1151` and have not
+been run; docs/HARDWARE.md has their commands and gates.
+
 ```sh
-ctest --test-dir <build> -L cpu -R '^gemmascope\.'
+ctest --test-dir <build> -L cpu -LE gpu -R '^gemmascope\.'
 ```
+
+HIP sources keep the gemma4 extension's compile options: `-ffast-math
+-fno-finite-math-only` for the row kernels and the binary16 GEMM, and
+`-fno-fast-math -ffp-contract=off` for the GEMV and attention, whose results
+must not depend on batch width or the rest of the forward. The executor uses
+Gufo's experimental `weight_upload.hpp`, `managed_alloc.hpp` and
+`hip_utils.hpp` headers (public `<gufo/ext/experimental/...>` surface
+without an API promise), so the `api_version` floor is the tested Gufo
+0.41.0 series.
 
 ## Licences and credits
 
 MIT (LICENSE). Adapted from
 [franzmoca/gemma4-gufo-extension](https://github.com/franzmoca/gemma4-gufo-extension)
-(layout, test helper, the scalar reference forward) and
+(layout, test helper, the scalar reference forward, the dense HIP
+executor) and
 [ConjunctionCreature/pplx-decider-gufo-extension](https://github.com/ConjunctionCreature/pplx-decider-gufo-extension)
-(decision provider), and gufo's Gemma tokenizer; see NOTICE and UPSTREAM.md.
+(decision provider), gufo's Gemma tokenizer and the Gufo fork's binary16
+GEMM (through gemma4); see NOTICE and UPSTREAM.md.
 Gemma 3 weights are under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms);
 Gemma Scope 2 is CC-BY-4.0 (Google DeepMind). Weights are not part of this
 repository.

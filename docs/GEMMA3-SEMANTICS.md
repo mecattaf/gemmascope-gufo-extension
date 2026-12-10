@@ -67,6 +67,29 @@ docs/STATUS.md.
   it holds float32 weights and refuses models above 2 B parameters before
   reading anything, so the 27B is never loaded on the CPU.
 
+## Precision choices of the HIP executor (written, not run)
+
+The executor (`src/hip/`, docs/HARDWARE.md) implements the same semantics
+with the gemma4 extension's precision:
+
+- Weights are BF16 rewritten as binary16 on the device (exact for
+  magnitudes from 2^-17 to 65504; smaller values lose bits; a value past
+  65504 fails the load). RMSNorm weights are float32 `1 + w`.
+- Residual stream, norms, softmax and accumulations are float32 (not
+  double). Projections of up to 16 rows read FP32 activations; wider
+  prefill projections narrow the activations to binary16 (an overflow
+  reruns the prompt in 16-row chunks). K and V are cached in binary16.
+- The embedding scale is `float(sqrt(hidden))`, as the FP32 reference;
+  RoPE angles are float32 products of the same host-built `inv_freq` table
+  (`RopeInverseFrequencies`), with full-accuracy OCML `cos`/`sin`.
+- Sliding layers keep a ring of `window + 512` slots rounded to 256; the
+  window rule is the reference's (`lo = pos + 1 - window`).
+- Attention scores are scaled by `query_pre_attn_scalar ** -0.5` before an
+  online FP32 softmax (no softcap).
+
+Gates for the difference from the reference are T3 of docs/EVALUATION.md
+(`gemmascope.hip_parity_270m`), not yet run.
+
 ## Not covered
 
 Image tokens (Gemma3ForConditionalGeneration's vision tower, bidirectional

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// The ResidualEngine of this version: the scalar Gemma 3 reference
-// (src/reference.cpp) over the checkpoint's safetensors. It is the CPU
-// oracle for the test tiers; the 27B needs the HIP executor (not written
-// yet) and is refused before any weight is read.
+// The CPU ResidualEngine: the scalar Gemma 3 reference (src/reference.cpp)
+// over the checkpoint's safetensors. It is the oracle for the test tiers
+// and for the HIP executor; the 27B runs on the HIP executor and is refused
+// here before any weight is read.
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
@@ -80,10 +80,10 @@ private:
 
 }  // namespace
 
-std::unique_ptr<ResidualEngine> CreateEngine(const TextConfig& config,
-                                             const std::filesystem::path& dir,
-                                             unsigned threads,
-                                             std::string* why) {
+std::unique_ptr<ResidualEngine> CreateCpuEngine(const TextConfig& config,
+                                                const std::filesystem::path& dir,
+                                                unsigned threads,
+                                                std::string* why) {
   // Refuse by size first, from the config alone.
   if (std::string refusal = CpuReferenceRefusal(config); !refusal.empty()) {
     if (why)

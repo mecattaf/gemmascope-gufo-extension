@@ -1,0 +1,96 @@
+# GPU qualification plan
+
+Version 0.1.0 has a HIP executor for dense Gemma 3 (`src/hip/`, transferred
+from gemma4-gufo-extension; UPSTREAM.md). It **compiles** for gfx1151 and has
+**never run**: no HIP kernel, device query or GPU test of this repository has
+executed. This file lists what a GPU session must run before any GPU claim,
+with commands and gates. Every number below is arithmetic from the config
+files (label: arithmetic) unless it says measured.
+
+## How the executor works
+
+- **Weights** (`src/hip/device_model.cpp`): the decoder tensors of the weight
+  map (`src/weight_map.cpp`, resolved from the safetensors headers) are
+  copied from the shard files by Gufo's `WeightUpload` pipeline into one
+  `WeightAllocator` placement; BF16 matrices are rewritten in place as
+  binary16 (a value past 65504 fails the load, naming the tensor); RMSNorm
+  weights are uploaded as float32 `1 + w`; the vision tower is not uploaded.
+- **Forward** (`src/hip/executor.cpp`): FP32 residual stream; projections
+  read binary16 weights, through the batch-invariant GEMV with FP32
+  activations for up to 16 rows (decode) and through the WMMA GEMM with
+  binary16 activations for wider prefill chunks (512 rows by default);
+  binary16 K/V caches, a 1536-slot ring per sliding layer (window 1024 +
+  512 rows) and `max_context` slots per full layer; single-pass attention
+  (FP32 softmax, strict floating point).
+- **Overflow guards**: a prefill activation narrowed to binary16 past the
+  range makes the whole prompt run again in 16-row chunks (FP32
+  activations, no narrowing); a K/V value past the range fails the request
+  with the positions named. Whether Gemma 3 27B's activations stay inside
+  binary16 is **not known** (G2 below measures it).
+- **Tap**: after each tapped layer's post-FFN residual add (and steering
+  add), the rows are copied to the host. Only the requested layers are
+  copied. This is the point the CPU reference taps and gemma4 taps
+  (`hip/executor.cpp:1138`), and the SAEs' hook (`model.layers.N.output`).
+- **Steering**: each request's per-layer sums of `alpha * W_dec[f]` are
+  uploaded once (prompt-row and generated-row vectors). A layer with a
+  vector runs post-FFN norm, add, then the next norm; a layer without one
+  keeps the fused post-FFN + next-norm kernel, so `alpha = 0` (an all-zero
+  sum is dropped on the host) runs exactly the unsteered kernels.
+- **SAE encode stays on the host in v0.1** (`src/sae.cpp`, double
+  accumulation over float32 parameters). Cost per prompt token and SAE, at
+  the 27B's d_in 5376 (arithmetic; time not measured):
+
+  | Width | Parameters (float32) | Multiply-adds per token | Tap copy per token |
+  | --- | --- | --- | --- |
+  | 16k | 0.70 GB | 88 M | 21.5 KB |
+  | 65k | 2.82 GB | 352 M | 21.5 KB |
+  | 262k | 11.28 GB | 1.41 G | 21.5 KB |
+
+  The 262k folders are not in `models[]`. A device encode is a follow-up
+  once G1-G4 hold.
+
+## Device memory (arithmetic, `src/device_plan.cpp`)
+
+27B (hidden 5376, 62 layers, 16 KV heads x 128, vocab 262208, window 1024,
+tied head), 512-row prefill chunks. `gemmascope.plan` and
+`gemmascope.weight_map` check these numbers on the CPU.
+
+| Item | Bytes | Size |
+| --- | ---: | --- |
+| Weights: 808 tensors, binary16 matrices and float32 norms (+ 4 KiB tail each) | 54,024,711,168 | 54.02 GB (50.31 GiB) |
+| RoPE tables (2 x 64 float32) | 8,704 | |
+| K/V caches at 8,192 positions (10 full layers x 8,192 slots, 52 sliding x 1,536) | 1,325,400,064 | 1.33 GB |
+| K/V caches at 32,768 positions | 3,338,665,984 | 3.34 GB |
+| K/V caches at 131,072 positions (the model's limit) | 11,391,729,664 | 11.39 GB |
+| Forward scratch at 512 rows | 172,014,080 | 0.17 GB |
+| Device total at 8,192 positions | 55,522,134,016 | 55.52 GB |
+| Device total at 131,072 positions | 65,588,463,616 | 65.59 GB |
+| Host SAE set: four 16k medium (layers 16/31/40/53) | 2,819,182,592 | 2.82 GB |
+| Host SAE set: eight 65k (small and medium, four layers) | 22,552,944,640 | 22.55 GB |
+
+The session's positions are `min(--context, 131072)` (the runner's maximum context). On a
+Strix Halo the device heap and the host share the same memory; G2 records
+what `hipMemGetInfo` reports before and after the load.
+
+270M: 0.54 GB of weights, 0.04 GB of caches at 8,192 positions, 0.02 GB of
+scratch.
+
+## GPU items
+
+Each item runs on compute-host with the GPU lock that the session in
+charge of the GPU names; none ran in this version. Build: the in-tree
+recipe (`intree.sh build`), which builds `gemmascope_hip_ops_test` and
+`gemmascope_hip_parity_270m_test`. `$B` is the build directory.
+
+| Item | Command | Gate |
+| --- | --- | --- |
+| G0 kernels | `ctest --test-dir $B -R '^gemmascope\.hip_ops$' --output-on-failure` | every check of `tests/hip_ops_test.cpp`: norms and adds within 2e-6 relative, attention (head_dim 128 and 256, ring and window) and GEMV/GEMM within 1e-3/1e-5, overflow counters exact |
+| G1 270M parity (T3) | `GUFO_GEMMASCOPE_MODEL=/opt/models/weights/gufoext-gemma-3-270m-it GUFO_GEMMASCOPE_SAE_DIR=/opt/models/weights/gufoext-gemma-scope-2-270m-it GUFO_GEMMASCOPE_REPORT=hip_parity_270m.json ctest --test-dir $B -R '^gemmascope\.hip_parity_270m$' --output-on-failure` | HIP vs the CPU reference on 17 frozen prompts (one past the 512-row chunk and window): per-token residual cosine >= 0.995 at every layer; layer-12 SAEs top-16 Jaccard mean >= 0.95 (after BOS); per-prompt FVU difference <= 0.01 |
+| G2 27B load and headroom | `gufo decide --model /opt/models/weights/gufoext-gemma-3-27b-it --engine hip --sae-dir /opt/models/weights/gufoext-gemma-scope-2-27b-it-resid-post` with a `list` and a 4,096-token `encode` request at layer 31 | loads without a binary16 overflow in any weight; device memory used within 2% of the table above; no K/V overflow; record whether the prefill retried in 16-row chunks (activation overflow) |
+| G3 27B parity (T4) | a transformers BF16 capture of the 27B (tools/reference, to be extended from `capture_270m.py`; not written) on the frozen prompts, compared at layers 16, 31, 40, 53 | per-token residual cosine >= 0.995 at the four layers; per SAE (16k small/medium at each layer) top-16 Jaccard mean >= 0.95 and FVU difference <= 0.01 against the features of the captured residuals |
+| G4 steering | G1's test (steering part) at 270M; at 27B, `generate` with `alpha` 0 and with `alpha * W_dec` at layer 31 | alpha 0 bit-identical taps and greedy tokens to no steering; the steered layer's tap moves by the vector within 1e-3 relative; layers below it bit-identical |
+| G5 throughput | `gufo decide` timing of encode (prefill) at 512/2,048/8,192 tokens and of generate (decode) at 27B, page cache warm | recorded only (no gate): prefill tokens/s, decode tokens/s, host SAE encode time per token for 16k and 65k |
+
+Follow-ups after G0-G5 (not in this version): gemma4's WMMA prefill
+attention needs a head_dim 128 variant for the 27B; split decode attention
+for long contexts; SAE encode on the device; HIP graphs for decode.

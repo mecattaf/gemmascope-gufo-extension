@@ -150,7 +150,7 @@ int main() {
   }
 
   // Greedy and steered greedy through the engine, as the provider runs them.
-  auto engine = CreateEngine(*config, dir, 2, &error);
+  auto engine = CreateCpuEngine(*config, dir, 2, &error);
   Expect(engine != nullptr, "engine: CreateEngine opens the tiny model (" + error + ")");
   if (engine) {
     const auto want = Ids(*meta.find("greedy_ids"));
@@ -215,7 +215,7 @@ int main() {
                                   "gemma-3-27b-it.unsloth-mirror.config.json"),
         &error);
     std::string why;
-    const bool refused = big && CreateEngine(*big, dir, 1, &why) == nullptr &&
+    const bool refused = big && CreateCpuEngine(*big, dir, 1, &why) == nullptr &&
                          why.find("parameters") != std::string::npos;
     Expect(refused && TextParameterCount(*big) > 27'000'000'000ULL,
            "size guard: the 27B config (" +

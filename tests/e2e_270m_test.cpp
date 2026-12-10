@@ -82,6 +82,8 @@ int main() {
   options.model_root = model.string();
   options.maximum_context_tokens = 8192;
   options.provider_options["--sae-dir"] = sae_dir.string();
+  // The CPU tier: never probe for a GPU.
+  options.provider_options["--engine"] = std::string("cpu");
   auto runner = CreateRunner(options, &error);
   Expect(runner != nullptr, "runner: the provider opens the 270M with its CPU engine (" +
                                 error + ")");
@@ -201,7 +203,7 @@ int main() {
 
   // Engine level: an explicit zero vector, and the steering delta.
   const auto config = LoadTextConfig(model, &error);
-  auto engine = config ? CreateEngine(*config, model, 8, &error) : nullptr;
+  auto engine = config ? CreateCpuEngine(*config, model, 8, &error) : nullptr;
   Expect(engine != nullptr, "engine: CreateEngine opens the 270M (" + error + ")");
   const SaeCatalog catalog = SaeCatalog::Scan(sae_dir, nullptr);
   const auto sae = catalog.Get(*ParseSaeFolder("resid_post/layer_12_width_16k_l0_small"));

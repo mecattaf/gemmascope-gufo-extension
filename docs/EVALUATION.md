@@ -127,7 +127,9 @@ under its 2 B limit).
 ## T3, T4: GPU (not run)
 
 T3: HIP executor vs CPU reference at 270M/1B (residual cosine >= 0.995,
-Jaccard >= 0.95, FVU diff <= 0.01); the HIP executor is not written yet. T4: 27B, layers 16/31/40/53, 16k and
+Jaccard >= 0.95, FVU diff <= 0.01); the HIP executor (version 0.1.0) is
+written and compiles, and `gemmascope.hip_parity_270m` implements the 270M
+gates, but has not run (docs/HARDWARE.md, G1). T4: 27B, layers 16/31/40/53, 16k and
 65k SAEs, against a transformers BF16 capture (55 GB of weights do not fit
 the 12 GiB CPU budget; a GPU capture or a layer-sliced CPU capture is
 needed), 128 sequences labelled a smoke test. Nothing here has run on a GPU.

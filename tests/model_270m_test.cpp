@@ -292,6 +292,8 @@ int main() {
   gufo::ext::DecisionRunnerOptions options;
   options.model_root = model.string();
   options.provider_options["--sae-dir"] = sae_dir.string();
+  // The CPU tier: never probe for a GPU.
+  options.provider_options["--engine"] = std::string("cpu");
   auto runner = CreateRunner(options, &error);
   Expect(runner != nullptr, "runner: opens the model and SAE folders (" + error + ")");
   if (runner) {

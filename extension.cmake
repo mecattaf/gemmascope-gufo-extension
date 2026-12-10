@@ -7,24 +7,28 @@
 
 # Host side: Gemma 3 configuration, tokenizer and chat template, the SAE
 # library, the /v1/systemone request contract, the safetensors tensor source,
-# the scalar Gemma 3 reference forward (transferred from gemma4's
-# reference.cpp), the artifact probe and the extension registration. No GPU
-# code, so probes and diagnostics run anywhere.
+# the weight map, the device memory planner and steering plans, the scalar
+# Gemma 3 reference forward (transferred from gemma4's reference.cpp), the
+# artifact probe and the extension registration. No GPU code, so probes,
+# plans and diagnostics run anywhere.
 gufo_extension_target(
   NAME gufo_gemmascope
   SOURCES
     src/chat_template.cpp
     src/config.cpp
     src/contract.cpp
+    src/device_plan.cpp
     src/extension.cpp
     src/parallel.cpp
     src/probe.cpp
     src/reference.cpp
     src/sae.cpp
     src/sae_catalog.cpp
+    src/steering.cpp
     src/tensor_source.cpp
     src/tokenizer.cpp
     src/tokenizer_loader.cpp
+    src/weight_map.cpp
   LINK_LIBRARIES
     gufo_ext_runtime
     Threads::Threads
@@ -42,19 +46,76 @@ if(TARGET gufo_gemmascope)
     $<$<COMPILE_LANGUAGE:CXX>:-ffp-contract=off>)
 endif()
 
-# The decision runner, the CPU engine (the scalar reference over the
-# checkpoint's safetensors; test tiers only, models above 2 B parameters are
-# refused) and the provider registration (docs/STATUS.md).
+# The CPU engine (the scalar reference over the checkpoint's safetensors;
+# models above 2 B parameters are refused) and the decision runner.
 gufo_extension_target(
   NAME gufo_gemmascope_cpu
   SOURCES
     src/engine_cpu.cpp
-    src/provider.cpp
     src/runner.cpp
   LINK_LIBRARIES
     gufo_gemmascope
     gufo_ext_runtime
 )
+
+# The HIP executor: the dense Gemma 3 forward on a gfx1151 GPU, transferred
+# from gemma4-gufo-extension's hip/ (MIT; UPSTREAM.md lists every file).
+# half_gemm is gemma4's excerpt of a Gufo kernel (LICENSES/gufo.txt).
+gufo_extension_target(
+  NAME gufo_gemmascope_hip
+  SOURCES
+    src/hip/device_model.cpp
+    src/hip/engine_hip.cpp
+    src/hip/executor.cpp
+  LINK_LIBRARIES
+    gufo_gemmascope
+    gufo_ext_runtime
+    gufo_ext_core
+    gufo_ext_hip
+)
+if(TARGET gufo_gemmascope_hip)
+  # gemma4's options: fast math (with finite-math checks kept) for the row
+  # kernels and the binary16 GEMM, strict floating point for the
+  # batch-invariant GEMV and for attention (gemma4 builds its prefill
+  # attention strict: under fast math a row's result depends on the rest of
+  # its forward).
+  set(_gemmascope_hip_options -O3 -ffast-math -fno-finite-math-only
+    -Wno-unused-command-line-argument)
+  gufo_extension_hip_sources(gufo_gemmascope_hip
+    SOURCES
+      src/hip/half_gemm.hip.cpp
+      src/hip/kernels.hip.cpp
+    OPTIONS ${_gemmascope_hip_options}
+  )
+  gufo_extension_hip_sources(gufo_gemmascope_hip
+    SOURCES
+      src/hip/attention.hip.cpp
+      src/hip/gemv.hip.cpp
+    OPTIONS ${_gemmascope_hip_options} -fno-fast-math -ffp-contract=off
+  )
+  target_compile_options(gufo_gemmascope_hip PRIVATE
+    $<$<COMPILE_LANGUAGE:CXX>:-O2>)
+endif()
+
+# The provider: runner factory, engine selection (--engine auto|cpu|hip)
+# and registration. It links the HIP executor when this build has one; the
+# selection then still falls back to the CPU reference without a device.
+gufo_extension_target(
+  NAME gufo_gemmascope_decision
+  SOURCES
+    src/engine_select.cpp
+    src/provider.cpp
+    src/runner_factory.cpp
+  LINK_LIBRARIES
+    gufo_gemmascope_cpu
+    gufo_gemmascope
+    gufo_ext_runtime
+)
+if(TARGET gufo_gemmascope_decision AND TARGET gufo_gemmascope_hip)
+  target_link_libraries(gufo_gemmascope_decision PRIVATE gufo_gemmascope_hip)
+  set_property(SOURCE "${GUFO_EXTENSION_BUILD_ROOT}/src/engine_select.cpp"
+    APPEND PROPERTY COMPILE_DEFINITIONS GEMMASCOPE_WITH_HIP=1)
+endif()
 
 install(FILES
   "${GUFO_EXTENSION_BUILD_ROOT}/LICENSE"
@@ -65,9 +126,11 @@ install(FILES
   DESTINATION share/licenses/gufo/extensions/gemmascope)
 
 # Tests. Host contracts need no model. Model-backed checks read the folders
-# named by GUFO_GEMMASCOPE_MODEL (base), GUFO_GEMMASCOPE_SAE_DIR (SAE folders)
-# and GUFO_GEMMASCOPE_CAPTURES (reference captures) and skip (77) without
-# them. `gemmascope_tests` builds every test binary.
+# named by GUFO_GEMMASCOPE_MODEL (base), GUFO_GEMMASCOPE_SAE_DIR (SAE folders),
+# GUFO_GEMMASCOPE_CAPTURES (reference captures) and GUFO_GEMMASCOPE_27B_MODEL
+# (the 27B, headers only) and skip (77) without them. GPU tests carry the
+# labels gpu;hip;gfx1151 and skip (77) without a gfx1151 device; run the CPU
+# set with `ctest -LE gpu`. `gemmascope_tests` builds every test binary.
 if(BUILD_TESTING AND NOT TARGET gemmascope_tests)
   add_custom_target(gemmascope_tests)
 endif()
@@ -118,13 +181,29 @@ endif()
 _gemmascope_test(runner "cpu;contract;sae"
   SOURCES tests/runner_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
 _gemmascope_test(model_270m "cpu;sae;quality;external-model" MODEL
-  SOURCES tests/model_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+  SOURCES tests/model_270m_test.cpp
+  LINK_LIBRARIES gufo_gemmascope_decision gufo_gemmascope_cpu gufo_gemmascope)
 _gemmascope_test(reference_tiny "cpu;reference"
   SOURCES tests/reference_tiny_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
 _gemmascope_test(forward_270m "cpu;reference;quality;external-model" MODEL
   SOURCES tests/forward_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
 _gemmascope_test(e2e_270m "cpu;reference;contract;steering;external-model" MODEL
-  SOURCES tests/e2e_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+  SOURCES tests/e2e_270m_test.cpp
+  LINK_LIBRARIES gufo_gemmascope_decision gufo_gemmascope_cpu gufo_gemmascope)
+_gemmascope_test(weight_map "cpu;weights;external-model"
+  SOURCES tests/weight_map_test.cpp LINK_LIBRARIES gufo_gemmascope)
+_gemmascope_test(plan "cpu;weights;steering"
+  SOURCES tests/plan_test.cpp LINK_LIBRARIES gufo_gemmascope)
+# Written for the GPU phase (docs/HARDWARE.md); not run in this version.
+_gemmascope_test(hip_ops "gpu;hip;gfx1151"
+  SOURCES tests/hip_ops_test.cpp
+  LINK_LIBRARIES gufo_gemmascope_hip gufo_gemmascope gufo_ext_hip)
+_gemmascope_test(hip_parity_270m "gpu;hip;gfx1151;quality;steering;external-model" MODEL
+  SOURCES tests/hip_parity_270m_test.cpp
+  LINK_LIBRARIES gufo_gemmascope_hip gufo_gemmascope_cpu gufo_gemmascope gufo_ext_hip)
+if(TARGET gemmascope_hip_parity_270m_test)
+  set_tests_properties(gemmascope.hip_parity_270m PROPERTIES TIMEOUT 3600)
+endif()
 if(TARGET gemmascope_forward_270m_test)
   # The whole frozen set through the scalar reference takes minutes.
   set_tests_properties(gemmascope.forward_270m PROPERTIES TIMEOUT 3600)

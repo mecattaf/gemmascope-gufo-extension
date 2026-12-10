@@ -6,19 +6,20 @@
 # Not part of the build. Run it under runtime-test with no GPU visible:
 #   runtime-test -- env HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
 #     HOME=<scratch> GUFO_EXTENSIONS_DIR=<store> \
-#     sh tools/smoke/smoke_270m.sh <gufo> <model dir> <sae dir> <requests> <out dir> [port]
+#     sh tools/smoke/smoke_270m.sh <gufo> <model dir> <sae dir> <requests> <out dir> [port] [engine]
+# The engine defaults to cpu, so the smoke never queries the HIP runtime.
 set -u
-gufo=$1 model=$2 sae=$3 requests=$4 out=$5 port=${6:-18431}
+gufo=$1 model=$2 sae=$3 requests=$4 out=$5 port=${6:-18431} engine=${7:-cpu}
 mkdir -p "$out"
 echo "== gufo --version"
 "$gufo" --version
 echo "== gufo decide --jsonl ($(wc -l < "$requests") requests)"
 start=$(date +%s)
-"$gufo" decide --model "$model" --sae-dir "$sae" --jsonl < "$requests" \
+"$gufo" decide --model "$model" --sae-dir "$sae" --engine "$engine" --jsonl < "$requests" \
   > "$out/decide.jsonl" 2> "$out/decide.stderr"
 echo "decide exit=$? seconds=$(( $(date +%s) - start ))"
 echo "== gufo serve decision on 127.0.0.1:$port"
-"$gufo" serve decision --model "$model" --sae-dir "$sae" --host 127.0.0.1 \
+"$gufo" serve decision --model "$model" --sae-dir "$sae" --engine "$engine" --host 127.0.0.1 \
   --port "$port" > "$out/serve.stdout" 2> "$out/serve.stderr" &
 pid=$!
 i=0

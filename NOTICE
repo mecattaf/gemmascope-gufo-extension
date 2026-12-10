@@ -8,15 +8,21 @@ files and revisions.
 - gemma4-gufo-extension, Copyright (c) 2026 Francesco Moca
   https://github.com/franzmoca/gemma4-gufo-extension (LICENSES/gemma4.txt):
   the extension layout and test helper, the configuration and tokenizer
-  structure, and the scalar reference forward (src/reference.cpp,
-  src/reference.hpp, adapted from its reference.cpp/reference.hpp).
+  structure, the scalar reference forward (src/reference.cpp,
+  src/reference.hpp, adapted from its reference.cpp/reference.hpp), and the
+  dense HIP executor (src/hip/: kernels, attention, binary16 GEMV, device
+  model upload and executor, adapted from its hip/ directory at a71716a;
+  the cache arithmetic of src/device_plan.cpp follows its executor).
 - pplx-decider-gufo-extension, Copyright (c) 2026 Conjunction Creature
   https://github.com/ConjunctionCreature/pplx-decider-gufo-extension
   (LICENSES/pplx-decider.txt): the decision provider registration, runner
   and probe structure.
 - gufo, Copyright (c) 2026 gufo contributors
   https://github.com/gufo-org/gufo (LICENSES/gufo.txt): the SentencePiece-BPE
-  tokenizer of src/models/embedding_gemma2 that src/tokenizer.cpp follows.
+  tokenizer of src/models/embedding_gemma2 that src/tokenizer.cpp follows,
+  and the binary16 WMMA GEMM of the Gufo fork's feat/gemma (83b764b4)
+  src/models/qwen38_flash_next/kernels/rocm/kernels.hip.cpp that
+  src/hip/half_gemm.* carries through gemma4-gufo-extension.
 
 Model weights are not part of this repository. Gemma 3 is provided under and
 subject to the Gemma Terms of Use (https://ai.google.dev/gemma/terms). The

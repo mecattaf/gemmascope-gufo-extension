@@ -356,7 +356,7 @@ int main() {
   Value greedy_report = Value::array();
   std::size_t greedy_total = 0, greedy_equal = 0;
   {
-    auto engine = CreateEngine(*config, model, threads, &error);
+    auto engine = CreateCpuEngine(*config, model, threads, &error);
     Expect(engine != nullptr, "engine: CreateEngine opens the 270M (" + error + ")");
     const TokenId stop[] = {1, 106};
     for (std::size_t i = 0; engine && i < records.size(); ++i) {

@@ -264,71 +264,12 @@ private:
   std::mutex mutex_;
 };
 
-std::vector<TokenId> StopTokens(const TextConfig& config,
-                                const std::filesystem::path& dir) {
-  std::set<TokenId> stop(config.eos_token_ids.begin(),
-                         config.eos_token_ids.end());
-  std::ifstream in(dir / "generation_config.json", std::ios::binary);
-  if (in) {
-    std::ostringstream text;
-    text << in.rdbuf();
-    try {
-      const Value root = json::parse(text.str());
-      if (const Value* eos = root.find("eos_token_id")) {
-        if (eos->is_number())
-          stop.insert(static_cast<TokenId>(eos->as_double()));
-        for (const Value& id : eos->items())
-          stop.insert(static_cast<TokenId>(id.as_double()));
-      }
-    } catch (const std::exception&) {
-      // A malformed generation_config.json leaves the config's EOS ids.
-    }
-  }
-  return {stop.begin(), stop.end()};
-}
-
 }  // namespace
 
 std::unique_ptr<gufo::ext::DecisionRunner> MakeRunner(RunnerParts parts) {
   if (!parts.tokenizer)
     throw std::invalid_argument("MakeRunner needs a tokenizer");
   return std::make_unique<Runner>(std::move(parts));
-}
-
-std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
-    const gufo::ext::DecisionRunnerOptions& options, std::string* error) {
-  try {
-    const std::filesystem::path dir(options.model_root);
-    std::string reason;
-    auto config = LoadTextConfig(dir, &reason);
-    if (!config)
-      throw std::runtime_error(reason);
-    auto tokenizer = Tokenizer::Load(dir, &reason);
-    if (!tokenizer)
-      throw std::runtime_error(reason);
-    std::filesystem::path sae_root = dir;
-    if (const auto* given = gufo::ext::FindOption<std::string>(
-            options.provider_options, "--sae-dir"))
-      sae_root = *given;
-    // gufo model install may hand a component's file; use its folder.
-    if (std::filesystem::is_regular_file(sae_root))
-      sae_root = sae_root.parent_path();
-    RunnerParts parts;
-    parts.config = *config;
-    parts.tokenizer = std::make_unique<Tokenizer>(std::move(*tokenizer));
-    parts.catalog = SaeCatalog::Scan(sae_root, nullptr);
-    parts.threads = std::max(1U, std::min(8U, std::thread::hardware_concurrency()));
-    parts.engine =
-        CreateEngine(*config, dir, parts.threads, &parts.engine_missing);
-    parts.stop_tokens = StopTokens(*config, dir);
-    parts.max_context = std::min<std::size_t>(
-        options.maximum_context_tokens, config->max_position_embeddings);
-    return MakeRunner(std::move(parts));
-  } catch (const std::exception& e) {
-    if (error)
-      *error = e.what();
-    return nullptr;
-  }
 }
 
 }  // namespace gufo::models::gemmascope

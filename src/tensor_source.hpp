@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -28,6 +29,15 @@ struct TensorInfo {
   [[nodiscard]] std::uint64_t Elements() const noexcept;
 };
 
+/// Where a tensor's bytes lie: file `file` of Files(), bytes
+/// [offset, offset + bytes) as stored (no conversion). The device upload
+/// reads them through Gufo's weight-upload pipeline.
+struct TensorLocation {
+  std::uint32_t file{0};
+  std::uint64_t offset{0};
+  std::uint64_t bytes{0};
+};
+
 /// Read-only access to named tensors. Reads are safe from several threads.
 class TensorSource {
 public:
@@ -42,6 +52,17 @@ public:
   /// short read.
   virtual void Read(std::string_view name, std::uint64_t first,
                     std::span<float> out) const = 0;
+  /// The stored bytes of `name` in a file of Files(), or nullopt for
+  /// sources not backed by files (MemoryTensorSource) and unknown names.
+  [[nodiscard]] virtual std::optional<TensorLocation> Locate(
+      std::string_view name) const {
+    (void)name;
+    return std::nullopt;
+  }
+  /// The files Locate() indexes, in order.
+  [[nodiscard]] virtual std::vector<std::filesystem::path> Files() const {
+    return {};
+  }
 };
 
 /// Opens a Hugging Face checkpoint folder: `model.safetensors.index.json`

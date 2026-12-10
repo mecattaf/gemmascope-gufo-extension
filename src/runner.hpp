@@ -19,7 +19,7 @@ struct RunnerParts {
   TextConfig config;
   std::unique_ptr<Tokenizer> tokenizer;
   SaeCatalog catalog;
-  /// The forward pass (the CPU reference in this version). When null,
+  /// The forward pass (the HIP executor or the CPU reference). When null,
   /// encode, reconstruct and generate answer not_implemented after checking
   /// the request (engine_missing says why).
   std::unique_ptr<ResidualEngine> engine;
@@ -33,9 +33,10 @@ struct RunnerParts {
 [[nodiscard]] std::unique_ptr<gufo::ext::DecisionRunner> MakeRunner(
     RunnerParts parts);
 
-/// The provider's factory: reads config.json, tokenizer.json and
-/// generation_config.json from the model directory and scans --sae-dir (the
-/// model directory when absent).
+/// The provider's factory (src/runner_factory.cpp, in the provider target):
+/// reads config.json, tokenizer.json and generation_config.json from the
+/// model directory, scans --sae-dir (the model directory when absent) and
+/// picks the engine by --engine (auto when absent).
 [[nodiscard]] std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
     const gufo::ext::DecisionRunnerOptions& options, std::string* error);
 

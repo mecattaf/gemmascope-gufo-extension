@@ -28,6 +28,12 @@ namespace gufo::models::gemmascope {
 /// dimensions alone, so it can refuse a model before reading any weight.
 [[nodiscard]] std::uint64_t TextParameterCount(const TextConfig& config);
 
+/// RoPE inverse frequencies of one attention kind ([head_dim / 2] float32),
+/// computed as transformers does: 1 / base^(2i / dim), divided by the linear
+/// factor. The HIP executor uploads the same tables.
+[[nodiscard]] std::vector<float> RopeInverseFrequencies(const Rope& rope,
+                                                        std::uint32_t dim);
+
 /// The CPU reference holds every weight as float32; it is meant for the test
 /// tiers (270M, 1B). Larger models are refused before anything is read.
 inline constexpr std::uint64_t kCpuReferenceMaxParameters = 2'000'000'000;

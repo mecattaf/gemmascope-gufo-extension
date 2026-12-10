@@ -8,11 +8,14 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "src/config.hpp"
+#include "src/device_plan.hpp"
 #include "src/tokenizer.hpp"
 
 namespace gufo::models::gemmascope {
@@ -29,9 +32,31 @@ struct SteerAdd {
 };
 using SteerPlan = std::vector<SteerAdd>;
 
-/// A Gemma 3 forward pass with residual taps. This version builds the CPU
-/// reference (src/engine_cpu.cpp over src/reference.cpp, scalar, the
-/// oracle); the HIP executor is not written yet (docs/STATUS.md).
+/// Why `plan` cannot run on a model of `layers` layers and `hidden` width
+/// (a layer out of range, a vector of another width, a value that is not
+/// finite), or empty.
+[[nodiscard]] std::string CheckSteerPlan(const SteerPlan& plan,
+                                         std::uint32_t hidden,
+                                         std::uint32_t layers);
+
+/// The adds of one layer as an engine applies them: `prompt` to prompt
+/// rows (the adds with prompt set), `generated` to generated rows (every
+/// add), each summed in double and rounded once. A sum that is exactly zero
+/// is left empty, so that layer takes the unsteered path.
+struct LayerSteer {
+  std::uint32_t layer{0};
+  std::vector<float> prompt;
+  std::vector<float> generated;
+};
+
+/// Per layer in increasing order; layers with neither vector are left out.
+/// An empty result means the unsteered forward.
+[[nodiscard]] std::vector<LayerSteer> SteerByLayer(const SteerPlan& plan);
+
+/// A Gemma 3 forward pass with residual taps. Two implementations: the
+/// scalar CPU reference (src/engine_cpu.cpp over src/reference.cpp, the
+/// oracle, models up to 2 B parameters) and the HIP executor
+/// (src/hip/engine_hip.cpp, binary16 weights on a gfx1151 GPU).
 class ResidualEngine {
 public:
   virtual ~ResidualEngine() = default;
@@ -51,13 +76,41 @@ public:
       std::span<const TokenId> stop, const SteerPlan& steer) = 0;
 };
 
-/// The engine built into this version for `model_dir` on `threads` CPU
-/// threads, or nullptr with the reason in `why`. The CPU reference refuses
-/// models above kCpuReferenceMaxParameters (src/reference.hpp) before it
-/// reads any weight.
-[[nodiscard]] std::unique_ptr<ResidualEngine> CreateEngine(
+/// Which engine a runner uses (the provider option --engine).
+enum class EngineKind : std::uint8_t {
+  kAuto,  ///< HIP when built and a gfx1151 device is visible, else CPU
+  kCpu,   ///< the scalar reference (models up to 2 B parameters)
+  kHip,   ///< the HIP executor; an error when unavailable
+};
+
+[[nodiscard]] std::optional<EngineKind> ParseEngineKind(
+    std::string_view name) noexcept;
+
+struct EngineOptions {
+  EngineKind kind{EngineKind::kAuto};
+  /// CPU reference threads.
+  unsigned threads{1};
+  /// Positions one session holds (the HIP engine sizes its caches by it).
+  std::uint32_t max_context{8192};
+  /// Rows of one HIP prefill forward.
+  std::uint32_t prefill_rows{kDefaultPrefillRows};
+};
+
+/// The scalar CPU reference for `model_dir`, or nullptr with the reason in
+/// `why`. It refuses models above kCpuReferenceMaxParameters
+/// (src/reference.hpp) before it reads any weight.
+[[nodiscard]] std::unique_ptr<ResidualEngine> CreateCpuEngine(
     const TextConfig& config, const std::filesystem::path& model_dir,
     unsigned threads, std::string* why);
+
+/// Whether this build contains the HIP executor.
+[[nodiscard]] bool HipEngineBuilt() noexcept;
+
+/// The engine `options.kind` selects (see EngineKind), or nullptr with the
+/// reason in `why`.
+[[nodiscard]] std::unique_ptr<ResidualEngine> CreateEngine(
+    const TextConfig& config, const std::filesystem::path& model_dir,
+    const EngineOptions& options, std::string* why);
 
 }  // namespace gufo::models::gemmascope
 

@@ -197,6 +197,22 @@ public:
     }
   }
 
+  [[nodiscard]] std::optional<TensorLocation> Locate(
+      std::string_view name) const override {
+    const auto it = entries_.find(std::string(name));
+    if (it == entries_.end())
+      return std::nullopt;
+    return TensorLocation{it->second.file, it->second.offset, it->second.bytes};
+  }
+
+  [[nodiscard]] std::vector<std::filesystem::path> Files() const override {
+    std::vector<std::filesystem::path> out;
+    out.reserve(files_.size());
+    for (const auto& file : files_)
+      out.push_back(file->path());
+    return out;
+  }
+
 private:
   struct Entry {
     TensorInfo info;

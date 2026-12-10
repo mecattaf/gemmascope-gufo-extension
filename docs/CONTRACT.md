@@ -100,9 +100,13 @@ Request errors are `std::invalid_argument`, which gufo answers with HTTP 400
 | `too_long` | the prompt exceeds the context (`--context`, at most the model's) or leaves no room to generate |
 
 Other failures are server errors (HTTP 500 `decision_failed`), among them
-`not_implemented: ...` for `encode`, `reconstruct` and `generate` when the
-build has no engine for the model: this version's only engine is the CPU
-reference, which refuses models above 2 B parameters (the 27B answers
-`not_implemented: the CPU reference holds float32 weights and takes at most
-2000M parameters; this model has 27009M (it needs the GPU executor, not
-written yet)`). `list` and `tokenize` work for every model.
+`not_implemented: ...` for `encode`, `reconstruct` and `generate` when no
+engine could open the model. With `--engine auto` (the default) the HIP
+executor is used when the build has it and a gfx1151 GPU is visible;
+otherwise the CPU reference, which refuses models above 2 B parameters (the
+27B then answers `not_implemented: the CPU reference holds float32 weights
+and takes at most 2000M parameters; this model has 27009M; run it with the
+HIP engine on a gfx1151 GPU (--engine auto or hip)`). `--engine cpu` or
+`--engine hip` that cannot open the model fails the load instead. `list` and
+`tokenize` work for every model. The HIP executor has not run yet
+(docs/HARDWARE.md).

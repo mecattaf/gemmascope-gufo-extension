@@ -13,6 +13,8 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "src/weight_map.hpp"
+
 namespace gufo::models::gemmascope {
 namespace {
 
@@ -73,6 +75,10 @@ struct Fail {
 
 }  // namespace
 
+std::vector<float> RopeInverseFrequencies(const Rope& rope, std::uint32_t dim) {
+  return InverseFrequencies(rope, dim);
+}
+
 std::uint64_t TextParameterCount(const TextConfig& c) {
   const std::uint64_t hidden = c.hidden_size;
   const std::uint64_t q = std::uint64_t{c.num_heads} * c.head_dim;
@@ -95,7 +101,8 @@ std::string CpuReferenceRefusal(const TextConfig& config) {
   return "the CPU reference holds float32 weights and takes at most " +
          std::to_string(kCpuReferenceMaxParameters / 1'000'000) +
          "M parameters; this model has " + std::to_string(params / 1'000'000) +
-         "M (it needs the GPU executor, not written yet)";
+         "M; run it with the HIP engine on a gfx1151 GPU (--engine auto or "
+         "hip)";
 }
 
 std::optional<Gemma3Weights> Gemma3Weights::Load(const TextConfig& config,
@@ -108,66 +115,60 @@ std::optional<Gemma3Weights> Gemma3Weights::Load(const TextConfig& config,
       throw Fail{"layer_types does not list every layer"};
     if (config.head_dim % 2 != 0)
       throw Fail{"head_dim must be even for RoPE"};
-    const std::string prefix = config.WeightPrefix();
-    const auto read = [&](const std::string& name,
-                          std::vector<std::uint64_t> shape, bool plus_one) {
-      const TensorInfo* info = source.Find(name);
-      if (!info)
-        throw Fail{"the checkpoint has no " + name};
-      if (info->shape != shape) {
-        std::string want, got;
-        for (const auto d : shape)
-          want += (want.empty() ? "" : "x") + std::to_string(d);
-        for (const auto d : info->shape)
-          got += (got.empty() ? "" : "x") + std::to_string(d);
-        throw Fail{name + " is " + got + ", expected " + want};
-      }
-      if (info->type == StoredType::kOther)
-        throw Fail{name + " is " + info->type_name +
-                   "; the reference reads F32, F16 and BF16"};
-      std::vector<float> out(static_cast<std::size_t>(info->Elements()));
-      source.Read(name, 0, out);
-      if (plus_one)
+    // The names, shapes and slots come from the weight map the HIP
+    // executor uploads too (src/weight_map.cpp).
+    std::string why;
+    const auto map = ResolveWeightMap(config, source, &why);
+    if (!map)
+      throw Fail{why};
+    const auto read = [&](const WeightEntry& e) {
+      std::vector<float> out(static_cast<std::size_t>(e.Elements()));
+      source.Read(e.name, 0, out);
+      if (e.norm())
         for (float& v : out)
           v = 1.0F + v;  // float32, as 1.0 + weight.float()
       return out;
     };
-    const std::uint64_t hidden = config.hidden_size;
-    const std::uint64_t hd = config.head_dim;
-    const std::uint64_t q = config.num_heads * hd;
-    const std::uint64_t kv = config.num_kv_heads * hd;
-    const std::uint64_t ffn = config.intermediate_size;
-    const std::uint64_t vocab = config.vocab_size;
-
     Gemma3Weights w;
     w.config = config;
-    w.embed = read(prefix + "embed_tokens.weight", {vocab, hidden}, false);
-    w.final_norm = read(prefix + "norm.weight", {hidden}, true);
-    if (!config.tie_word_embeddings) {
-      const std::string head =
-          config.multimodal ? "language_model.lm_head.weight" : "lm_head.weight";
-      w.lm_head = read(head, {vocab, hidden}, false);
-    }
     w.layers.resize(config.num_layers);
-    for (std::uint32_t l = 0; l < config.num_layers; ++l) {
-      const std::string p = prefix + "layers." + std::to_string(l) + ".";
-      Layer& L = w.layers[l];
-      L.input_norm = read(p + "input_layernorm.weight", {hidden}, true);
-      L.q = read(p + "self_attn.q_proj.weight", {q, hidden}, false);
-      L.k = read(p + "self_attn.k_proj.weight", {kv, hidden}, false);
-      L.v = read(p + "self_attn.v_proj.weight", {kv, hidden}, false);
-      L.q_norm = read(p + "self_attn.q_norm.weight", {hd}, true);
-      L.k_norm = read(p + "self_attn.k_norm.weight", {hd}, true);
-      L.o = read(p + "self_attn.o_proj.weight", {hidden, q}, false);
-      L.post_attn_norm =
-          read(p + "post_attention_layernorm.weight", {hidden}, true);
-      L.pre_ffn_norm =
-          read(p + "pre_feedforward_layernorm.weight", {hidden}, true);
-      L.gate = read(p + "mlp.gate_proj.weight", {ffn, hidden}, false);
-      L.up = read(p + "mlp.up_proj.weight", {ffn, hidden}, false);
-      L.down = read(p + "mlp.down_proj.weight", {hidden, ffn}, false);
-      L.post_ffn_norm =
-          read(p + "post_feedforward_layernorm.weight", {hidden}, true);
+    for (const WeightEntry& e : map->entries) {
+      if (e.layer < 0) {
+        switch (e.role) {
+          case WeightRole::kEmbed:
+            w.embed = read(e);
+            break;
+          case WeightRole::kLmHead:
+            w.lm_head = read(e);
+            break;
+          case WeightRole::kFinalNorm:
+            w.final_norm = read(e);
+            break;
+          default:
+            throw Fail{"unexpected model-level " + e.name};
+        }
+        continue;
+      }
+      Layer& L = w.layers.at(static_cast<std::size_t>(e.layer));
+      std::vector<float>* slot = nullptr;
+      switch (e.role) {
+        case WeightRole::kInputNorm: slot = &L.input_norm; break;
+        case WeightRole::kQ: slot = &L.q; break;
+        case WeightRole::kK: slot = &L.k; break;
+        case WeightRole::kV: slot = &L.v; break;
+        case WeightRole::kQNorm: slot = &L.q_norm; break;
+        case WeightRole::kKNorm: slot = &L.k_norm; break;
+        case WeightRole::kO: slot = &L.o; break;
+        case WeightRole::kPostAttnNorm: slot = &L.post_attn_norm; break;
+        case WeightRole::kPreFfnNorm: slot = &L.pre_ffn_norm; break;
+        case WeightRole::kGate: slot = &L.gate; break;
+        case WeightRole::kUp: slot = &L.up; break;
+        case WeightRole::kDown: slot = &L.down; break;
+        case WeightRole::kPostFfnNorm: slot = &L.post_ffn_norm; break;
+        default:
+          throw Fail{"unexpected per-layer " + e.name};
+      }
+      *slot = read(e);
     }
     return w;
   } catch (const Fail& f) {

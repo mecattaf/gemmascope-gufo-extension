@@ -1,11 +1,15 @@
 # Qualification evidence
 
-Version 0.0.2, 2026-12-10. What was measured, on what, and what was not.
+Version 0.1.0, 2026-12-10. What was measured, on what, and what was not.
 Pins, environment and the full claim list with evidence labels are in
 [STATUS.md](STATUS.md); gate definitions in [EVALUATION.md](EVALUATION.md).
 Everything below ran on the CPU of the build host (AMD Strix Halo, no GPU
 device visible). Nothing has run on a GPU or NPU, and the 27B base has never
-been loaded.
+been loaded. Version 0.1.0 adds a HIP executor for the 27B that compiles and
+has not run: it has **no** quality result yet. Its gates (T3 at 270M, T4 at
+27B, steering on the device) are in [HARDWARE.md](HARDWARE.md); the rows
+below are the CPU reference, which is the oracle the HIP executor will be
+held to.
 
 | Gate | Result | Label |
 | --- | --- | --- |
@@ -19,6 +23,7 @@ been loaded.
 | Greedy generation | 11/11 continuations (up to 32 tokens) equal transformers `generate` token for token | cpu-tested |
 | Steering identity | alpha 0 gives exactly the unsteered greedy tokens (contract, apply_to all and generated; and an explicit zero vector through the engine) | cpu-tested |
 | Steering delta | alpha x W_dec[161] at layer 12 moves the layer-12 tap by the vector within 2.4e-5 (alpha 100) and 2.7e-7 (alpha 2000) relative on every token; layer 11 bit-identical, layer 13 changed | cpu-tested |
+| Host side of the HIP executor: weight map against the 270M file and the 27B's 12 shard headers, memory plan, layer pattern, steering validation | all checks pass (808 27B decoder tensors located; 55.52 GB device plan at 8,192 positions) | cpu-tested (header reads only) |
 | End to end through gufo (installed module, deployed gufo 0.41.0, CPU, no GPU device) | `gufo decide --jsonl`: 8 valid requests answered, the 9th refused (`sae_not_found`, exit 2); `gufo serve decision`: HTTP 200 on the 8 with bodies equal to `gufo decide`'s, HTTP 400 on the 9th; `gemmascope-sae: available` | cpu-tested (`docs/evidence/smoke_270m/`) |
 
 Speed is not a goal of the CPU reference: the 64-prompt pass took 56 s of
@@ -29,4 +34,5 @@ checkpoint from NFS into float32; peak RSS 3.2 GB (measured,
 The match is a fidelity result against transformers FP32, the same oracle
 the frozen captures come from. It says the reference implements Gemma 3 as
 transformers does, including its float32 RoPE angles; it says nothing about
-GPU kernels (T3), the 27B (T4) or what any SAE feature means.
+GPU kernels (T3), the 27B (T4) or what any SAE feature means. The end-to-end
+row is from version 0.0.2 (CPU engine); it was not repeated with 0.1.0.
