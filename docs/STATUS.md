@@ -72,6 +72,29 @@ empty, and no line of any log mentions HIP or a device.
 | SDK route for the smoke: `gufo extension install` (deployed gufo 0.41.0 SDK, fresh store, empty HOME, no GPU visible) built the module with the HIP executor and installed `gemmascope 0.1.0` (sha256 47f2490a5901, of the staged tree at 497d0a5) | compiled | `docs/evidence/smoke_270m_0.1.0/sdk_install.log` |
 | End to end through gufo with the 0.1.0 module. `tools/smoke/smoke_270m.sh` ran twice, once with `--engine cpu` and once with `--engine auto` (the default, which since the review runs the CPU reference without querying the HIP runtime). Results: `gufo --version` lists `gemmascope 0.1.0` and `provider gemmascope-sae: available`. `gufo decide --jsonl` answered the 8 valid requests and exited 2 on the 9th (`sae_not_found`). `gufo serve decision` reported health ok and loaded the model in 1.6 s. It answered HTTP 200 on the 8 valid requests and HTTP 400 `invalid_request` on the 9th. The serve bodies equal `gufo decide`'s apart from the `model` field that `gufo serve` adds (the 0.0.2 transcript has the same field). Decide's output is identical between `cpu` and `auto`, and identical to the 0.0.2 smoke's: same tokens, texts, features and FVU. Generate took 0.95-1.55 s for 24-32 tokens with the host at load about 20 | cpu-tested | `tools/smoke/smoke_270m.sh`, `docs/evidence/smoke_270m_0.1.0/` |
 
+## HIP package acceptance rerun at 0.1.0 (2026-12-10, 8bd1303)
+
+The HIP package's acceptance checks were rerun at 8bd1303. That commit's
+code equals a0b1747; it differs from it only in docs and evidence. The runs
+were on compute-host, with the same environment and data set as the
+other runs in this file. Nothing ran on a GPU or NPU. Every test ran under
+`runtime-test` with no GPU option (`/dev/kfd` and `/dev/dri` absent, shown
+at the top of the test log) and with HIP/ROCR/CUDA visibility empty. The
+27B was not loaded: only its config, index and shard headers were read. No
+code changed.
+
+| Claim | Label | Where |
+| --- | --- | --- |
+| Fresh configure (12 s) and in-tree build of every manifest and test target (build.lock, `-j16`, 12 GiB cap): status 0 in 30 s, memory peak 2.73 GB. `gufo_gemmascope_hip` compiled its 4 HIP sources (`attention`, `half_gemm`, `kernels`, `gemv`) and 3 C++ sources for gfx1151, and both GPU test binaries linked. All 13 compiler warnings come from Gufo's own sources; none come from this repository | compiled | `docs/evidence/hip_rerun_0.1.0/build.log` |
+| Test properties, listed with `ctest -N` (no test executed): 14 tests carry `cpu`; `gemmascope.hip_ops` and `gemmascope.hip_parity_270m` carry `gpu;hip;gfx1151` with `SKIP_RETURN_CODE 77` | read | `docs/evidence/hip_rerun_0.1.0/test_labels.txt` |
+| All 14 CPU tests pass in one run (ref.lock, 270M data set and 27B headers): 186 s in all, `forward_270m` 148 s, `e2e_270m` 12 s. The GPU tests are excluded by label | cpu-tested | `docs/evidence/hip_rerun_0.1.0/ctest_cpu.log` |
+| `weight_map` and `plan` with `-V`. The 27B's 12 shard headers give 808 BF16 decoder tensors, 439 vision/projector tensors left unread, byte ranges inside their shards, and 54,021,401,600 device bytes. The 270M gives 236 tensors. Every planner number of docs/HARDWARE.md prints as a PASS line: K/V 1,325,400,064 B at 8,192 positions, scratch 172,014,080 B at 512 rows, SAE 0.70/2.82/11.28 GB, and under 64 GB at 8k. The steering validation and the alpha = 0 identity rules pass too | cpu-tested (header reads only); the 27B numbers are arithmetic | `docs/evidence/hip_rerun_0.1.0/ctest_weight_map_plan.log` |
+| SDK route: the deployed gufo 0.41.0 ran `gufo extension install` with a fresh store, an empty HOME and no GPU visible. It compiled the 4 HIP sources and installed `gemmascope 0.1.0` (sha256 83732238c0b9, of the staged tree at 8bd1303) in 91 s, with no warnings from this repository | compiled | `docs/evidence/hip_rerun_0.1.0/sdk_install.log` |
+| UPSTREAM.md lists every file of the donor's `hip/` directory at a71716a (`hip/ggml/*` as a group), plus `engine.cpp`, `engine.hpp`, `extension.cmake` and `reference.*`, each with a change summary or a reason it was not transferred | read (file-by-file check against `git ls-files` of the donor) | `UPSTREAM.md` |
+| Registry hazards at 8bd1303. `src/` has no `getenv`, process launch, `dlopen`, socket or curl. `extension.cmake` has no `execute_process`, download, `FetchContent`, `ExternalProject`, `install(CODE/SCRIPT)`, `try_run` or `add_custom_command`. The only Gufo includes are `<gufo/ext/...>` (3 experimental, disclosed). There are no long hex or base64 literals | read (`grep`) | `registry/REVIEW.md` |
+| `models[]` against the lock and the receipts. 7 components, each pinned at its folder's revision (SAE folders at 5c58dd4c) with explicit file names and no glob. The lock's sources and includes equal the manifest's. All 72 lock files equal the library-fetch manifests in size and sha256. gufo 0.41.0's `tools/models/lock.py --check` passes offline. No acquisition receipt is newer than the lock | measured | `extension.json`, `models.lock.json` |
+| Registry draft. After this section was committed, `registry/gemmascope.json` was pointed at the commit that adds it, with the clean-clone digest of that commit. That commit's code equals a0b1747. As the convention requires, the follow-up commit changes only `registry/` | measured (digest of two clean GitHub clones; registry `validate()`) | `registry/gemmascope.json`, `registry/README.md` |
+
 ## Done in 0.1.0 (HIP executor, compile-only)
 
 | Claim | Label | Where |
@@ -220,7 +243,7 @@ empty, and no line of any log mentions HIP or a device.
 | T2 (1B tier) | not run | weights not acquired; the CPU engine accepts it (1.0 B parameters) |
 | Semantic quality of steering | not claimed | one recorded sweep, no gate; feature 161's meaning is not established (no Neuronpedia labels used) |
 | `gufo diagnose` with the installed module; `gufo model install` of the `models[]` entries | not run | |
-| Registry entry | written (draft, not submitted) | `registry/gemmascope.json` names release 0.1.0 with its commit and clean-clone digest; `registry/REVIEW.md` is the reviewer checklist self-audit; see `registry/README.md` |
+| Registry entry | written (draft, not submitted) | `registry/gemmascope.json` names release 0.1.0 with the last commit before it (the HIP package rerun above) and that commit's clean-clone digest; `registry/REVIEW.md` is the reviewer checklist self-audit; see `registry/README.md`. At release it moves to the tagged commit |
 | CPU engine speed | not a goal | scalar double loops on up to 8 threads in the provider; about 20-35 ms per generated token on the 270M (measured from the smoke: 0.55-0.73 s for 24-32 tokens including prefill) |
 
 ## Reproduce

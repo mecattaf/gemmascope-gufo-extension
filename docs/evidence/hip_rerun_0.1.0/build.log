@@ -1,0 +1,314 @@
+# gemmascope 0.1.0 at 8bd1303 (code equal to a0b1747), gemmascope-hip acceptance rerun, 2026-12-10, compute-host.
+# Staged tree equal to 8bd1303 (rsync --dry-run showed no difference). Nothing ran on a GPU or NPU.
+# Fresh configure (12 s) then build of every manifest and test target:
+#   flock build.lock, systemd-run --scope MemoryMax=12G MemorySwapMax=0, nice 10, nix develop sdk/checked-profile,
+#   bash sdk/bin/intree.sh build <src> <build>  (-j16)
+# Result: status 0 in 30 s, memory.peak 2,727,358,464 bytes; 13 compiler warnings, all in Gufo's own sources
+#   (src/platform/npu/bfp_gemm.cpp, src/runtime/constraint/json_tool_syntax.cpp, src/runtime/speculative/speculative_verifier.cpp), 0 in this repository.
+intree.sh: building gufo_gemmascope gufo_gemmascope_cpu gufo_gemmascope_hip gufo_gemmascope_decision gemmascope_sae_test gemmascope_contract_test gemmascope_config_test gemmascope_chat_template_test gemmascope_tokenizer_test gemmascope_runner_test gemmascope_model_270m_test gemmascope_reference_tiny_test gemmascope_forward_270m_test gemmascope_e2e_270m_test gemmascope_weight_map_test gemmascope_plan_test gemmascope_hip_ops_test gemmascope_hip_parity_270m_test with -j16
+[0/2] Re-checking globbed directories...
+[1/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/shutdown_signal.cpp.o
+[2/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/env.cpp.o
+[3/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/mapped_file.cpp.o
+[4/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/os_info.cpp.o
+[5/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/page_pin_linux.cpp.o
+[6/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/gpu_budget_posix.cpp.o
+[7/137] Building CXX object src/runtime/mem/CMakeFiles/gufo_mem.dir/account.cpp.o
+[8/137] Building CXX object src/runtime/mem/CMakeFiles/gufo_mem.dir/ledger.cpp.o
+[9/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/module.cpp.o
+[10/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/net.cpp.o
+[11/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/publish.cpp.o
+[12/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/fs_posix.cpp.o
+[13/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/pages_posix.cpp.o
+[14/137] Building CXX object src/runtime/mem/CMakeFiles/gufo_mem.dir/lendable.cpp.o
+[15/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/process_posix.cpp.o
+[16/137] Building CXX object src/platform/os/CMakeFiles/gufo_platform.dir/library.cpp.o
+[17/137] Building CXX object src/runtime/mem/CMakeFiles/gufo_mem.dir/state_declaration.cpp.o
+[18/137] Building CXX object src/runtime/mem/CMakeFiles/gufo_mem.dir/remap_barrier.cpp.o
+[19/137] Building CXX object src/runtime/mem/CMakeFiles/gufo_mem.dir/shared_rows.cpp.o
+[20/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/address_space.cpp.o
+[21/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/remap_barrier_device.cpp.o
+[22/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/state_lendable_range.cpp.o
+[23/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/scratch_arena.cpp.o
+[24/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/session_state.cpp.o
+[25/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/state_page_pool.cpp.o
+[26/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/state_region.cpp.o
+[27/137] Building CXX object src/ext/CMakeFiles/gufo_logging.dir/__/runtime/logging/logging.cpp.o
+[28/137] Building CXX object CMakeFiles/gufo_mem_hip.dir/src/runtime/hip/state_shared_page.cpp.o
+[29/137] Building CXX object CMakeFiles/gufo_hip_host.dir/src/runtime/hip/host_allocations.cpp.o
+[30/137] Building CXX object src/platform/npu/CMakeFiles/gufo_npu_xrt.dir/xrt_backend.cpp.o
+[31/137] Building CXX object src/ext/CMakeFiles/gufo_logging.dir/__/runtime/logging/trace.cpp.o
+[32/137] Building CXX object src/platform/npu/CMakeFiles/gufo_npu.dir/common.cpp.o
+[33/137] Building CXX object src/platform/npu/CMakeFiles/gufo_npu.dir/probe.cpp.o
+[34/137] Building CXX object src/platform/npu/CMakeFiles/gufo_npu.dir/xrt.cpp.o
+[35/137] Building CXX object src/platform/npu/CMakeFiles/gufo_npu.dir/q8_gemm.cpp.o
+[36/137] Building CXX object src/platform/npu/CMakeFiles/gufo_npu.dir/host_ops.cpp.o
+[37/137] Linking CXX shared module src/platform/npu/libgufo_npu_xrt.so
+[38/137] Building CXX object src/platform/npu/CMakeFiles/gufo_npu.dir/bfp_gemm.cpp.o
+/var/tmp/extension-tests/sdk/gufo-src/src/platform/npu/bfp_gemm.cpp: In member function ‘gufo::npu::BfpGemm::Scratch gufo::npu::BfpGemm::NewScratch(std::size_t)’:
+/var/tmp/extension-tests/sdk/gufo-src/src/platform/npu/bfp_gemm.cpp:844:63: warning: missing initializer for member ‘gufo::npu::{anonymous}::Region::staging’ [-Wmissing-field-initializers]
+  844 |   m.regions.push_back(Region{end - words, end, end - words, {}});
+      |                                                               ^
+/var/tmp/extension-tests/sdk/gufo-src/src/platform/npu/bfp_gemm.cpp: At global scope:
+/var/tmp/extension-tests/sdk/gufo-src/src/platform/npu/bfp_gemm.cpp:124:7: warning: ‘float gufo::npu::{anonymous}::FromBf16(uint16_t)’ defined but not used [-Wunused-function]
+  124 | float FromBf16(std::uint16_t h) {
+      |       ^~~~~~~~
+[39/137] Linking CXX static library src/platform/os/libgufo_platform.a
+[40/137] Linking CXX static library src/runtime/mem/libgufo_mem.a
+[41/137] Linking CXX static library src/ext/libgufo_logging.a
+[42/137] Linking CXX static library src/platform/npu/libgufo_npu.a
+[43/137] Linking CXX static library libgufo_mem_hip.a
+[44/137] Linking CXX static library libgufo_hip_host.a
+[45/137] Building the Rust components (checked)
+   Compiling gufo-ffi v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/platform/ffi)
+   Compiling smallvec v1.16.5
+   Compiling autocfg v1.5.1
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling bytemuck v1.25.2
+   Compiling quote v1.0.47
+   Compiling log v0.4.35
+   Compiling lazy_static v1.5.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling httparse v1.10.1
+   Compiling bytes v1.10.1
+   Compiling shlex v2.0.1
+   Compiling pin-project-lite v0.2.18
+   Compiling once_cell v1.21.4
+   Compiling fnv v1.0.7
+   Compiling itoa v1.0.19
+   Compiling futures-core v0.3.34
+   Compiling typenum v1.20.1
+   Compiling zeroize v1.9.2
+   Compiling regex-lite v0.1.9
+   Compiling try-lock v0.2.5
+   Compiling futures-task v0.3.34
+   Compiling untrusted v0.9.0
+   Compiling httpdate v1.0.3
+   Compiling rustls v0.23.46
+   Compiling ipnet v2.12.3
+   Compiling simd-adler32 v0.3.10
+   Compiling tower-service v0.3.3
+   Compiling percent-encoding v2.3.2
+   Compiling gufo-json v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/json)
+   Compiling subtle v2.6.1
+   Compiling base64 v0.22.1
+   Compiling cc v1.12.0
+   Compiling want v0.3.2
+   Compiling futures-channel v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling openssl-probe v0.2.2
+   Compiling crc32fast v1.5.3
+   Compiling anstyle v1.0.14
+   Compiling cpufeatures v0.3.1
+   Compiling rustls-pki-types v1.16.0
+   Compiling clap_lex v1.1.2
+   Compiling tracing-core v0.1.36
+   Compiling adler2 v2.0.1
+   Compiling gufo-sha1 v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/platform/sha1)
+   Compiling gufo-base64 v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/base64)
+   Compiling extended v0.1.0
+   Compiling fdeflate v0.3.7
+   Compiling miniz_oxide v0.9.1
+   Compiling clap_builder v4.5.61
+   Compiling miniz_oxide v0.8.9
+   Compiling zune-core v0.5.3
+   Compiling gufo-websocket v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/websocket)
+   Compiling num-traits v0.2.19
+   Compiling gufo-wav-decode v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/wav_decode)
+   Compiling gufo-resample v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/resample)
+   Compiling gufo-json-schema v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_schema)
+   Compiling gufo-metrics v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/serving/metrics)
+   Compiling gufo-tokenizer-json v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/tokenizer_json)
+   Compiling gufo-chat-request v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/chat_request)
+   Compiling http v1.3.1
+   Compiling rustls-native-certs v0.8.5
+   Compiling zune-jpeg v0.5.15
+   Compiling gufo-generation-parse v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/serving/text/generation_parse)
+   Compiling tracing v0.1.44
+   Compiling gufo-speech-request v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/speech_request)
+   Compiling gufo-embedding-request v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/embedding_request)
+   Compiling gufo-realtime-voice v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/realtime_voice)
+   Compiling gufo-chat-response v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/chat_response)
+   Compiling hybrid-array v0.4.15
+   Compiling gufo-http v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/http)
+   Compiling flate2 v1.1.10
+   Compiling gufo-jpeg-decode v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/jpeg_decode)
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling gufo-image-request v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/image_request)
+   Compiling gufo-video-request v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/video_request)
+   Compiling syn v2.0.119
+   Compiling http-body v1.1.0
+   Compiling gufo-speech-stream v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/speech_stream)
+   Compiling gufo-safetensors v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/safetensors)
+   Compiling gufo-cache-manifest v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/runtime/cache/cache_manifest)
+   Compiling gufo-gguf v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/gguf)
+   Compiling http-body-util v0.1.3
+   Compiling gufo-logit-sampler v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/runtime/sampling/logit_sampler)
+   Compiling num-complex v0.4.6
+   Compiling mio v1.2.5
+   Compiling socket2 v0.5.10
+   Compiling getrandom v0.2.17
+   Compiling digest v0.11.3
+   Compiling png v0.18.1
+   Compiling ring v0.17.14
+   Compiling sha2 v0.11.1
+   Compiling symphonia-core v0.6.1
+   Compiling gufo-crypto v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/platform/crypto)
+   Compiling gufo-video-jobs v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/serving/vision/video_jobs)
+   Compiling clap v4.5.61
+   Compiling gufo-png v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/png)
+   Compiling tokio-macros v2.5.0
+   Compiling symphonia-metadata v0.6.1
+   Compiling symphonia-codec-adpcm v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+   Compiling symphonia-bundle-mp3 v0.6.1
+   Compiling tokio v1.45.1
+   Compiling symphonia-common v0.6.1
+   Compiling symphonia-format-riff v0.6.1
+   Compiling symphonia-format-mkv v0.6.1
+   Compiling symphonia-format-ogg v0.6.1
+   Compiling symphonia-bundle-flac v0.6.1
+   Compiling symphonia-codec-vorbis v0.6.1
+   Compiling symphonia v0.6.1
+   Compiling gufo-audio-decode v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/formats/audio_decode)
+   Compiling hyper v1.6.0
+   Compiling hyper-util v0.1.14
+   Compiling gufo-http-server v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/http_server)
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling gufo-http-client v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/protocol/http_client)
+   Compiling gufo-eval v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/tooling/eval)
+   Compiling gufo-extension-manager v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/ext/extension_manager)
+   Compiling gufo-cli v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/cli/dispatch)
+   Compiling gufo-rust v0.0.0 (/var/tmp/extension-tests/sdk/gufo-src/src/platform/ffi/rust_bundle)
+    Finished `checked` profile [optimized + debuginfo] target(s) in 26.60s
+[46/137] Building CXX object CMakeFiles/gufo_core.dir/src/formats/base64/cpp/base64.cpp.o
+[47/137] Building CXX object CMakeFiles/gufo_safetensors.dir/src/formats/safetensors/cpp/safetensors.cpp.o
+[48/137] Building CXX object src/ext/CMakeFiles/gufo_ext_runtime.dir/device_probe.cpp.o
+[49/137] Building CXX object CMakeFiles/gufo_json.dir/src/formats/json/cpp/json.cpp.o
+[50/137] Building CXX object src/ext/CMakeFiles/gufo_ext_runtime.dir/host_budget.cpp.o
+[51/137] Building CXX object CMakeFiles/gufo_core.dir/src/platform/crypto/sha256.cpp.o
+[52/137] Building CXX object src/ext/CMakeFiles/gufo_ext_runtime.dir/options.cpp.o
+[53/137] Building CXX object src/ext/CMakeFiles/gufo_ext_runtime.dir/runtime.cpp.o
+[54/137] Building CXX object CMakeFiles/gufo_core.dir/src/serving/metrics/cpp/metrics.cpp.o
+[55/137] Building CXX object CMakeFiles/gufo_core.dir/src/formats/png/cpp/png.cpp.o
+[56/137] Building CXX object CMakeFiles/gufo_core.dir/src/formats/image/image.cpp.o
+[57/137] Building CXX object CMakeFiles/gufo_core.dir/src/formats/gguf/cpp/gguf_identity.cpp.o
+[58/137] Building CXX object src/ext/CMakeFiles/gufo_ext_runtime.dir/text.cpp.o
+[59/137] Building CXX object CMakeFiles/gufo_expert_stream_hip.dir/src/runtime/hip/expert_stream/store.cpp.o
+[60/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/constraint/json_tool_syntax.cpp.o
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp: In static member function ‘static const gufo::sampling::JsonConstraint::ToolSyntax& gufo::sampling::JsonConstraint::Syntax(ToolFormat)’:
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp:21:11: warning: missing initializer for member ‘gufo::sampling::JsonConstraint::TaggedArguments::parameter_separator’ [-Wmissing-field-initializers]
+   21 |           },
+      |           ^
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp:23:3: warning: missing initializer for member ‘gufo::sampling::JsonConstraint::ToolSyntax::repeat_prefix’ [-Wmissing-field-initializers]
+   23 |   };
+      |   ^
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp:23:3: warning: missing initializer for member ‘gufo::sampling::JsonConstraint::ToolSyntax::repeat_suffix’ [-Wmissing-field-initializers]
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp:23:3: warning: missing initializer for member ‘gufo::sampling::JsonConstraint::ToolSyntax::call_separator’ [-Wmissing-field-initializers]
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp:23:3: warning: missing initializer for member ‘gufo::sampling::JsonConstraint::ToolSyntax::block_close’ [-Wmissing-field-initializers]
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp:23:3: warning: missing initializer for member ‘gufo::sampling::JsonConstraint::ToolSyntax::name_delimiters’ [-Wmissing-field-initializers]
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/constraint/json_tool_syntax.cpp:23:3: warning: missing initializer for member ‘gufo::sampling::JsonConstraint::ToolSyntax::values’ [-Wmissing-field-initializers]
+[61/137] Building CXX object CMakeFiles/gufo_core.dir/src/formats/gguf/cpp/gguf_reader.cpp.o
+[62/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/constraint/json_schema_regex.cpp.o
+[63/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/constraint/json_schema_lexeme.cpp.o
+[64/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/quant/ggml_gemm.cpp.o
+[65/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/hip/hipblaslt_plan_database.cpp.o
+[66/137] Building CXX object CMakeFiles/gufo_core.dir/src/formats/audio_decode/cpp/audio.cpp.o
+[67/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/sampling/sampling.cpp.o
+[68/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/quant/ggml_dequant.cpp.o
+[69/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/lora/adapter.cpp.o
+[70/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/chat_template.cpp.o
+[71/137] Linking CXX static library libgufo_safetensors.a
+[72/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/hip/weight_upload.cpp.o
+[73/137] Linking CXX static library libgufo_json.a
+[74/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/config.cpp.o
+[75/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/speculative/speculative_verifier.cpp.o
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/speculative/speculative_verifier.cpp: In member function ‘void gufo::speculative::SpeculativeVerifier::PrepareTargetOnlyStep(PreparedStep&, const StepRequest&, bool)’:
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/speculative/speculative_verifier.cpp:348:3: warning: missing initializer for member ‘gufo::speculative::SpeculativeVerifier::StepResult::logprobs’ [-Wmissing-field-initializers]
+  348 |   };
+      |   ^
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/speculative/speculative_verifier.cpp: In member function ‘std::optional<gufo::speculative::SpeculativeVerifier::StepResult> gufo::speculative::SpeculativeVerifier::ProcessVerificationChunk(PreparedStep&, gufo::speculative::VerificationChunkResult, gufo::sampling::SamplerState&)’:
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/speculative/speculative_verifier.cpp:525:59: warning: missing initializer for member ‘gufo::speculative::SpeculativeVerifier::StepResult::logprobs’ [-Wmissing-field-initializers]
+  525 |                       .hit_eos = IsStopToken(next, eos_id)};
+      |                                                           ^
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/speculative/speculative_verifier.cpp: In member function ‘gufo::speculative::SpeculativeVerifier::StepResult gufo::speculative::SpeculativeVerifier::VerifySequentialStep(std::span<const unsigned int>, uint32_t, gufo::sampling::TokenId, gufo::sampling::TokenId, uint32_t, std::optional<unsigned int>)’:
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/speculative/speculative_verifier.cpp:844:41: warning: missing initializer for member ‘gufo::speculative::SpeculativeVerifier::StepResult::logprobs’ [-Wmissing-field-initializers]
+  844 |                       .hit_eos = hit_eos};
+      |                                         ^
+/var/tmp/extension-tests/sdk/gufo-src/src/runtime/speculative/speculative_verifier.cpp:873:41: warning: missing initializer for member ‘gufo::speculative::SpeculativeVerifier::StepResult::logprobs’ [-Wmissing-field-initializers]
+  873 |                       .hit_eos = hit_eos};
+      |                                         ^
+[76/137] Building CXX object CMakeFiles/gufo_core.dir/src/runtime/constraint/json_constraint.cpp.o
+[77/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/device_plan.cpp.o
+[78/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/parallel.cpp.o
+[79/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/probe.cpp.o
+[80/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/contract.cpp.o
+[81/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/extension.cpp.o
+[82/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/steering.cpp.o
+[83/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/reference.cpp.o
+[84/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/tokenizer.cpp.o
+[85/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/tensor_source.cpp.o
+[86/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/sae_catalog.cpp.o
+[87/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/sae.cpp.o
+[88/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/weight_map.cpp.o
+[89/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/tokenizer_loader.cpp.o
+[90/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_cpu.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/engine_cpu.cpp.o
+[91/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/hip/engine_hip.cpp.o
+[92/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/hip/executor.cpp.o
+[93/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_cpu.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/runner.cpp.o
+[94/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/hip/device_model.cpp.o
+[95/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_decision.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/engine_select.cpp.o
+[96/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_decision.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/runner_factory.cpp.o
+[97/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_decision.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/provider.cpp.o
+[98/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_config_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/config_test.cpp.o
+[99/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_contract_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/contract_test.cpp.o
+[100/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_sae_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/sae_test.cpp.o
+[101/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_tokenizer_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/tokenizer_test.cpp.o
+[102/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_chat_template_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/chat_template_test.cpp.o
+[103/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_model_270m_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/model_270m_test.cpp.o
+[104/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_runner_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/runner_test.cpp.o
+[105/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_reference_tiny_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/reference_tiny_test.cpp.o
+[106/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_weight_map_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/weight_map_test.cpp.o
+[107/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_hip_ops_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/hip_ops_test.cpp.o
+[108/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_plan_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/plan_test.cpp.o
+[109/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_e2e_270m_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/e2e_270m_test.cpp.o
+[110/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_forward_270m_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/forward_270m_test.cpp.o
+[111/137] Linking CXX static library src/ext/libgufo_ext_runtime.a
+[112/137] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gemmascope_hip_parity_270m_test.dir/var/tmp/extension-tests/gemmascope-gufo-extension/tests/hip_parity_270m_test.cpp.o
+[113/137] Linking CXX static library libgufo_expert_stream_hip.a
+[114/137] Linking CXX static library extensions/build/gemmascope/build/libgufo_gemmascope.a
+[115/137] Linking CXX static library libgufo_core.a
+[116/137] Linking CXX static library extensions/build/gemmascope/build/libgufo_gemmascope_cpu.a
+[117/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_tokenizer_test
+[118/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_chat_template_test
+[119/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_config_test
+[120/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_reference_tiny_test
+[121/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_plan_test
+[122/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_sae_test
+[123/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_weight_map_test
+[124/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_contract_test
+[125/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_runner_test
+[126/137] Linking CXX executable extensions/build/gemmascope/build/gemmascope_forward_270m_test
+[127/137] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/hip/attention.hip.cpp.o
+[128/137] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/hip/half_gemm.hip.cpp.o
+[129/137] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/hip/kernels.hip.cpp.o
+[130/137] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir/var/tmp/extension-tests/gemmascope-gufo-extension/src/hip/gemv.hip.cpp.o
+[131/137] Linking HIP static library extensions/build/gemmascope/build/libgufo_gemmascope_hip.a
+[132/137] Linking HIP static library extensions/build/gemmascope/build/libgufo_gemmascope_decision.a
+[133/137] Linking HIP executable extensions/build/gemmascope/build/gemmascope_hip_ops_test
+[134/137] Linking HIP executable extensions/build/gemmascope/build/gemmascope_hip_parity_270m_test
+[135/137] Linking HIP executable extensions/build/gemmascope/build/gemmascope_e2e_270m_test
+[136/137] Linking HIP executable extensions/build/gemmascope/build/gemmascope_model_270m_test
+intree.sh: build status=0 in 30 s
+  Hits:            1750 / 2528 (69.22%)
+  Misses:           778 / 2528 (30.78%)
+  Cache size (GB):  0.4 /  6.0 ( 6.65%)
+  Hits:            1750 / 2528 (69.22%)
+  Misses:           778 / 2528 (30.78%)
+intree.sh: cgroup /user.slice/app.slice/run-p169934-i25383430.scope memory.peak=2727358464 bytes

@@ -46,4 +46,7 @@ wrote the JSON reports again, and every gated number equals the 0.0.2
 report (`docs/evidence/forward_270m_0.1.0.json`,
 `docs/evidence/e2e_270m_0.1.0.json`). The end-to-end smoke was also
 repeated with the installed 0.1.0 module (docs/STATUS.md, "End to end rerun
-at 0.1.0").
+at 0.1.0"). At 8bd1303 the HIP package's checks were rerun: a fresh build of
+every target, the HIP target included; all 14 CPU tests; and the SDK
+install. All pass (`docs/evidence/hip_rerun_0.1.0/`; docs/STATUS.md, "HIP
+package acceptance rerun at 0.1.0").
