@@ -151,6 +151,13 @@
         "testing"
       ],
       "role": "test"
+    },
+    "gemmascope_hip_parity_27b_test": {
+      "requires": [
+        "hip",
+        "testing"
+      ],
+      "role": "test"
     }
   },
   "licenses": [

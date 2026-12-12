@@ -204,6 +204,13 @@ _gemmascope_test(hip_parity_270m "gpu;hip;gfx1151;quality;steering;external-mode
 if(TARGET gemmascope_hip_parity_270m_test)
   set_tests_properties(gemmascope.hip_parity_270m PROPERTIES TIMEOUT 3600)
 endif()
+# G3: the 27B against tools/reference/capture_27b.py's capture.
+_gemmascope_test(hip_parity_27b "gpu;hip;gfx1151;quality;external-model" MODEL
+  SOURCES tests/hip_parity_27b_test.cpp
+  LINK_LIBRARIES gufo_gemmascope_hip gufo_gemmascope gufo_ext_hip)
+if(TARGET gemmascope_hip_parity_27b_test)
+  set_tests_properties(gemmascope.hip_parity_27b PROPERTIES TIMEOUT 3600)
+endif()
 if(TARGET gemmascope_forward_270m_test)
   # The whole frozen set through the scalar reference takes minutes.
   set_tests_properties(gemmascope.forward_270m PROPERTIES TIMEOUT 3600)
