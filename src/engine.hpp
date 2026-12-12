@@ -80,10 +80,10 @@ public:
 
 /// Which engine a runner uses (the provider option --engine).
 enum class EngineKind : std::uint8_t {
-  kAuto,  ///< the CPU reference until the HIP executor passes its GPU
-          ///< gates (engine_select.cpp kAutoSelectsHip); then HIP when built
-          ///< and a gfx1151 device is visible, else CPU
-  kCpu,   ///< the scalar reference (models up to 2 B parameters)
+  kAuto,  ///< the HIP executor (a gfx1151 device is required; no CPU
+          ///< fallback)
+  kCpu,   ///< the scalar reference (models up to 2 B parameters): a test
+          ///< target, not named in the shipped manifest
   kHip,   ///< the HIP executor; an error when unavailable
 };
 

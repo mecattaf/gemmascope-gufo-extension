@@ -129,14 +129,9 @@ Request errors are `std::invalid_argument`, which gufo answers with HTTP 400
 
 Other failures are server errors (HTTP 500 `decision_failed`), among them
 `not_implemented: ...` for `encode`, `reconstruct` and `generate` when no
-engine could open the model. With `--engine auto` (the default) the CPU
-reference is used until the HIP executor passes the GPU gates of
-docs/HARDWARE.md (auto does not query the HIP runtime meanwhile); it refuses
-models above 2 B parameters (the 27B then answers `not_implemented: the CPU
-reference holds float32 weights and takes at most 2000M parameters; this
-model has 27009M; run it with the HIP engine on a gfx1151 GPU (--engine
-hip) [--engine auto does not pick the HIP executor until it passes the GPU
-gates of docs/HARDWARE.md; --engine hip runs it]`). `--engine cpu` or
-`--engine hip` that cannot open the model fails the load instead. `list` and
+engine could open the model. With `--engine auto` (the default) or `--engine hip` the HIP executor opens the
+model; without a gfx1151 device there is no engine and the load reports why
+(the CPU reference is a test target, selected only by the tests' `--engine
+cpu`; it is never a fallback). `list` and
 `tokenize` work for every model. The HIP executor has not run yet
 (docs/HARDWARE.md).

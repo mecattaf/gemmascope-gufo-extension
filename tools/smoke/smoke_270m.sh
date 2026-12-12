@@ -7,9 +7,9 @@
 #   runtime-test -- env HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
 #     HOME=<scratch> GUFO_EXTENSIONS_DIR=<store> \
 #     sh tools/smoke/smoke_270m.sh <gufo> <model dir> <sae dir> <requests> <out dir> [port] [engine]
-# The engine defaults to cpu, so the smoke never queries the HIP runtime.
+# The engine defaults to hip (the shipped engine); pass cpu for the CPU test reference.
 set -u
-gufo=$1 model=$2 sae=$3 requests=$4 out=$5 port=${6:-18431} engine=${7:-cpu}
+gufo=$1 model=$2 sae=$3 requests=$4 out=$5 port=${6:-18431} engine=${7:-hip}
 mkdir -p "$out"
 echo "== gufo --version"
 "$gufo" --version

@@ -14,7 +14,7 @@
 //     tokens of the engine run with alpha * W_dec built here (the runner's
 //     vector construction against the real SAE);
 //   - one recorded example (an alpha sweep on one feature), not gated;
-// and --engine auto stays on the CPU reference before the HIP executor's
+// and --engine auto never selects the CPU reference; the HIP executor's
 // GPU gates: on the 27B config it returns the CPU reference's refusal,
 // naming --engine hip (config only; no file of the 27B is read).
 // Needs GUFO_GEMMASCOPE_MODEL, GUFO_GEMMASCOPE_SAE_DIR and
@@ -108,12 +108,9 @@ int main() {
     const auto big = ParseTextConfig(text.str(), &why);
     EngineOptions automatic;  // kAuto, the provider's default
     auto none = big ? CreateEngine(*big, "/nonexistent", automatic, &why) : nullptr;
-    Expect(big && !none && why.find("--engine hip") != std::string::npos &&
-               (!HipEngineBuilt() ||
-                why.find("--engine auto does not pick the HIP executor") != std::string::npos),
-           "engine: --engine auto on the 27B gives the CPU reference's refusal naming "
-           "--engine hip (HIP built: " + std::string(HipEngineBuilt() ? "yes" : "no") +
-               "): " + why);
+    Expect(big && !none && !why.empty(),
+           "engine: --engine auto on the 27B config without weights gives no "
+           "engine and a reason (never the CPU reference): " + why);
   }
 
   const Value captures = gemmascope_test::ReadJson(captures_dir / "captures.json");

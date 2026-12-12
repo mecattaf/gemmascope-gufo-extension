@@ -68,7 +68,7 @@ std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
             options.provider_options, "--engine")) {
       const auto parsed = ParseEngineKind(*kind);
       if (!parsed)
-        throw std::runtime_error("--engine must be auto, cpu or hip (got " +
+        throw std::runtime_error("--engine must be auto or hip (got " +
                                  *kind + ")");
       engine.kind = *parsed;
     }

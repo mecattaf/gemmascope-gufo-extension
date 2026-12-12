@@ -8,22 +8,14 @@ greedy generation steered along SAE feature directions. It is a `decision`
 provider (`gemmascope-sae`) served at `/v1/systemone` by `gufo decide` and
 `gufo serve decision`.
 
-**Status: version 0.1.0. The CPU engine works on the test tier; the GPU
-engine for the 27B is written and compiles but has never run.** Two engines
-sit behind one seam: a scalar Gemma 3 reference forward (double
-accumulation, float32 weights, transferred from the gemma4 extension's
-`reference.cpp`), with which every op of the contract works end to end on
-`gemma-scope-2-270m-it`, matching the transformers FP32 reference
-(docs/EVALUATION.md, T1); and a dense Gemma 3 HIP executor for gfx1151
-(binary16 weights, FP32 residual stream, residual taps and steering adds;
-transferred from the gemma4 extension's `hip/`), which compiles for gfx1151
-and has not been executed. Until it passes the GPU gates of
-docs/HARDWARE.md, `--engine auto` (the default) never picks it and does not
-query the HIP runtime: auto runs the CPU reference, which refuses models
-above 2 B parameters, so by default the 27B entry answers `list` and
-`tokenize` and reports `not_implemented` for the forward ops. The HIP
-executor runs only on request (`--engine hip`). Nothing in this repository has run on
-a GPU, and the 27B base has never been loaded. GPU qualification plan:
+**Status: version 0.1.0. The GPU engine is written and compiles; what has
+run on a GPU is stated in docs/STATUS.md.** One engine ships: a dense Gemma 3
+HIP executor for gfx1151 (binary16 weights, FP32 residual stream, residual
+taps and steering adds; transferred from the gemma4 extension's `hip/`). A
+scalar Gemma 3 reference forward (double accumulation, float32 weights,
+transferred from the gemma4 extension's `reference.cpp`) exists as a test
+target only: it is the reference the HIP executor is checked against
+(docs/EVALUATION.md, T1) and the provider never falls back to it. GPU qualification plan:
 [docs/HARDWARE.md](docs/HARDWARE.md); claims and evidence:
 [docs/STATUS.md](docs/STATUS.md).
 
@@ -34,9 +26,9 @@ a GPU, and the 27B base has never been loaded. GPU qualification plan:
   `models.lock.json`.
 - **Platform:** Linux. Built and CPU-tested on an AMD Strix Halo host
   (gfx1151 toolchain); GPU execution not tested.
-- **Engine option:** `--engine auto|cpu|hip` (`gufo decide`, `gufo serve
-  decision`); `hip` fails the load when the executor or the device is
-  missing; `auto` is the CPU reference until the GPU gates pass.
+- **Engine option:** `--engine auto|hip` (`gufo decide`, `gufo serve
+  decision`); both run the HIP executor and fail the load when the executor
+  or the device is missing (no CPU fallback).
 
 ## Models and files
 

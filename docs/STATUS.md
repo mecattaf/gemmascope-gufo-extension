@@ -1,5 +1,14 @@
 # Status
 
+**2026-12-13 change (night rulings, written and compiled, not yet run on a
+GPU):** no CPU provider ships. `--engine auto` and `--engine hip` both run
+the HIP executor and fail the load without a gfx1151 device; the CPU
+reference stays as a test target (`--engine cpu` is accepted for the tests
+only and is not in the manifest help). `kAutoSelectsHip` is gone. The
+statements below that say auto runs the CPU reference describe 0.1.0 as
+reviewed on 2026-12-10, before this change.
+
+
 Version 0.1.0, 2026-12-10 (0.0.1 was the device-independent half; 0.0.2
 added the CPU engine; 0.1.0 adds the HIP executor, compiled and never run;
 the fixes of both reviews below are part of 0.1.0, which has not been

@@ -48,7 +48,7 @@
       "providers": [
         "gemmascope-sae"
       ],
-      "help": "Forward engine: auto (the CPU reference, which takes bases up to 2 B parameters, until the HIP executor passes its GPU gates), cpu, or hip (the gfx1151 executor, compiled and not yet run on a GPU)"
+      "help": "Forward engine: auto or hip, both the gfx1151 HIP executor (a GPU is required; there is no CPU fallback)"
     }
   ],
   "targets": {
