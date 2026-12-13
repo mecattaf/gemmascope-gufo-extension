@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// GPU test (labels gpu;hip;gfx1151; written, not yet run): the executor's
+// GPU test (labels gpu;hip;gfx1151; passed on the device 2026-12-13): the executor's
 // kernels against double-precision host formulas on random inputs.
 //   - EmbedRows, ScaleRmsNorm (h and the scaled x written back),
 //     RmsNorm, PostAttentionNorm, PostFeedForwardNorm (with and without the

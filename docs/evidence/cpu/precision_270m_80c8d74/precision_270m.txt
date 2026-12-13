@@ -1,0 +1,22 @@
+223: PASS  config and tokenizer load ()
+223: PASS  weights: the 270M loads as float32 ()
+223: PASS  prompts: 16 short and the longest (5306 tokens)
+223: INFO  matrices                 min cos 1 (prompt 16 layer 7 token 3656); under 0.9999/0.999/0.995/0.99: 0/0/0/0 of 101268 token-layers; at the HIP run's worst (prompt 16 layer 7 token 4427): 1
+223: PASS  variant matrices: finite residuals
+223: INFO  kv                       min cos 0.99 (prompt 16 layer 7 token 5175); under 0.9999/0.999/0.995/0.99: 278/37/5/0 of 101268 token-layers; at the HIP run's worst (prompt 16 layer 7 token 4427): 0.998
+223: PASS  variant kv: finite residuals
+223: INFO  activations              min cos 0.996 (prompt 16 layer 7 token 792); under 0.9999/0.999/0.995/0.99: 321/54/0/0 of 101268 token-layers; at the HIP run's worst (prompt 16 layer 7 token 4427): 0.999
+223: PASS  variant activations: finite residuals
+223: INFO  matrices+kv              min cos 0.99 (prompt 16 layer 7 token 5175); under 0.9999/0.999/0.995/0.99: 281/37/5/0 of 101268 token-layers; at the HIP run's worst (prompt 16 layer 7 token 4427): 0.997
+223: PASS  variant matrices+kv: finite residuals
+223: INFO  matrices+kv+activations  min cos 0.975 (prompt 16 layer 17 token 5055); under 0.9999/0.999/0.995/0.99: 496/79/11/4 of 101268 token-layers; at the HIP run's worst (prompt 16 layer 7 token 4427): 1
+223: PASS  variant matrices+kv+activations: finite residuals
+1/1 Test #223: gemmascope.precision_270m ........   Passed  160.69 sec
+The following tests passed:
+100% tests passed out of 1
+cpu               = 160.69 sec*proc (1 test)
+external-model    = 160.69 sec*proc (1 test)
+gemmascope        = 160.69 sec*proc (1 test)
+quality           = 160.69 sec*proc (1 test)
+reference         = 160.69 sec*proc (1 test)
+Total Test time (real) = 160.69 sec

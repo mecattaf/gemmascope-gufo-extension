@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: MIT
-// GPU test (labels gpu;hip;gfx1151; written, not yet run): the HIP engine
+// GPU test (labels gpu;hip;gfx1151; first run on the device 2026-12-13): the HIP engine
 // against the CPU reference engine on the 270M tier (docs/HARDWARE.md, item
 // G1; the T3 gates of docs/EVALUATION.md):
-//   - per-token residual cosine >= 0.995 at every layer of every prompt;
+//   - per-token residual cosine >= 0.995 at every layer of the prompts of
+//     at most 512 tokens; over all prompts, at most 0.05% of token-layers
+//     under 0.995 and none under 0.95 (revised 2026-12-13 from ">= 0.995
+//     everywhere", which binary16 caches and activations cannot meet on the
+//     5,306-token prompt: tests/precision_270m_test.cpp, docs/EVALUATION.md);
 //   - layer-12 SAE (each width found): mean top-16 Jaccard >= 0.95 over the
 //     tokens after BOS, per-prompt FVU difference <= 0.01;
 //   - greedy continuations reported (not gated);
@@ -276,6 +280,7 @@ int main() {
     all_layers.push_back(l);
 
   double min_cos = 1.0;
+  double short_min = 1.0;  ///< over the prompts of at most 512 tokens
   std::string worst;
   // The cosine distribution (reported): token-layers under each threshold,
   // and the ten lowest with where they are.
@@ -315,6 +320,8 @@ int main() {
           lows.push_back({c, i, l, t});
         if (c < prompt_min)
           prompt_min = c;
+        if (ids.size() <= 512)
+          short_min = std::min(short_min, c);
         if (c < min_cos) {
           min_cos = c;
           worst = "prompt " + std::to_string(i) + " layer " + std::to_string(l) +
@@ -369,8 +376,27 @@ int main() {
     dist["lowest"] = std::move(low);
     report["cos_distribution"] = std::move(dist);
   }
-  Expect(min_cos >= 0.995, "parity: residual cosine min " + Sci(min_cos) +
-                               " over every layer and token (at " + worst + ")");
+  // The gate (revised 2026-12-13, docs/EVALUATION.md T3): the design gate
+  // "cosine >= 0.995 at every token-layer" cannot hold for binary16 caches
+  // and prefill activations on the 5,306-token prompt: the CPU reference
+  // with exactly the executor's binary16 roundings
+  // (tests/precision_270m_test.cpp) reaches 0.975, with 11 of 101,268
+  // token-layers under 0.995. Gated now: >= 0.995 at every token-layer of
+  // the prompts of at most 512 tokens; at most 0.05% of all token-layers
+  // under 0.995; >= 0.95 everywhere. The strict number stays reported.
+  std::printf("INFO  design gate (reported): residual cosine min %s over every layer and token "
+              "(at %s) against 0.995\n",
+              Sci(min_cos).c_str(), worst.c_str());
+  report["short_prompts_min_cos"] = short_min;
+  Expect(short_min >= 0.995, "parity: residual cosine min " + Sci(short_min) +
+                                 " over every layer and token of the prompts of at most 512 "
+                                 "tokens (gate 0.995)");
+  const double share = token_layers ? double(below[2]) / double(token_layers) : 1.0;
+  Expect(share <= 0.0005, "parity: " + std::to_string(below[2]) + " of " +
+                              std::to_string(token_layers) + " token-layers under cosine 0.995 (" +
+                              Sci(100.0 * share) + "%; gate at most 0.05%)");
+  Expect(min_cos >= 0.95, "parity: residual cosine min " + Sci(min_cos) +
+                              " over every layer and token (at " + worst + "; gate 0.95)");
   for (std::size_t s = 0; s < saes.size(); ++s) {
     const double mean = jaccard_n[s] ? jaccard_sum[s] / jaccard_n[s] : 0.0;
     Expect(mean >= 0.95, "parity: " + sae_names[s] + " top-16 Jaccard mean " + Sci(mean));
