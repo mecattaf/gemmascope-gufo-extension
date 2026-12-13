@@ -47,6 +47,9 @@ into one directory. The 27B entry has these components:
 | `sae-big` | optional | layers 16, 31, 40, 53, 16k, `l0_big` (2.8 GB) |
 | `sae-wide` | optional | layers 16, 31, 40, 53, 65k features, small and medium (22.6 GB) |
 
+On the 27B, parity ran on the `sae` and `sae-depths` folders only; `sae-big` and
+`sae-wide` are the same code path but were not run against a reference.
+
 The provider finds SAE folders by name under `--sae-dir` (default: the
 model directory): `<site>/layer_<L>_width_<W>_l0_<size>/` with `config.json`
 and `params.safetensors`, exactly as the release stores them. Folders load

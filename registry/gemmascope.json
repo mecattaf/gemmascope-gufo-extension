@@ -23,7 +23,7 @@
       "platforms": [
         "linux"
       ],
-      "notes": "DRAFT, not submitted. Names the commit with the fixes of the second 0.1.0 review (the --engine help, the official 27B config as a fixture, one steering rounding for both engines, placeholders for host paths). Not a releasable state: the HIP executor for the 27B compiles for gfx1151 and has never run; the GPU gates of docs/HARDWARE.md (270M parity, 27B load and headroom, 27B parity, steering, throughput) are owed. The CPU reference (bases up to 2 B parameters) passes T1 at 270M. Built against gufo 0.41.0 (06aea4c2, API 0.3.76) on Linux; CPU-tested only."
+      "notes": "DRAFT, not submitted: revision and digest are those of an earlier commit and must be replaced by the filer at the release tag. Measured on gfx1151 (Linux 7.4.0-rc6, 2026-12-13): 270M parity (G0, G1 with the revised cosine gate), 27B load and requests through gufo serve decision, 27B parity against an FP32 reference (against the BF16 reference one SAE misses the FVU gate, 0.0153 vs 0.01), steering and speed. Not run: sae-big and sae-wide on the 27B, 65k SAEs, parity past 30 generated tokens at 27B, device contexts past 16,384. Built against gufo 0.41.0 (06aea4c2, API 0.3.76) on Linux; no CPU engine is selected by auto or hip."
     }
   ]
 }
