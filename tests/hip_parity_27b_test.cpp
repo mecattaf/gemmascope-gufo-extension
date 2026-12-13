@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// GPU test (labels gpu;hip;gfx1151; written, not yet run): the HIP engine on
+// GPU test (labels gpu;hip;gfx1151): the HIP engine on
 // the 27B against a transformers BF16 capture (docs/HARDWARE.md, item G3;
 // tools/reference/capture_27b.py), on the capture's few short prompts:
 //   - per-token residual cosine >= 0.995 at each captured layer;
@@ -102,19 +102,20 @@ int main() {
   if (!hip)
     return gemmascope_test::Finish();
 
+  // The SAEs are read one at a time after the engine is released (below),
+  // so their 0.7 GB each do not add to the device weights in this
+  // unified-memory host's peak.
   const SaeCatalog catalog = SaeCatalog::Scan(sae_dir, nullptr, &*config);
-  std::vector<std::shared_ptr<const Sae>> saes;
+  std::vector<std::filesystem::path> sae_folders;
   std::vector<std::string> sae_names;
   std::vector<std::uint32_t> sae_layers;
   for (const Value& v : meta.find("sae_names")->items()) {
     const auto name = ParseSaeFolder("resid_post/" + v.str());
-    if (!name)
+    const CatalogEntry* entry = name ? catalog.Find(*name) : nullptr;
+    Expect(entry != nullptr, "saes: " + v.str() + " is in the catalog");
+    if (!entry)
       continue;
-    const auto sae = catalog.Get(*name);
-    Expect(sae != nullptr, "saes: " + v.str() + " is in the catalog");
-    if (!sae)
-      continue;
-    saes.push_back(sae);
+    sae_folders.push_back(entry->folder);
     sae_names.push_back(v.str());
     sae_layers.push_back(name->layer);
   }
@@ -125,9 +126,18 @@ int main() {
   double min_cos = 1.0;
   std::string worst;
   double max_abs = 0;
-  std::vector<double> jaccard_sum(saes.size(), 0.0);
-  std::vector<std::size_t> jaccard_n(saes.size(), 0);
-  std::vector<double> fvu_diff(saes.size(), 0.0);
+  std::vector<double> jaccard_sum(sae_names.size(), 0.0);
+  std::vector<std::size_t> jaccard_n(sae_names.size(), 0);
+  std::vector<double> fvu_diff(sae_names.size(), 0.0);
+  // Per prompt: the captured and the HIP residuals of every captured layer,
+  // and which tokens the aggregates count.
+  struct Taps {
+    std::size_t n{0};
+    std::map<std::uint32_t, std::vector<float>> want, got;
+    std::vector<bool> counted;
+  };
+  std::vector<Taps> taps(records.size());
+  std::vector<Value> row_values(records.size());
   Value rows = Value::array();
   std::size_t total_tokens = 0;
   double total_prefill = 0;
@@ -177,22 +187,10 @@ int main() {
     row["tokens"] = n;
     row["prefill_seconds"] = prefill_seconds;
     row["min_cos"] = prompt_min;
-    for (std::size_t s = 0; s < saes.size(); ++s) {
-      const std::uint32_t l = sae_layers[s];
-      const auto cw = saes[s]->EncodeRows(want[l], n, 8);
-      const auto hw = saes[s]->EncodeRows(got[l], n, 8);
-      for (std::size_t t = 1; t < n; ++t) {
-        jaccard_sum[s] += Jaccard(TopK(cw[t], 16), TopK(hw[t], 16));
-        ++jaccard_n[s];
-      }
-      const auto rc = Reconstruct(*saes[s], want[l], want[l], n, cw, counted);
-      const auto rh = Reconstruct(*saes[s], got[l], got[l], n, hw, counted);
-      if (std::isfinite(rc.fvu) && std::isfinite(rh.fvu)) {
-        fvu_diff[s] = std::max(fvu_diff[s], std::abs(rc.fvu - rh.fvu));
-        row[sae_names[s] + ".fvu_capture"] = rc.fvu;
-        row[sae_names[s] + ".fvu_hip"] = rh.fvu;
-      }
-    }
+    taps[i].n = n;
+    taps[i].want = std::move(want);
+    taps[i].got = std::move(got);
+    taps[i].counted = std::move(counted);
     // Greedy continuation against the capture's (reported).
     if (const Value* greedy = r.find("greedy")) {
       const auto want_new = Ints(*greedy->find("ids"));
@@ -212,11 +210,42 @@ int main() {
       row["greedy_generated"] = got_new.size();
       row["greedy_seconds_incl_prefill"] = decode_seconds;
     }
-    rows.push_back(std::move(row));
+    row_values[i] = std::move(row);
   }
+  // The device weights go before the SAEs are read.
+  hip.reset();
+  for (std::size_t s = 0; s < sae_names.size(); ++s) {
+    std::string error;
+    const auto sae = Sae::Load(sae_folders[s], &error);
+    Expect(sae != nullptr, "saes: " + sae_names[s] + " loads (" + error + ")");
+    if (!sae)
+      continue;
+    const std::uint32_t l = sae_layers[s];
+    for (std::size_t i = 0; i < taps.size(); ++i) {
+      Taps& tp = taps[i];
+      if (tp.n == 0)
+        continue;
+      const auto cw = sae->EncodeRows(tp.want[l], tp.n, 8);
+      const auto hw = sae->EncodeRows(tp.got[l], tp.n, 8);
+      for (std::size_t t = 1; t < tp.n; ++t) {
+        jaccard_sum[s] += Jaccard(TopK(cw[t], 16), TopK(hw[t], 16));
+        ++jaccard_n[s];
+      }
+      const auto rc = Reconstruct(*sae, tp.want[l], tp.want[l], tp.n, cw, tp.counted);
+      const auto rh = Reconstruct(*sae, tp.got[l], tp.got[l], tp.n, hw, tp.counted);
+      if (std::isfinite(rc.fvu) && std::isfinite(rh.fvu)) {
+        fvu_diff[s] = std::max(fvu_diff[s], std::abs(rc.fvu - rh.fvu));
+        row_values[i][sae_names[s] + ".fvu_capture"] = rc.fvu;
+        row_values[i][sae_names[s] + ".fvu_hip"] = rh.fvu;
+      }
+    }
+  }
+  for (std::size_t i = 0; i < records.size(); ++i)
+    if (taps[i].n != 0)
+      rows.push_back(std::move(row_values[i]));
   Expect(min_cos >= 0.995, "parity: residual cosine min " + Sci(min_cos) +
                                " over the captured layers and tokens (at " + worst + ")");
-  for (std::size_t s = 0; s < saes.size(); ++s) {
+  for (std::size_t s = 0; s < sae_names.size(); ++s) {
     const double mean = jaccard_n[s] ? jaccard_sum[s] / jaccard_n[s] : 0.0;
     Expect(mean >= 0.95, "parity: " + sae_names[s] + " top-16 Jaccard mean " + Sci(mean));
     Expect(fvu_diff[s] <= 0.01,
