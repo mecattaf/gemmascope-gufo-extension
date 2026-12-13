@@ -11,7 +11,16 @@ Scope 2 16k SAEs of those layers applied to the residuals in float64 numpy
       --prompts tests/fixtures/prompts_27b_short.jsonl --out <dir> [--layers 16,31,40,53]
 
 Memory: the BF16 checkpoint is about 54 GB resident, so run it as a kit job
-(gpu_job.sh, need about 70 GiB); it uses no GPU. Writes <out>/residuals.safetensors
+(gpu_job.sh, need about 70 GiB); it uses no GPU.
+
+--precision picks the arithmetic: bf16 (the default; weights and activations
+in the checkpoint's own dtype), fp32 (the whole model upcast; 108 GB for the
+27B, so only for small models), or fp32-layers: the model is held in BF16, the
+embedding, final norm and rotary tables are upcast to FP32, and each decoder
+layer is upcast to FP32 just before it runs and cast back after, so the
+residual stream and every product are FP32 with one layer's FP32 copy (1.7 GB
+for the 27B) at a time. BF16 -> FP32 -> BF16 is exact, so fp32-layers computes
+what fp32 computes. Writes <out>/residuals.safetensors
 (p<i>.layer<L>, float32 [tokens, hidden]), <out>/captures.json (same shape as the
 270M capture: token ids, SAE metrics and top-16 per token, greedy ids) and
 <out>/receipt.json. The aggregates leave out ids {0, 1, 2, 106}: BOS 2 and PAD 0
@@ -51,6 +60,40 @@ def decoder_layers(model):
     return best
 
 
+def use_fp32_layers(model, layers):
+    """FP32 arithmetic for a BF16 model, one decoder layer upcast at a time:
+    the text model's other children (embedding, tied to lm_head; final norm;
+    rotary tables) are upcast once, and each decoder layer is upcast just
+    before it runs and cast back to BF16 after (exact both ways).
+
+    One value is not a weight: the embedding's embed_scale buffer,
+    sqrt(hidden_size), is created at load time in the load dtype, so a BF16
+    load holds it rounded to BF16 (73.5 for the 27B's sqrt(5376) = 73.32;
+    25.25 for the 270M's 25.298). It is recomputed in FP32 here, as an FP32
+    load computes it."""
+    text_model = next(m for m in model.modules() if getattr(m, "layers", None) is layers)
+    for child in text_model.children():
+        if child is not layers:
+            child.float()
+    for module in text_model.modules():
+        scale = getattr(module, "embed_scale", None)
+        if isinstance(scale, torch.Tensor):
+            module.embed_scale = torch.tensor(module.embedding_dim ** 0.5, dtype=torch.float32)
+    head = model.get_output_embeddings()
+    if head is not None and head.weight.dtype != torch.float32:
+        head.float()
+
+    def up(module, inputs):
+        module.float()
+
+    def down(module, inputs, output):
+        module.to(torch.bfloat16)
+
+    for layer in layers:
+        layer.register_forward_pre_hook(up)
+        layer.register_forward_hook(down)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -60,6 +103,7 @@ def main():
     ap.add_argument("--layers", default="16,31,40,53")
     ap.add_argument("--widths", default="16k")
     ap.add_argument("--max-new-tokens", type=int, default=8)
+    ap.add_argument("--precision", choices=["bf16", "fp32", "fp32-layers"], default="bf16")
     args = ap.parse_args()
     t0 = time.time()
     out = Path(args.out)
@@ -79,23 +123,34 @@ def main():
     receipt = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                "versions": {"python": platform.python_version(), "torch": torch.__version__,
                             "transformers": transformers.__version__, "numpy": np.__version__},
-               "precision": "bfloat16 weights and activations on the CPU (the checkpoint's own dtype)",
+               "precision": {
+                   "bf16": "bfloat16 weights and activations on the CPU (the checkpoint's own dtype)",
+                   "fp32": "float32 weights and activations on the CPU (the whole model upcast)",
+                   "fp32-layers": "float32 activations and products on the CPU; the BF16 weights of "
+                                  "each decoder layer upcast to float32 just before it runs",
+               }[args.precision],
                "attn_implementation": "eager", "device": "cpu", "layers": layer_ids,
                "masked_ids": sorted(mask_ids), "mask_source": "config.json top level eos_token_id"}
     tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     t_load = time.time()
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, local_files_only=True, dtype=torch.bfloat16, attn_implementation="eager")
+        args.model, local_files_only=True,
+        dtype=torch.float32 if args.precision == "fp32" else torch.bfloat16,
+        attn_implementation="eager")
     model.eval()
     receipt["load_seconds"] = round(time.time() - t_load, 1)
     receipt["model_class"] = type(model).__name__
     layers = decoder_layers(model)
     n_layers = len(layers)
     captured = {}
+    residual_dtypes, logits_dtypes = set(), set()
+    if args.precision == "fp32-layers":
+        use_fp32_layers(model, layers)
 
     def hook(index):
         def run(module, inputs, output):
             h = output[0] if isinstance(output, tuple) else output
+            residual_dtypes.add(str(h.dtype))
             captured[index] = h[0].detach().to(torch.float32).numpy().copy()
         return run
 
@@ -123,7 +178,9 @@ def main():
         captured.clear()
         tp = time.time()
         with torch.no_grad():
-            logits = model(torch.tensor([ids])).logits[0].to(torch.float32)
+            raw_logits = model(torch.tensor([ids]), use_cache=False).logits[0]
+        logits_dtypes.add(str(raw_logits.dtype))
+        logits = raw_logits.to(torch.float32)
         prefill_seconds = time.time() - tp
         for layer in layer_ids:
             tensors[f"p{i}.layer{layer}"] = captured[layer]
@@ -157,6 +214,8 @@ def main():
     for h in handles:
         h.remove()
     receipt["forward_seconds"] = round(time.time() - t_forward, 1)
+    receipt["residual_dtypes"] = sorted(residual_dtypes)
+    receipt["logits_dtypes"] = sorted(logits_dtypes)
 
     save_file(tensors, str(out / "residuals.safetensors"),
               metadata={"layers": ",".join(map(str, layer_ids)), "num_layers": str(n_layers),
@@ -166,6 +225,7 @@ def main():
                  "saes": "google/gemma-scope-2-27b-it@5c58dd4cddd52cef653059d85e12a86bf6222a28",
                  "layers": layer_ids, "sae_names": sae_names, "masked_ids": sorted(mask_ids),
                  "sae_reference": "float64 numpy JumpReLU, f = ReLU(z) * (z > threshold)",
+                 "precision": args.precision,
                  "prompts": args.prompts},
         "prompts": records,
     }
