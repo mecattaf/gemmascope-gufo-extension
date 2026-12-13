@@ -40,6 +40,11 @@ struct RunnerParts {
 [[nodiscard]] std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
     const gufo::ext::DecisionRunnerOptions& options, std::string* error);
 
+/// Test hook. The CPU reference engine is a test target and is never served:
+/// CreateRunner refuses `--engine cpu` unless a test has called this first.
+/// Nothing in the provider, the options or the CLI reaches it.
+void AllowCpuEngineForTests() noexcept;
+
 }  // namespace gufo::models::gemmascope
 
 #endif  // GUFO_MODELS_GEMMASCOPE_RUNNER_HPP_

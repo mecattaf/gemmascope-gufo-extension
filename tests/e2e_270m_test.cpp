@@ -92,6 +92,15 @@ int main() {
   options.provider_options["--sae-dir"] = sae_dir.string();
   // The CPU tier: never probe for a GPU.
   options.provider_options["--engine"] = std::string("cpu");
+  {
+    // The shipped factory refuses the CPU engine until a test opts in.
+    std::string refused;
+    Expect(CreateRunner(options, &refused) == nullptr &&
+               refused.find("not served") != std::string::npos,
+           "engine: --engine cpu is refused by the provider factory (" +
+               refused + ")");
+  }
+  AllowCpuEngineForTests();
   auto runner = CreateRunner(options, &error);
   Expect(runner != nullptr, "runner: the provider opens the 270M with its CPU engine (" +
                                 error + ")");

@@ -43,7 +43,11 @@ std::vector<TokenId> StopTokens(const TextConfig& config,
   return {stop.begin(), stop.end()};
 }
 
+bool g_allow_cpu_engine = false;
+
 }  // namespace
+
+void AllowCpuEngineForTests() noexcept { g_allow_cpu_engine = true; }
 
 std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
     const gufo::ext::DecisionRunnerOptions& options, std::string* error) {
@@ -70,6 +74,9 @@ std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
       if (!parsed)
         throw std::runtime_error("--engine must be auto or hip (got " +
                                  *kind + ")");
+      if (*parsed == EngineKind::kCpu && !g_allow_cpu_engine)
+        throw std::runtime_error(
+            "--engine must be auto or hip: the CPU engine is not served");
       engine.kind = *parsed;
     }
     RunnerParts parts;

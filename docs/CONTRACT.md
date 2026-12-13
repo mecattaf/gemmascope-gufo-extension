@@ -131,7 +131,8 @@ Other failures are server errors (HTTP 500 `decision_failed`), among them
 `not_implemented: ...` for `encode`, `reconstruct` and `generate` when no
 engine could open the model. With `--engine auto` (the default) or `--engine hip` the HIP executor opens the
 model; without a gfx1151 device there is no engine and the load reports why
-(the CPU reference is a test target, selected only by the tests' `--engine
-cpu`; it is never a fallback). `list` and
-`tokenize` work for every model. The HIP executor has not run yet
-(docs/HARDWARE.md).
+(the CPU reference is a test target: the provider factory refuses
+`--engine cpu` unless a test opts in with `AllowCpuEngineForTests()`; it is
+never a fallback). `list` and
+`tokenize` work for every model. The HIP executor's measured results are in
+docs/HARDWARE.md.
