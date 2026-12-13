@@ -1,0 +1,1 @@
+{"op":"encode","messages":[{"role":"user","content":"What is the capital of France?"}],"add_generation_prompt":true,"layer":31,"l0":"small","top_k":4}

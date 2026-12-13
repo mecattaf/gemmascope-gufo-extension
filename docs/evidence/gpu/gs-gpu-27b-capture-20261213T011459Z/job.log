@@ -1,0 +1,2 @@
+job gs-gpu-27b-capture start 2026-12-13T01:14:59Z lane=cpu payload=<kit dir>/payloads/gs-gpu-27b-capture.sh max=2400 need=62GiB wait=3600s
+admitted: slot=cpu need=62GiB other running needs=40GiB at 01:47:21Z

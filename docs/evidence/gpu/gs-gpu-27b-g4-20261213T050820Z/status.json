@@ -1,0 +1,10 @@
+{
+ "step": "gs-gpu-27b-g4",
+ "rc": 0,
+ "started": "2026-12-13T05:08:20Z",
+ "ended": "2026-12-13T05:22:09Z",
+ "peak_gtt": 56378621952,
+ "min_avail_kib": 72127920,
+ "contention": false,
+ "note": "payload finished"
+}

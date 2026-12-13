@@ -1,0 +1,17 @@
+# ctest -N --show-only=json-v1 -R '^gemmascope\.' (lists tests, executes none), at 8bd1303, 2026-12-10
+gemmascope.sae                 labels=cpu;gemmascope;sae  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.contract            labels=contract;cpu;gemmascope  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.config              labels=config;cpu;gemmascope  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.chat_template       labels=chat_template;cpu;gemmascope  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.tokenizer           labels=cpu;gemmascope;tokenization  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.tokenizer_model     labels=cpu;external-model;gemmascope;tokenization  SKIP_RETURN_CODE=77  RESOURCE_LOCK=gemmascope
+gemmascope.runner              labels=contract;cpu;gemmascope;sae  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.model_270m          labels=cpu;external-model;gemmascope;quality;sae  SKIP_RETURN_CODE=77  RESOURCE_LOCK=gemmascope
+gemmascope.reference_tiny      labels=cpu;gemmascope;reference  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.forward_270m        labels=cpu;external-model;gemmascope;quality;reference  SKIP_RETURN_CODE=77  RESOURCE_LOCK=gemmascope
+gemmascope.e2e_270m            labels=contract;cpu;external-model;gemmascope;reference;steering  SKIP_RETURN_CODE=77  RESOURCE_LOCK=gemmascope
+gemmascope.weight_map          labels=cpu;external-model;gemmascope;weights  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.plan                labels=cpu;gemmascope;steering;weights  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.hip_ops             labels=gemmascope;gfx1151;gpu;hip  SKIP_RETURN_CODE=77  RESOURCE_LOCK=
+gemmascope.hip_parity_270m     labels=external-model;gemmascope;gfx1151;gpu;hip;quality;steering  SKIP_RETURN_CODE=77  RESOURCE_LOCK=gemmascope
+gemmascope.schemas             labels=contract;cpu;gemmascope  SKIP_RETURN_CODE=None  RESOURCE_LOCK=

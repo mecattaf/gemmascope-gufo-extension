@@ -1,0 +1,141 @@
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 224
+    Start 224: gemmascope.weight_map
+
+224: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_weight_map_test
+224: Working Directory: <build dir>/extensions/build/gemmascope/build
+224: Test timeout computed to be: 1500
+224: PASS  tiny: fixture opens ()
+224: PASS  tiny: the weight map resolves ()
+224: PASS  tiny: 54 entries, 54 expected
+224: PASS  tiny: every tensor of the file is read
+224: PASS  tiny: At() finds every role in every layer
+224: PASS  tiny: locations 
+224: PASS  tiny: device bytes are 2 per matrix value and 4 per norm value
+224: PASS  tiny: the map counts TextParameterCount's parameters
+224: PASS  refusal: a missing k_norm is named (the checkpoint has no model.layers.0.self_attn.k_norm.weight)
+224: PASS  refusal: a wrong down_proj shape is named (model.layers.0.mlp.down_proj.weight is 32x96, expected 64x96)
+224: PASS  refusal: a decoder tensor the map does not read is named (the checkpoint has model.layers.0.self_attn.v_norm.weight, which this Gemma 3 decoder does not use)
+224: PASS  refusal: an lm_head beside a tied config (config ties the head but the checkpoint has lm_head.weight)
+224: PASS  270M config: 236 tensors, tied head
+224: PASS  270M config: the map counts TextParameterCount's parameters
+224: PASS  270M config: q_proj is [4 x 256][640]
+224: PASS  270M config: 536,308,224 device bytes (536308224)
+224: PASS  27B config: 808 tensors, tied head
+224: PASS  27B config: multimodal prefix language_model.model.
+224: PASS  27B config: k_proj is [16 x 128][5376]
+224: PASS  27B config: down_proj is [5376][21504]
+224: PASS  27B config: the map counts TextParameterCount's parameters (27009346304)
+224: PASS  27B config: 54,021,401,600 device bytes (54021401600)
+224: PASS  GUFO_GEMMASCOPE_MODEL: headers open ()
+224: PASS  GUFO_GEMMASCOPE_MODEL: map resolves ()
+224: PASS  GUFO_GEMMASCOPE_MODEL: 1 files
+224: PASS  GUFO_GEMMASCOPE_MODEL: 236 decoder tensors
+224: PASS  GUFO_GEMMASCOPE_MODEL: every decoder tensor is BF16
+224: PASS  GUFO_GEMMASCOPE_MODEL: 0 tensors left unread
+224: PASS  GUFO_GEMMASCOPE_MODEL: the unread tensors are the vision tower and projector
+224: PASS  GUFO_GEMMASCOPE_MODEL: byte ranges inside their shards 
+224: PASS  GUFO_GEMMASCOPE_MODEL: stored BF16 bytes match the planned bytes
+224: INFO  GUFO_GEMMASCOPE_MODEL plan at 8192 positions, 512-row prefill:
+224: | Item | Bytes | Size |
+224: | --- | ---: | --- |
+224: | weights (binary16 matrices, float32 norms) | 537274880 | 0.54 GB (0.50 GiB) |
+224: | RoPE tables | 9216 | 0.00 GB (0.00 GiB) |
+224: | K/V caches | 40894464 | 0.04 GB (0.04 GiB) |
+224: | forward scratch | 20803840 | 0.02 GB (0.02 GiB) |
+224: | device total | 598982400 | 0.60 GB (0.56 GiB) |
+224: | SAE set on the host (float32) | 0 | 0.00 GB (0.00 GiB) |
+224: | device + SAE set | 598982400 | 0.60 GB (0.56 GiB) |
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: headers open ()
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: map resolves ()
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: 12 files
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: 808 decoder tensors
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: every decoder tensor is BF16
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: 439 tensors left unread
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: the unread tensors are the vision tower and projector
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: byte ranges inside their shards 
+224: PASS  GUFO_GEMMASCOPE_27B_MODEL: stored BF16 bytes match the planned bytes
+224: INFO  GUFO_GEMMASCOPE_27B_MODEL plan at 8192 positions, 512-row prefill:
+224: | Item | Bytes | Size |
+224: | --- | ---: | --- |
+224: | weights (binary16 matrices, float32 norms) | 54024711168 | 54.02 GB (50.31 GiB) |
+224: | RoPE tables | 8704 | 0.00 GB (0.00 GiB) |
+224: | K/V caches | 1325400064 | 1.33 GB (1.23 GiB) |
+224: | forward scratch | 172014080 | 0.17 GB (0.16 GiB) |
+224: | device total | 55522134016 | 55.52 GB (51.71 GiB) |
+224: | SAE set on the host (float32) | 0 | 0.00 GB (0.00 GiB) |
+224: | device + SAE set | 55522134016 | 55.52 GB (51.71 GiB) |
+224: OK (0 failures)
+1/2 Test #224: gemmascope.weight_map ............   Passed    0.64 sec
+test 225
+    Start 225: gemmascope.plan
+
+225: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_plan_test
+225: Working Directory: <build dir>/extensions/build/gemmascope/build
+225: Test timeout computed to be: 1500
+225: PASS  pattern: 27B (no layer_types, pattern 6) has full layers 5, 11, ..., 59
+225: PASS  pattern: 270M lists full layers 5, 11, 17
+225: PASS  ring: window + rows rounded up to 256
+225: PASS  kv: 27B sliding layers hold 1536-slot rings, full layers 8192 slots
+225: PASS  kv: 27B at 8192 positions is 1,325,400,064 bytes (1325400064)
+225: PASS  kv: a context below the ring keeps every layer linear
+225: PASS  kv: 27B at 131072 positions is 11,391,729,664 bytes
+225: PASS  scratch: every buffer aligned, in order
+225: PASS  scratch: binary16 rows as wide as the down projection's input
+225: PASS  scratch: 27B at 512 rows is 172,014,080 bytes (172014080)
+225: PASS  scratch: GEMV-only forwards need no binary16 rows
+225: INFO  27B, 8192 positions, 512-row prefill, four 16k SAEs:
+225: | Item | Bytes | Size |
+225: | --- | ---: | --- |
+225: | weights (binary16 matrices, float32 norms) | 54024711168 | 54.02 GB (50.31 GiB) |
+225: | RoPE tables | 8704 | 0.00 GB (0.00 GiB) |
+225: | K/V caches | 1325400064 | 1.33 GB (1.23 GiB) |
+225: | forward scratch | 172014080 | 0.17 GB (0.16 GiB) |
+225: | device total | 55522134016 | 55.52 GB (51.71 GiB) |
+225: | SAE set on the host (float32) | 2819182592 | 2.82 GB (2.63 GiB) |
+225: | device + SAE set | 58341316608 | 58.34 GB (54.33 GiB) |
+225: PASS  plan: 27B weights 54,021,401,600 bytes + 808 tails
+225: PASS  plan: two 64-entry RoPE tables
+225: PASS  plan: device total = weights + RoPE + K/V + scratch
+225: PASS  plan: 27B SAE bytes 0.70 GB (16k), 2.82 GB (65k), 11.28 GB (262k)
+225: PASS  plan: four 16k SAEs hold 2.82 GB and cost 352 M MACs per token
+225: PASS  plan: unified total adds the host SAE set
+225: PASS  plan: 27B with 8192 positions stays under 64 GB of device memory
+225: PASS  plan: sizes print
+225: PASS  steer: an empty plan is valid
+225: PASS  steer: a layer inside the model is valid
+225: PASS  steer: layer 4 of a 4-layer model is refused
+225: PASS  steer: a vector of the wrong width is refused
+225: PASS  steer: a non-finite value is refused
+225: PASS  steer: no adds, no layers
+225: PASS  steer: alpha = 0 vectors leave every layer unsteered
+225: PASS  steer: adds that sum to zero leave the layer unsteered
+225: PASS  steer: layers in increasing order
+225: PASS  steer: a generated-only add leaves prompt rows unsteered
+225: PASS  steer: generated rows take every add, prompt rows the prompt adds
+225: PASS  engine: --engine takes auto, cpu and hip
+225: OK (0 failures)
+2/2 Test #225: gemmascope.plan ..................   Passed    0.06 sec
+
+The following tests passed:
+	gemmascope.weight_map
+	gemmascope.plan
+
+100% tests passed out of 2
+
+Label Time Summary:
+cpu               =   0.70 sec*proc (2 tests)
+external-model    =   0.64 sec*proc (1 test)
+gemmascope        =   0.70 sec*proc (2 tests)
+steering          =   0.06 sec*proc (1 test)
+weights           =   0.70 sec*proc (2 tests)
+
+Total Test time (real) =   0.71 sec

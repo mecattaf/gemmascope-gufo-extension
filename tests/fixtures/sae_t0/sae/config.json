@@ -1,0 +1,10 @@
+{
+  "hf_hook_point_in": "synthetic.in",
+  "hf_hook_point_out": "synthetic.out",
+  "width": 512,
+  "model_name": "synthetic",
+  "architecture": "jump_relu",
+  "l0": 0,
+  "affine_connection": false,
+  "type": "sae"
+}

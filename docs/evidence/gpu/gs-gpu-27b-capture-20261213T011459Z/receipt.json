@@ -1,0 +1,42 @@
+{
+ "started": "2026-12-13T02:47:24+0100",
+ "versions": {
+  "python": "3.13.16",
+  "torch": "2.14.1",
+  "transformers": "5.17.0",
+  "numpy": "2.5.3"
+ },
+ "precision": "bfloat16 weights and activations on the CPU (the checkpoint's own dtype)",
+ "attn_implementation": "eager",
+ "device": "cpu",
+ "layers": [
+  16,
+  31,
+  40,
+  53
+ ],
+ "masked_ids": [
+  0,
+  1,
+  2,
+  106
+ ],
+ "mask_source": "config.json top level eos_token_id",
+ "load_seconds": 146.6,
+ "model_class": "Gemma3ForConditionalGeneration",
+ "forward_seconds": 809.4,
+ "outputs": {
+  "residuals.safetensors": {
+   "bytes": 7312760,
+   "sha256": "58b5c29e41a8a40b178e84d530f637ee674b8981a4e7539b5399ca1860fa6c3f"
+  },
+  "captures.json": {
+   "bytes": 735051,
+   "sha256": "4e4f30cf86dd8257a7ee8f78833bd0af42bc3a200bc208237f968226b94aa97b"
+  }
+ },
+ "max_rss_mib": 59149.5,
+ "seconds": 1004.2,
+ "prompts": 4,
+ "tokens": 85
+}

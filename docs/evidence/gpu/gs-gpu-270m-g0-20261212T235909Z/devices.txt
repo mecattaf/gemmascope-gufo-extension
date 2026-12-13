@@ -1,0 +1,6 @@
+crw-rw-rw- 1 nobody nogroup 242, 0 Dec 13 00:34 /dev/kfd
+
+/dev/dri:
+total 0
+crw-rw-rw- 1 nobody nogroup 226, 128 Dec 13 00:34 renderD128
+7.4.0-rc6

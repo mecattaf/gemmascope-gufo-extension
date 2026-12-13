@@ -1,0 +1,12 @@
+job gs-gpu-27b-fp32 start 2026-12-13T03:52:51Z lane=gpu payload=<kit dir>/payloads/gs-gpu-27b-fp32.sh max=7200 need=60GiB wait=3600s
+waiting: in line behind muse-lens-u2 (03:52:51Z)
+waiting: in line behind qwen38-lens-g2 (03:53:11Z)
+<kit dir>/gpu_job.sh: line 57: <kit dir>/want.gpu: No such file or directory
+admitted: slot=gpu need=60GiB running cpu jobs=16GiB device share=0GiB at 04:20:47Z
+1 {"op":"encode","text":"the quick brown fox jumps over a lazy dog while -> 200 3.797582
+2 {"op":"encode","text":"the quick brown fox jumps over a lazy dog while -> 200 12.753099
+3 {"op":"encode","text":"the quick brown fox jumps over a lazy dog while -> 200 48.948670
+4 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 14.945163
+5 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 14.973985
+6 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 16.284140
+7 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 17.538018

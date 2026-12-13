@@ -1,0 +1,4 @@
+{"name": "sky", "messages": [{"role": "user", "content": "Why is the sky blue?"}], "add_generation_prompt": true, "generate": true}
+{"name": "capital", "messages": [{"role": "user", "content": "What is the capital of France?"}], "add_generation_prompt": true, "generate": true}
+{"name": "system_brief", "messages": [{"role": "system", "content": "Answer in one short sentence."}, {"role": "user", "content": "What does a sparse autoencoder do?"}], "add_generation_prompt": true, "generate": true}
+{"name": "multi_turn", "messages": [{"role": "user", "content": "Name a prime number."}, {"role": "assistant", "content": "7"}, {"role": "user", "content": "Name a larger one."}], "add_generation_prompt": true, "generate": true}

@@ -1,0 +1,47 @@
+Test project <build dir>
+      Start 213: gemmascope.sae
+ 1/14 Test #213: gemmascope.sae ...................   Passed    0.04 sec
+      Start 214: gemmascope.contract
+ 2/14 Test #214: gemmascope.contract ..............   Passed    0.03 sec
+      Start 215: gemmascope.config
+ 3/14 Test #215: gemmascope.config ................   Passed    0.03 sec
+      Start 216: gemmascope.chat_template
+ 4/14 Test #216: gemmascope.chat_template .........   Passed    0.04 sec
+      Start 217: gemmascope.tokenizer
+ 5/14 Test #217: gemmascope.tokenizer .............   Passed    0.03 sec
+      Start 218: gemmascope.tokenizer_model
+ 6/14 Test #218: gemmascope.tokenizer_model .......   Passed    1.40 sec
+      Start 219: gemmascope.runner
+ 7/14 Test #219: gemmascope.runner ................   Passed    0.08 sec
+      Start 220: gemmascope.model_270m
+ 8/14 Test #220: gemmascope.model_270m ............   Passed   37.10 sec
+      Start 221: gemmascope.reference_tiny
+ 9/14 Test #221: gemmascope.reference_tiny ........   Passed    0.04 sec
+      Start 222: gemmascope.forward_270m
+10/14 Test #222: gemmascope.forward_270m ..........   Passed  123.01 sec
+      Start 223: gemmascope.e2e_270m
+11/14 Test #223: gemmascope.e2e_270m ..............   Passed   17.79 sec
+      Start 224: gemmascope.weight_map
+12/14 Test #224: gemmascope.weight_map ............   Passed    0.51 sec
+      Start 225: gemmascope.plan
+13/14 Test #225: gemmascope.plan ..................   Passed    0.04 sec
+      Start 228: gemmascope.schemas
+14/14 Test #228: gemmascope.schemas ...............   Passed    0.05 sec
+
+100% tests passed out of 14
+
+Label Time Summary:
+chat_template     =   0.04 sec*proc (1 test)
+config            =   0.03 sec*proc (1 test)
+contract          =  17.96 sec*proc (4 tests)
+cpu               = 180.20 sec*proc (14 tests)
+external-model    = 179.81 sec*proc (5 tests)
+gemmascope        = 180.20 sec*proc (14 tests)
+quality           = 160.11 sec*proc (2 tests)
+reference         = 140.84 sec*proc (3 tests)
+sae               =  37.22 sec*proc (3 tests)
+steering          =  17.83 sec*proc (2 tests)
+tokenization      =   1.44 sec*proc (2 tests)
+weights           =   0.55 sec*proc (2 tests)
+
+Total Test time (real) = 180.23 sec

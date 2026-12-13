@@ -1,0 +1,10 @@
+{
+ "step": "gs-gpu-27b-capture",
+ "rc": 0,
+ "started": "2026-12-13T01:14:59Z",
+ "ended": "2026-12-13T02:04:11Z",
+ "peak_gtt": 7135744000,
+ "min_avail_kib": 109381888,
+ "contention": false,
+ "note": "payload finished"
+}

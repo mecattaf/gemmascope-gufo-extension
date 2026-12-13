@@ -1,0 +1,17 @@
+2026-12-13 03:47:56 [INFO] [gpu] event=queue_budget kind=decision observed=0 budget=8 expected_max=5 cap=runtime
+2026-12-13 03:47:56 [INFO] [loader] event=load_started kind=decision artifact=<27B model dir> rss_mib=135 host_available_mib=108382
+2026-12-13 03:58:13 [INFO] [loader] event=load_completed kind=decision elapsed_ms=616464 monotonic_us=12241152908 model=gemma-scope-2-27b-it context_tokens=8192 rss_mib=123 host_available_mib=54581 gpu_device_used_mib=60401 gpu_device_total_mib=131072
+2026-12-13 03:58:13 [INFO] [server] event=listening monotonic_us=12241162593 address=http://127.0.0.1:18432 max_connections=16 max_body_bytes=8388608
+2026-12-13 03:58:13 [INFO] [http] request=r2 event=received method=POST path=/v1/systemone body_bytes=13
+2026-12-13 03:58:13 [INFO] [http] request=r2 event=completed method=POST path=/v1/systemone status=200 duration_ms=3.9 outcome=completed rss_mib=127 host_available_mib=54568
+2026-12-13 03:58:13 [INFO] [http] request=r3 event=received method=POST path=/v1/systemone body_bytes=89
+2026-12-13 03:58:13 [INFO] [http] request=r3 event=completed method=POST path=/v1/systemone status=200 duration_ms=6.4 outcome=completed rss_mib=128 host_available_mib=54673
+2026-12-13 03:58:13 [INFO] [http] request=r4 event=received method=POST path=/v1/systemone body_bytes=150
+2026-12-13 03:58:20 [INFO] [http] request=r4 event=completed method=POST path=/v1/systemone status=200 duration_ms=7170.2 outcome=completed rss_mib=803 host_available_mib=54474
+2026-12-13 03:58:20 [INFO] [http] request=r5 event=received method=POST path=/v1/systemone body_bytes=146
+2026-12-13 03:58:27 [INFO] [http] request=r5 event=completed method=POST path=/v1/systemone status=200 duration_ms=6793.3 outcome=completed rss_mib=1475 host_available_mib=53721
+2026-12-13 03:58:27 [INFO] [http] request=r6 event=received method=POST path=/v1/systemone body_bytes=17510
+2026-12-13 03:59:43 [INFO] [http] request=r6 event=completed method=POST path=/v1/systemone status=200 duration_ms=75736.5 outcome=completed rss_mib=1510 host_available_mib=53655
+2026-12-13 03:59:43 [INFO] [http] request=r7 event=received method=POST path=/v1/systemone body_bytes=111
+2026-12-13 03:59:52 [INFO] [http] request=r7 event=completed method=POST path=/v1/systemone status=200 duration_ms=9000.9 outcome=completed rss_mib=1510 host_available_mib=53677
+2026-12-13 03:59:52 [INFO] [server] event=shutdown_requested signal=15

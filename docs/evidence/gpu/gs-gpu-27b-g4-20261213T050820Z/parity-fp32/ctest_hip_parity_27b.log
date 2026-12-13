@@ -1,0 +1,80 @@
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 229
+    Start 229: gemmascope.hip_parity_27b
+
+229: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_hip_parity_27b_test
+229: Working Directory: <build dir>/extensions/build/gemmascope/build
+229: Test timeout computed to be: 3600
+229: PASS  the 27B config opens ()
+229: PASS  captures: residuals.safetensors opens ()
+229: PASS  captures: the masked ids are {0, 1, 2, 106}
+229: PASS  engine: the HIP engine uploads the 27B in 10 s ()
+229: PASS  saes: layer_16_width_16k_l0_small is in the catalog
+229: PASS  saes: layer_16_width_16k_l0_medium is in the catalog
+229: PASS  saes: layer_31_width_16k_l0_small is in the catalog
+229: PASS  saes: layer_31_width_16k_l0_medium is in the catalog
+229: PASS  saes: layer_40_width_16k_l0_small is in the catalog
+229: PASS  saes: layer_40_width_16k_l0_medium is in the catalog
+229: PASS  saes: layer_53_width_16k_l0_small is in the catalog
+229: PASS  saes: layer_53_width_16k_l0_medium is in the catalog
+229: PASS  steering: layer_31_width_16k_l0_small loads ()
+229: PASS  steering: an all-zero plan gives bit-identical taps
+229: PASS  steering: layer 30 is unchanged by a layer-31 add
+229: PASS  steering: the layer-31 tap moves by alpha * W_dec (rel 1.08e-06)
+229: PASS  steering: a zero generated-row plan keeps the greedy tokens
+229: INFO  steering: |W_dec[7]| 1, median layer-31 row norm 4.07e+04, alpha 2.035e+04
+229: INFO  steering: greedy unsteered: 818 7217 563 3730 1547 529 496 20284 2760 5213 30958 53700 19389 84750 5715 236789
+229: INFO  steering: greedy steered:   2165 236795 236795 236795 236795 236795 236795 3107 6749 6749 6749 531 531 531 568 6749 (first 0 tokens equal)
+229: PASS  saes: layer_16_width_16k_l0_small loads ()
+229: PASS  saes: layer_16_width_16k_l0_medium loads ()
+229: PASS  saes: layer_31_width_16k_l0_small loads ()
+229: PASS  saes: layer_31_width_16k_l0_medium loads ()
+229: PASS  saes: layer_40_width_16k_l0_small loads ()
+229: PASS  saes: layer_40_width_16k_l0_medium loads ()
+229: PASS  saes: layer_53_width_16k_l0_small loads ()
+229: PASS  saes: layer_53_width_16k_l0_medium loads ()
+229: PASS  parity: residual cosine min 1 over the captured layers and tokens (at system_brief layer 53 token 21)
+229: PASS  parity: layer_16_width_16k_l0_small top-16 Jaccard mean 1
+229: PASS  parity: layer_16_width_16k_l0_small per-prompt FVU diff max 9.97e-05
+229: PASS  parity: layer_16_width_16k_l0_medium top-16 Jaccard mean 1
+229: PASS  parity: layer_16_width_16k_l0_medium per-prompt FVU diff max 4.17e-06
+229: PASS  parity: layer_31_width_16k_l0_small top-16 Jaccard mean 0.999
+229: PASS  parity: layer_31_width_16k_l0_small per-prompt FVU diff max 4.06e-05
+229: PASS  parity: layer_31_width_16k_l0_medium top-16 Jaccard mean 1
+229: PASS  parity: layer_31_width_16k_l0_medium per-prompt FVU diff max 3.85e-05
+229: PASS  parity: layer_40_width_16k_l0_small top-16 Jaccard mean 1
+229: PASS  parity: layer_40_width_16k_l0_small per-prompt FVU diff max 1.99e-05
+229: PASS  parity: layer_40_width_16k_l0_medium top-16 Jaccard mean 1
+229: PASS  parity: layer_40_width_16k_l0_medium per-prompt FVU diff max 2.78e-05
+229: PASS  parity: layer_53_width_16k_l0_small top-16 Jaccard mean 0.999
+229: PASS  parity: layer_53_width_16k_l0_small per-prompt FVU diff max 6.28e-05
+229: PASS  parity: layer_53_width_16k_l0_medium top-16 Jaccard mean 0.999
+229: PASS  parity: layer_53_width_16k_l0_medium per-prompt FVU diff max 9.59e-05
+229: INFO  largest |residual| at the captured layers: 889012.7 (binary16 max 65504)
+229: INFO  prefill 85 tokens in 1.47 s over the prompts
+229: OK (0 failures)
+1/1 Test #229: gemmascope.hip_parity_27b ........   Passed   88.01 sec
+
+The following tests passed:
+	gemmascope.hip_parity_27b
+
+100% tests passed out of 1
+
+Label Time Summary:
+external-model    =  88.01 sec*proc (1 test)
+gemmascope        =  88.01 sec*proc (1 test)
+gfx1151           =  88.01 sec*proc (1 test)
+gpu               =  88.01 sec*proc (1 test)
+hip               =  88.01 sec*proc (1 test)
+quality           =  88.01 sec*proc (1 test)
+
+Total Test time (real) =  88.04 sec
+ctest rc=0

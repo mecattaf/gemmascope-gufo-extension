@@ -1,0 +1,762 @@
+[
+ {
+  "name": "encode_minimal",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "encode_full",
+  "body": {
+   "op": "encode",
+   "model": "gemma-scope-2-270m-it",
+   "messages": [
+    {
+     "role": "system",
+     "content": "Be brief."
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Hello"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "Hi."
+    },
+    {
+     "role": "user",
+     "content": "Bye"
+    }
+   ],
+   "add_generation_prompt": true,
+   "site": "resid_post",
+   "layer": 12,
+   "width": "16k",
+   "l0": "small",
+   "top_k": 0,
+   "include_bos": true
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "encode_text",
+  "body": {
+   "op": "encode",
+   "text": "The quick brown fox",
+   "layer": 12,
+   "l0": "small"
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "encode_no_layer",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ]
+  },
+  "parse": "bad_layer",
+  "check": null
+ },
+ {
+  "name": "encode_negative_layer",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": -1
+  },
+  "parse": "bad_layer",
+  "check": null
+ },
+ {
+  "name": "encode_fractional_layer",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 1.5
+  },
+  "parse": "bad_layer",
+  "check": null
+ },
+ {
+  "name": "encode_layer_out_of_model",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 18
+  },
+  "parse": "ok",
+  "check": "bad_layer"
+ },
+ {
+  "name": "encode_missing_sae",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 5
+  },
+  "parse": "ok",
+  "check": "sae_not_found"
+ },
+ {
+  "name": "encode_big_not_installed",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "l0": "big"
+  },
+  "parse": "ok",
+  "check": "sae_not_found"
+ },
+ {
+  "name": "encode_other_site",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "site": "mlp_out"
+  },
+  "parse": "ok",
+  "check": "unsupported_site"
+ },
+ {
+  "name": "encode_bad_site",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "site": "resid_pre"
+  },
+  "parse": "bad_site",
+  "check": null
+ },
+ {
+  "name": "encode_bad_width",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "width": "16K"
+  },
+  "parse": "bad_width",
+  "check": null
+ },
+ {
+  "name": "encode_bad_l0",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "l0": "large"
+  },
+  "parse": "bad_l0",
+  "check": null
+ },
+ {
+  "name": "encode_bad_top_k",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "top_k": 257
+  },
+  "parse": "bad_top_k",
+  "check": null
+ },
+ {
+  "name": "encode_unknown_member",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "steer": []
+  },
+  "parse": "bad_request",
+  "check": null
+ },
+ {
+  "name": "encode_both_inputs",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "text": "x",
+   "layer": 12
+  },
+  "parse": "bad_input",
+  "check": null
+ },
+ {
+  "name": "encode_no_input",
+  "body": {
+   "op": "encode",
+   "layer": 12
+  },
+  "parse": "bad_input",
+  "check": null
+ },
+ {
+  "name": "encode_text_generation_prompt",
+  "body": {
+   "op": "encode",
+   "text": "x",
+   "add_generation_prompt": true,
+   "layer": 12
+  },
+  "parse": "bad_input",
+  "check": null
+ },
+ {
+  "name": "encode_include_bos_string",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "include_bos": "yes"
+  },
+  "parse": "bad_field",
+  "check": null
+ },
+ {
+  "name": "messages_empty",
+  "body": {
+   "op": "encode",
+   "messages": [],
+   "layer": 12
+  },
+  "parse": "bad_messages",
+  "check": null
+ },
+ {
+  "name": "messages_bad_role",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "tool",
+     "content": "x"
+    }
+   ],
+   "layer": 12
+  },
+  "parse": "bad_messages",
+  "check": null
+ },
+ {
+  "name": "messages_late_system",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "a"
+    },
+    {
+     "role": "system",
+     "content": "b"
+    }
+   ],
+   "layer": 12
+  },
+  "parse": "bad_messages",
+  "check": null
+ },
+ {
+  "name": "messages_not_alternating",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "a"
+    },
+    {
+     "role": "user",
+     "content": "b"
+    }
+   ],
+   "layer": 12
+  },
+  "parse": "bad_messages",
+  "check": null
+ },
+ {
+  "name": "messages_assistant_first",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "assistant",
+     "content": "a"
+    }
+   ],
+   "layer": 12
+  },
+  "parse": "bad_messages",
+  "check": null
+ },
+ {
+  "name": "messages_image",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "url": "x"
+      }
+     ]
+    }
+   ],
+   "layer": 12
+  },
+  "parse": "bad_messages",
+  "check": null
+ },
+ {
+  "name": "messages_extra_member",
+  "body": {
+   "op": "encode",
+   "messages": [
+    {
+     "role": "user",
+     "content": "a",
+     "name": "x"
+    }
+   ],
+   "layer": 12
+  },
+  "parse": "bad_messages",
+  "check": null
+ },
+ {
+  "name": "reconstruct_minimal",
+  "body": {
+   "op": "reconstruct",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "l0": "small"
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "reconstruct_top_k",
+  "body": {
+   "op": "reconstruct",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "layer": 12,
+   "top_k": 3
+  },
+  "parse": "bad_request",
+  "check": null
+ },
+ {
+  "name": "generate_minimal",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ]
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "generate_steer",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "max_tokens": 32,
+   "temperature": 0,
+   "steer": [
+    {
+     "layer": 12,
+     "l0": "small",
+     "feature": 123,
+     "alpha": 4.0
+    },
+    {
+     "layer": 12,
+     "width": "16k",
+     "l0": "medium",
+     "feature": 0,
+     "alpha": -2.5,
+     "apply_to": "generated"
+    }
+   ]
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "generate_steer_feature_out_of_range",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "steer": [
+    {
+     "layer": 12,
+     "feature": 16384,
+     "alpha": 1
+    }
+   ]
+  },
+  "parse": "ok",
+  "check": "bad_steer"
+ },
+ {
+  "name": "generate_steer_alpha_past_float32",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "steer": [
+    {
+     "layer": 12,
+     "l0": "small",
+     "feature": 123,
+     "alpha": 1e+42
+    }
+   ]
+  },
+  "parse": "ok",
+  "check": "ok",
+  "note": "finite, so the contract and the schema accept it; the runner refuses it as bad_steer because alpha * W_dec rounds past float32 (tests/runner_test.cpp)"
+ },
+ {
+  "name": "generate_steer_missing_sae",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "steer": [
+    {
+     "layer": 3,
+     "feature": 1,
+     "alpha": 1
+    }
+   ]
+  },
+  "parse": "ok",
+  "check": "sae_not_found"
+ },
+ {
+  "name": "generate_steer_no_alpha",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "steer": [
+    {
+     "layer": 12,
+     "feature": 1
+    }
+   ]
+  },
+  "parse": "bad_steer",
+  "check": null
+ },
+ {
+  "name": "generate_steer_no_layer",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "steer": [
+    {
+     "feature": 1,
+     "alpha": 1
+    }
+   ]
+  },
+  "parse": "bad_steer",
+  "check": null
+ },
+ {
+  "name": "generate_steer_bad_apply",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "steer": [
+    {
+     "layer": 12,
+     "feature": 1,
+     "alpha": 1,
+     "apply_to": "prompt"
+    }
+   ]
+  },
+  "parse": "bad_steer",
+  "check": null
+ },
+ {
+  "name": "generate_steer_bad_width",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "steer": [
+    {
+     "layer": 12,
+     "width": "8k",
+     "feature": 1,
+     "alpha": 1
+    }
+   ]
+  },
+  "parse": "bad_width",
+  "check": null
+ },
+ {
+  "name": "generate_temperature",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "temperature": 0.7
+  },
+  "parse": "bad_temperature",
+  "check": null
+ },
+ {
+  "name": "generate_zero_tokens",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "max_tokens": 0
+  },
+  "parse": "bad_max_tokens",
+  "check": null
+ },
+ {
+  "name": "generate_too_many_tokens",
+  "body": {
+   "op": "generate",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ],
+   "max_tokens": 4097
+  },
+  "parse": "bad_max_tokens",
+  "check": null
+ },
+ {
+  "name": "list",
+  "body": {
+   "op": "list"
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "list_extra",
+  "body": {
+   "op": "list",
+   "layer": 1
+  },
+  "parse": "bad_request",
+  "check": null
+ },
+ {
+  "name": "tokenize_text",
+  "body": {
+   "op": "tokenize",
+   "text": "hello"
+  },
+  "parse": "ok",
+  "check": "ok"
+ },
+ {
+  "name": "no_op",
+  "body": {
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ]
+  },
+  "parse": "bad_op",
+  "check": null
+ },
+ {
+  "name": "unknown_op",
+  "body": {
+   "op": "steer",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Why is the sky blue?"
+    }
+   ]
+  },
+  "parse": "bad_op",
+  "check": null
+ },
+ {
+  "name": "model_not_string",
+  "body": {
+   "op": "list",
+   "model": 3
+  },
+  "parse": "bad_field",
+  "check": null
+ },
+ {
+  "name": "not_object",
+  "body": [
+   1,
+   2
+  ],
+  "parse": "bad_request",
+  "check": null
+ }
+]

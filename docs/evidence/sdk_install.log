@@ -1,0 +1,66 @@
+WARNING: <source dir> has not been validated by the Gufo maintainers.
+It may contain malicious code, which runs while it builds and in every
+gufo command that loads it. Review the source before continuing.
+loading initial cache file <gufo sdk>/lib/gufo/sdk/profile.cmake
+-- The C compiler identification is GNU 16.2.0
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /nix/store/r5ri78axx1qggkjq3vawywlzglg70b5w-gcc-wrapper-16.2.0/bin/gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /nix/store/r5ri78axx1qggkjq3vawywlzglg70b5w-gcc-wrapper-16.2.0/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found ICU: /nix/store/i8jf1bw06qbvb9w7apkz1zy796fnyizw-icu4c-78.3-dev/include (found version "78.3") found components: uc i18n
+-- gufo: unshipped discovered extension gemmascope
+-- gufo: extension mode=discovery; included=[gemmascope]; excluded=[]
+-- The HIP compiler identification is Clang 24.0.0
+-- Detecting HIP compiler ABI info
+-- Detecting HIP compiler ABI info - done
+-- Check for working HIP compiler: /nix/store/92bpbb2rmrkszhw83x63x7qzj9jsz324-rocm-toolchain/bin/clang - skipped
+-- Detecting HIP compile features
+-- Detecting HIP compile features - done
+-- Configuring done (5.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: <module dir>/store/.staging/build
+[0/2] Re-checking globbed directories...
+[1/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/chat_template.cpp.o
+[2/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/parallel.cpp.o
+[3/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/probe.cpp.o
+[4/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/device_plan.cpp.o
+[5/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/tokenizer.cpp.o
+[6/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_cpu.dir<module dir>/store/.staging/source/src/engine_cpu.cpp.o
+[7/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/steering.cpp.o
+[8/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/extension.cpp.o
+[9/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/config.cpp.o
+[10/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/weight_map.cpp.o
+[11/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/reference.cpp.o
+[12/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir<module dir>/store/.staging/source/src/hip/engine_hip.cpp.o
+[13/34] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir<module dir>/store/.staging/source/src/hip/attention.hip.cpp.o
+[14/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_decision.dir<module dir>/store/.staging/source/src/engine_select.cpp.o
+[15/34] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir<module dir>/store/.staging/source/src/hip/half_gemm.hip.cpp.o
+[16/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir<module dir>/store/.staging/source/src/hip/executor.cpp.o
+[17/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/tensor_source.cpp.o
+[18/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/sae_catalog.cpp.o
+[19/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/tokenizer_loader.cpp.o
+[20/34] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir<module dir>/store/.staging/source/src/hip/kernels.hip.cpp.o
+[21/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir<module dir>/store/.staging/source/src/hip/device_model.cpp.o
+[22/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/sae.cpp.o
+[23/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope.dir<module dir>/store/.staging/source/src/contract.cpp.o
+[24/34] Linking CXX static library extensions/build/gemmascope/build/libgufo_gemmascope.a
+[25/34] Building HIP object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_hip.dir<module dir>/store/.staging/source/src/hip/gemv.hip.cpp.o
+[26/34] Linking HIP static library extensions/build/gemmascope/build/libgufo_gemmascope_hip.a
+[27/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_decision.dir<module dir>/store/.staging/source/src/runner_factory.cpp.o
+[28/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_decision.dir<module dir>/store/.staging/source/src/provider.cpp.o
+[29/34] Building CXX object extensions/build/gemmascope/build/CMakeFiles/gufo_gemmascope_cpu.dir<module dir>/store/.staging/source/src/runner.cpp.o
+[30/34] Linking CXX static library extensions/build/gemmascope/build/libgufo_gemmascope_cpu.a
+[31/34] Linking HIP static library extensions/build/gemmascope/build/libgufo_gemmascope_decision.a
+[32/34] Building CXX object CMakeFiles/gufo_ext_module_gemmascope.dir/extensions/gufo_ext_module_gemmascope/module.cpp.o
+[33/34] Linking HIP shared module extension-modules/gufo-ext-gemmascope.so
+Installed gemmascope 0.1.0 (<source dir>, sha256 8d14ea35dd04)

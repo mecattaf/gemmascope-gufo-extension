@@ -1,0 +1,202 @@
+{
+ "encode": {
+  "op": "encode",
+  "contract": "gemmascope/1",
+  "sae": {
+   "site": "resid_post",
+   "layer": 12,
+   "width": "16k",
+   "l0": "small",
+   "d_sae": 16384,
+   "l0_value": 20,
+   "hook": "model.layers.12.output",
+   "folder": "resid_post/layer_12_width_16k_l0_small"
+  },
+  "token_ids": [
+   2,
+   105,
+   2364,
+   107
+  ],
+  "tokens": [
+   {
+    "index": 1,
+    "id": 105,
+    "text": "<start_of_turn>",
+    "l0": 2,
+    "features": [
+     {
+      "id": 3,
+      "act": 4.25
+     },
+     {
+      "id": 17,
+      "act": 1.5
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "id": 2364,
+    "text": "user",
+    "l0": 1,
+    "features": [
+     {
+      "id": 8,
+      "act": 0.1
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "id": 107,
+    "text": "\n",
+    "l0": 0,
+    "features": []
+   }
+  ],
+  "l0_mean": 1,
+  "usage": {
+   "input_tokens": 4
+  }
+ },
+ "reconstruct": {
+  "op": "reconstruct",
+  "contract": "gemmascope/1",
+  "sae": {
+   "site": "resid_post",
+   "layer": 12,
+   "width": "16k",
+   "l0": "small",
+   "d_sae": 16384,
+   "l0_value": 20,
+   "hook": "model.layers.12.output",
+   "folder": "resid_post/layer_12_width_16k_l0_small"
+  },
+  "token_ids": [
+   2,
+   105,
+   2364,
+   107
+  ],
+  "tokens": [
+   {
+    "index": 1,
+    "id": 105,
+    "text": "<start_of_turn>",
+    "l0": 2,
+    "norm": 3.5,
+    "error_norm": 0.5
+   },
+   {
+    "index": 2,
+    "id": 2364,
+    "text": "user",
+    "l0": 1,
+    "norm": 2,
+    "error_norm": 0.25
+   },
+   {
+    "index": 3,
+    "id": 107,
+    "text": "\n",
+    "l0": 0,
+    "norm": 1.25,
+    "error_norm": 1
+   }
+  ],
+  "fvu": 0.333333,
+  "l0_mean": 1,
+  "counted_tokens": 3,
+  "usage": {
+   "input_tokens": 4
+  }
+ },
+ "generate": {
+  "op": "generate",
+  "contract": "gemmascope/1",
+  "text": "Rayleigh scattering.",
+  "token_ids": [
+   10,
+   11,
+   106
+  ],
+  "finish_reason": "stop",
+  "steer": [
+   {
+    "site": "resid_post",
+    "layer": 12,
+    "width": "16k",
+    "l0": "small",
+    "feature": 123,
+    "alpha": 4,
+    "apply_to": "all"
+   }
+  ],
+  "usage": {
+   "input_tokens": 12,
+   "output_tokens": 3
+  }
+ },
+ "list": {
+  "op": "list",
+  "contract": "gemmascope/1",
+  "base": {
+   "id": "gemma-scope-2-270m-it",
+   "layers": 18,
+   "hidden_size": 640,
+   "max_context": 8192
+  },
+  "sites": [
+   "resid_post"
+  ],
+  "saes": [
+   {
+    "site": "resid_post",
+    "layer": 12,
+    "width": "16k",
+    "l0": "small",
+    "d_sae": 16384,
+    "l0_value": 20,
+    "hook": "model.layers.12.output",
+    "folder": "resid_post/layer_12_width_16k_l0_small",
+    "loaded": true
+   },
+   {
+    "site": "resid_post",
+    "layer": 12,
+    "width": "16k",
+    "l0": "medium",
+    "d_sae": 16384,
+    "l0_value": 60,
+    "hook": "model.layers.12.output",
+    "folder": "resid_post/layer_12_width_16k_l0_medium",
+    "loaded": false
+   }
+  ]
+ },
+ "tokenize": {
+  "op": "tokenize",
+  "contract": "gemmascope/1",
+  "prompt": "<bos>hi",
+  "token_ids": [
+   2,
+   2289
+  ],
+  "tokens": [
+   {
+    "index": 0,
+    "id": 2,
+    "text": "<bos>"
+   },
+   {
+    "index": 1,
+    "id": 2289,
+    "text": "hi"
+   }
+  ],
+  "usage": {
+   "input_tokens": 2
+  }
+ }
+}

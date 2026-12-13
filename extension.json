@@ -1,0 +1,359 @@
+{
+  "schema": 1,
+  "name": "gemmascope",
+  "version": "0.1.0",
+  "api_version": ">= 0.3.76",
+  "entry": "gemmascope_register",
+  "registration_target": "gufo_gemmascope",
+  "depends": [],
+  "platforms": [
+    "linux"
+  ],
+  "providers": [
+    {
+      "id": "gemmascope-sae",
+      "capability": "decision",
+      "keys": [
+        "safetensors:gemma3",
+        "safetensors:gemma3_text"
+      ],
+      "model_ids": [
+        "gemma-scope-2-27b-it",
+        "gemma-scope-2-270m-it"
+      ],
+      "target": "gufo_gemmascope_decision",
+      "entry": "gemmascope_provider_register"
+    }
+  ],
+  "options": [
+    {
+      "name": "--sae-dir",
+      "type": "path",
+      "commands": [
+        "decide",
+        "serve decision"
+      ],
+      "providers": [
+        "gemmascope-sae"
+      ],
+      "help": "Folder holding Gemma Scope 2 SAE folders (<site>/layer_<L>_width_<W>_l0_<size>/); default: the model directory"
+    },
+    {
+      "name": "--engine",
+      "type": "string",
+      "commands": [
+        "decide",
+        "serve decision"
+      ],
+      "providers": [
+        "gemmascope-sae"
+      ],
+      "help": "Forward engine: auto or hip, both the gfx1151 HIP executor (a GPU is required; there is no CPU fallback)"
+    }
+  ],
+  "targets": {
+    "gufo_gemmascope": {
+      "requires": []
+    },
+    "gufo_gemmascope_cpu": {
+      "requires": []
+    },
+    "gufo_gemmascope_hip": {
+      "requires": [
+        "hip"
+      ]
+    },
+    "gufo_gemmascope_decision": {
+      "requires": []
+    },
+    "gemmascope_sae_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_contract_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_config_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_chat_template_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_tokenizer_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_runner_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_model_270m_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_reference_tiny_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_forward_270m_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_precision_270m_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_e2e_270m_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_weight_map_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_plan_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_hip_ops_test": {
+      "requires": [
+        "hip",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_hip_parity_270m_test": {
+      "requires": [
+        "hip",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "gemmascope_hip_parity_27b_test": {
+      "requires": [
+        "hip",
+        "testing"
+      ],
+      "role": "test"
+    }
+  },
+  "licenses": [
+    "LICENSE",
+    "NOTICE",
+    "LICENSES/gufo.txt",
+    "LICENSES/gemma4.txt",
+    "LICENSES/pplx-decider.txt"
+  ],
+  "license": "MIT",
+  "docs": {
+    "title": "Gemma Scope 2",
+    "inputs": "Gemma 3 IT BF16 safetensors and Gemma Scope 2 SAE folders (config.json, params.safetensors); chat messages per request",
+    "guide": "docs/CONTRACT.md"
+  },
+  "test_labels": [
+    "gemmascope"
+  ],
+  "models": [
+    {
+      "id": "gemma-scope-2-27b-it",
+      "provider": "gemmascope-sae",
+      "license": "gemma AND cc-by-4.0",
+      "description": "Gemma 3 27B IT (official BF16 safetensors, Gemma Terms of Use) with Gemma Scope 2 residual-stream SAEs (CC-BY-4.0)",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-3-27b-it",
+            "revision": "005ad3404e59d6023443cb575daa05336842228a"
+          },
+          "include": [
+            "config.json",
+            "generation_config.json",
+            "added_tokens.json",
+            "special_tokens_map.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "chat_template.json",
+            "model.safetensors.index.json",
+            "model-00001-of-00012.safetensors",
+            "model-00002-of-00012.safetensors",
+            "model-00003-of-00012.safetensors",
+            "model-00004-of-00012.safetensors",
+            "model-00005-of-00012.safetensors",
+            "model-00006-of-00012.safetensors",
+            "model-00007-of-00012.safetensors",
+            "model-00008-of-00012.safetensors",
+            "model-00009-of-00012.safetensors",
+            "model-00010-of-00012.safetensors",
+            "model-00011-of-00012.safetensors",
+            "model-00012-of-00012.safetensors"
+          ]
+        },
+        {
+          "role": "sae",
+          "option": "--sae-dir",
+          "install": "default",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
+          "include": [
+            "resid_post/layer_31_width_16k_l0_small/config.json",
+            "resid_post/layer_31_width_16k_l0_small/params.safetensors",
+            "resid_post/layer_31_width_16k_l0_medium/config.json",
+            "resid_post/layer_31_width_16k_l0_medium/params.safetensors"
+          ]
+        },
+        {
+          "role": "sae-depths",
+          "option": "--sae-dir",
+          "install": "optional",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
+          "include": [
+            "resid_post/layer_16_width_16k_l0_small/config.json",
+            "resid_post/layer_16_width_16k_l0_small/params.safetensors",
+            "resid_post/layer_16_width_16k_l0_medium/config.json",
+            "resid_post/layer_16_width_16k_l0_medium/params.safetensors",
+            "resid_post/layer_40_width_16k_l0_small/config.json",
+            "resid_post/layer_40_width_16k_l0_small/params.safetensors",
+            "resid_post/layer_40_width_16k_l0_medium/config.json",
+            "resid_post/layer_40_width_16k_l0_medium/params.safetensors",
+            "resid_post/layer_53_width_16k_l0_small/config.json",
+            "resid_post/layer_53_width_16k_l0_small/params.safetensors",
+            "resid_post/layer_53_width_16k_l0_medium/config.json",
+            "resid_post/layer_53_width_16k_l0_medium/params.safetensors"
+          ]
+        },
+        {
+          "role": "sae-big",
+          "option": "--sae-dir",
+          "install": "optional",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
+          "include": [
+            "resid_post/layer_16_width_16k_l0_big/config.json",
+            "resid_post/layer_16_width_16k_l0_big/params.safetensors",
+            "resid_post/layer_31_width_16k_l0_big/config.json",
+            "resid_post/layer_31_width_16k_l0_big/params.safetensors",
+            "resid_post/layer_40_width_16k_l0_big/config.json",
+            "resid_post/layer_40_width_16k_l0_big/params.safetensors",
+            "resid_post/layer_53_width_16k_l0_big/config.json",
+            "resid_post/layer_53_width_16k_l0_big/params.safetensors"
+          ]
+        },
+        {
+          "role": "sae-wide",
+          "option": "--sae-dir",
+          "install": "optional",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-scope-2-27b-it",
+            "revision": "5c58dd4cddd52cef653059d85e12a86bf6222a28"
+          },
+          "include": [
+            "resid_post/layer_16_width_65k_l0_small/config.json",
+            "resid_post/layer_16_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_16_width_65k_l0_medium/config.json",
+            "resid_post/layer_16_width_65k_l0_medium/params.safetensors",
+            "resid_post/layer_31_width_65k_l0_small/config.json",
+            "resid_post/layer_31_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_31_width_65k_l0_medium/config.json",
+            "resid_post/layer_31_width_65k_l0_medium/params.safetensors",
+            "resid_post/layer_40_width_65k_l0_small/config.json",
+            "resid_post/layer_40_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_40_width_65k_l0_medium/config.json",
+            "resid_post/layer_40_width_65k_l0_medium/params.safetensors",
+            "resid_post/layer_53_width_65k_l0_small/config.json",
+            "resid_post/layer_53_width_65k_l0_small/params.safetensors",
+            "resid_post/layer_53_width_65k_l0_medium/config.json",
+            "resid_post/layer_53_width_65k_l0_medium/params.safetensors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gemma-scope-2-270m-it",
+      "provider": "gemmascope-sae",
+      "license": "gemma AND cc-by-4.0",
+      "description": "Test tier: Gemma 3 270M IT (official BF16 safetensors, Gemma Terms of Use) with its Gemma Scope 2 layer-12 residual-stream SAEs (CC-BY-4.0)",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-3-270m-it",
+            "revision": "ac82b4e820549b854eebf28ce6dedaf9fdfa17b3"
+          },
+          "include": [
+            "config.json",
+            "generation_config.json",
+            "added_tokens.json",
+            "special_tokens_map.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "chat_template.jinja",
+            "model.safetensors"
+          ]
+        },
+        {
+          "role": "sae",
+          "option": "--sae-dir",
+          "install": "default",
+          "entry": ".",
+          "source": {
+            "hf": "google/gemma-scope-2-270m-it",
+            "revision": "49801301620db3e196553c903380aa21f42506fa"
+          },
+          "include": [
+            "resid_post/layer_12_width_16k_l0_small/config.json",
+            "resid_post/layer_12_width_16k_l0_small/params.safetensors",
+            "resid_post/layer_12_width_16k_l0_medium/config.json",
+            "resid_post/layer_12_width_16k_l0_medium/params.safetensors"
+          ]
+        }
+      ]
+    }
+  ]
+}

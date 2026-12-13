@@ -1,0 +1,6 @@
+job gs-gpu-27b-g4 start 2026-12-13T05:08:20Z lane=gpu payload=<kit dir>/payloads/gs-gpu-27b-g4.sh max=3600 need=60GiB wait=3600s
+waiting: in line behind muse-gpu-u3 (05:08:20Z)
+waiting: in line behind qwen38-lens-g2 (05:09:51Z)
+waiting: in line behind q3vl-gpu-all (05:12:03Z)
+waiting: the lane is in use (05:20:15Z)
+admitted: slot=gpu need=60GiB running cpu jobs=0GiB device share=0GiB at 05:20:41Z

@@ -1,0 +1,8 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "gemmascope/1/error.schema.json",
+ "title": "gemmascope-sae request error",
+ "description": "Request errors reach the client as gufo's HTTP 400 invalid_request whose message starts with '<code>: '. Codes: see docs/CONTRACT.md.",
+ "type": "string",
+ "pattern": "^(bad_request|bad_op|bad_field|bad_input|bad_messages|bad_site|bad_layer|bad_width|bad_l0|bad_top_k|bad_max_tokens|bad_temperature|bad_steer|unsupported_site|sae_not_found|too_long): "
+}

@@ -1,0 +1,7 @@
+1 {"op":"encode","text":"the quick brown fox jumps over a lazy dog while -> 200 3.797582
+2 {"op":"encode","text":"the quick brown fox jumps over a lazy dog while -> 200 12.753099
+3 {"op":"encode","text":"the quick brown fox jumps over a lazy dog while -> 200 48.948670
+4 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 14.945163
+5 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 14.973985
+6 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 16.284140
+7 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 17.538018

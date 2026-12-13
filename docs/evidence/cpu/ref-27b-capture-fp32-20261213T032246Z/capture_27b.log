@@ -1,0 +1,6 @@
+ 0 sky            tokens=  15 batched L16s:FVU=0.0335 L16m:FVU=0.0223 L31s:FVU=0.0864 L31m:FVU=0.0677 L40s:FVU=0.1201 L40m:FVU=0.1070 L53s:FVU=0.1900 L53m:FVU=0.1664
+ 1 capital        tokens=  16 batched L16s:FVU=0.0292 L16m:FVU=0.0192 L31s:FVU=0.0981 L31m:FVU=0.0749 L40s:FVU=0.1024 L40m:FVU=0.0874 L53s:FVU=0.1606 L53m:FVU=0.1377
+ 2 system_brief   tokens=  24 batched L16s:FVU=0.0481 L16m:FVU=0.0328 L31s:FVU=0.1561 L31m:FVU=0.1243 L40s:FVU=0.2240 L40m:FVU=0.1966 L53s:FVU=0.3775 L53m:FVU=0.3280
+ 3 multi_turn     tokens=  30 batched L16s:FVU=0.0370 L16m:FVU=0.0236 L31s:FVU=0.1819 L31m:FVU=0.1486 L40s:FVU=0.2444 L40m:FVU=0.2054 L53s:FVU=0.3111 L53m:FVU=0.2740
+{"seconds": 1782.2, "max_rss_mib": 16368.5, "prompts": 4, "tokens": 85}
+capture rc=0 seconds=1788

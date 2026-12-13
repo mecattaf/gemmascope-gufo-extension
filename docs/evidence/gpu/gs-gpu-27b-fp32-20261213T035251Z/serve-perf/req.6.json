@@ -1,0 +1,1 @@
+{"op":"generate","messages":[{"role":"user","content":"Why is the sky blue?"}],"max_tokens":64,"temperature":0,"steer":[{"layer":31,"l0":"small","feature":7,"alpha":500}]}
