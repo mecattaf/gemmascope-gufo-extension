@@ -1,14 +1,21 @@
 // SPDX-License-Identifier: MIT
 // GPU test (labels gpu;hip;gfx1151): the HIP engine on
-// the 27B against a transformers BF16 capture (docs/HARDWARE.md, item G3;
-// tools/reference/capture_27b.py), on the capture's few short prompts:
+// the 27B against a transformers capture (docs/HARDWARE.md, item G3;
+// tools/reference/capture_27b.py; the FP32 capture is the reference since
+// 2026-12-13, docs/EVALUATION.md T4), on the capture's few short prompts:
 //   - per-token residual cosine >= 0.995 at each captured layer;
 //   - per 16k SAE of those layers (the catalog's), mean top-16 Jaccard of
 //     the HIP residuals' features against the captured residuals' features
 //     >= 0.95 over the tokens after BOS, per-prompt FVU difference <= 0.01
 //     (tokens whose id is in the capture's masked_ids are left out of FVU);
+// G4 at the 27B, on the first prompt, along feature 7 of the layer-31 16k
+// small SAE: an all-zero plan gives bit-identical taps; a layer-31 add
+// leaves layer 30 bit-identical and moves the layer-31 tap by the added
+// vector within 1e-3 relative; a zero generated-row plan keeps the greedy
+// tokens.
 // reported, not gated: the greedy continuation against the capture's,
-// prefill and decode speed, the largest residual magnitude seen.
+// prefill and decode speed, the largest residual magnitude seen, and the
+// greedy tokens steered with a vector half the median layer-31 row norm.
 // Needs GUFO_GEMMASCOPE_MODEL (the 27B folder), GUFO_GEMMASCOPE_SAE_DIR (the
 // folder holding resid_post/) and GUFO_GEMMASCOPE_CAPTURES (capture_27b.py's
 // output) and a gfx1151 device; skips (77) without them.
@@ -211,6 +218,93 @@ int main() {
       row["greedy_seconds_incl_prefill"] = decode_seconds;
     }
     row_values[i] = std::move(row);
+  }
+  // G4: steering at layer 31 (see the header).
+  for (std::size_t s = 0; s < sae_names.size(); ++s) {
+    if (sae_names[s] != "layer_31_width_16k_l0_small" || records.items().empty())
+      continue;
+    std::string error;
+    const auto sae = Sae::Load(sae_folders[s], &error);
+    Expect(sae != nullptr, "steering: " + sae_names[s] + " loads (" + error + ")");
+    if (!sae)
+      break;
+    const auto want_ids = Ints(*records.items()[0].find("token_ids"));
+    const std::vector<TokenId> ids(want_ids.begin(), want_ids.end());
+    const std::vector<std::uint32_t> steer_taps = {30, 31};
+    std::map<std::uint32_t, std::vector<float>> plain, zero, steered;
+    hip->Prefill(ids, steer_taps, {}, &plain);
+    SteerAdd add{31, true, std::vector<float>(d, 0.0F)};
+    hip->Prefill(ids, steer_taps, {add}, &zero);
+    Expect(zero == plain, "steering: an all-zero plan gives bit-identical taps");
+    const auto row = sae->DecoderRow(7);
+    double row_norm = 0;
+    for (const float v : row)
+      row_norm += double(v) * v;
+    row_norm = std::sqrt(row_norm);
+    std::vector<double> norms;
+    for (std::size_t t = 1; t < ids.size(); ++t) {
+      double nn = 0;
+      for (std::size_t k = t * d; k < (t + 1) * d; ++k)
+        nn += double(plain[31][k]) * plain[31][k];
+      norms.push_back(std::sqrt(nn));
+    }
+    std::sort(norms.begin(), norms.end());
+    const double median = norms[norms.size() / 2];
+    const double alpha = 0.5 * median / row_norm;
+    for (std::size_t k = 0; k < d; ++k)
+      add.vector[k] = static_cast<float>(alpha * row[k]);
+    hip->Prefill(ids, steer_taps, {add}, &steered);
+    Expect(steered[30] == plain[30], "steering: layer 30 is unchanged by a layer-31 add");
+    double vv = 0, worst_rel = 0;
+    for (const float v : add.vector)
+      vv += double(v) * v;
+    for (std::size_t t = 0; t < ids.size(); ++t) {
+      double dd = 0;
+      for (std::size_t k = 0; k < d; ++k) {
+        const double delta =
+            double(steered[31][t * d + k]) - plain[31][t * d + k] - add.vector[k];
+        dd += delta * delta;
+      }
+      worst_rel = std::max(worst_rel, std::sqrt(dd / vv));
+    }
+    Expect(worst_rel <= 1e-3, "steering: the layer-31 tap moves by alpha * W_dec (rel " +
+                                  Sci(worst_rel) + ")");
+    const TokenId stop[] = {1, 106};
+    const auto a = hip->GenerateGreedy(ids, 16, stop, {});
+    const auto b =
+        hip->GenerateGreedy(ids, 16, stop, {SteerAdd{31, false, std::vector<float>(d, 0.0F)}});
+    Expect(a == b, "steering: a zero generated-row plan keeps the greedy tokens");
+    const auto c = hip->GenerateGreedy(ids, 16, stop, {add});
+    std::size_t same = 0;
+    while (same < a.size() && same < c.size() && a[same] == c[same])
+      ++same;
+    std::string plain_ids, steered_ids;
+    Value plain_list = Value::array(), steered_list = Value::array();
+    for (const auto id : a) {
+      plain_ids += " " + std::to_string(id);
+      plain_list.push_back(static_cast<std::int64_t>(id));
+    }
+    for (const auto id : c) {
+      steered_ids += " " + std::to_string(id);
+      steered_list.push_back(static_cast<std::int64_t>(id));
+    }
+    std::printf("INFO  steering: |W_dec[7]| %.4g, median layer-31 row norm %.4g, alpha %.4g\n",
+                row_norm, median, alpha);
+    std::printf("INFO  steering: greedy unsteered:%s\n", plain_ids.c_str());
+    std::printf("INFO  steering: greedy steered:  %s (first %zu tokens equal)\n",
+                steered_ids.c_str(), same);
+    Value steer = Value::object();
+    steer["sae"] = sae_names[s];
+    steer["feature"] = 7;
+    steer["decoder_row_norm"] = row_norm;
+    steer["median_row_norm_layer31"] = median;
+    steer["alpha"] = alpha;
+    steer["tap_rel"] = worst_rel;
+    steer["greedy_unsteered"] = std::move(plain_list);
+    steer["greedy_steered"] = std::move(steered_list);
+    steer["greedy_equal_prefix"] = same;
+    report["steering"] = std::move(steer);
+    break;
   }
   // The device weights go before the SAEs are read.
   hip.reset();
