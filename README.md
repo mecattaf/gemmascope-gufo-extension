@@ -82,7 +82,9 @@ JSON Schemas: [schemas/](schemas/). How it is checked:
 ## Build and test
 
 In a gufo source tree (as the in-tree extension build does) or with
-`gufo extension install <this directory>`. Tests are labelled `cpu`; the
+`gufo extension install <this directory>`. Tests are labelled `cpu`; the CPU
+engine is a test target only: the provider refuses `--engine cpu` unless a
+test opts in, and `--engine auto` never selects it; the
 model-backed ones skip (exit 77) unless `GUFO_GEMMASCOPE_MODEL`,
 `GUFO_GEMMASCOPE_SAE_DIR` and `GUFO_GEMMASCOPE_CAPTURES` name the 270M
 checkpoint, its SAE folder and a capture made by

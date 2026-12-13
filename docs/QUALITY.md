@@ -11,6 +11,14 @@ The shipped engine is the HIP executor. Every row ran on the build host's
 gfx1151 device through its GPU job kit; the last column is the kit output
 directory (a scrubbed copy is under `docs/evidence/gpu/`). Label: measured.
 
+Speed note: the 270M G1 job and the two 27B jobs `gs-gpu-27b-all` and
+`gs-gpu-27b-fp32` ran while a CPU-only job shared the host (the kit marks
+this with an `overlap` file), so their load times and speed figures (4.3
+tokens/s generate, 112-133 tokens/s encode) are not clean; parity is
+unaffected. The cosine gate at 270M was revised after its first run, and the
+27B reference was switched from BF16 to FP32 after the BF16 comparison missed
+one FVU gate; both changes and the numbers are stated below.
+
 | Gate | Result | Kit output directory |
 | --- | --- | --- |
 | G0 kernels against double-precision host formulas | 108/108 checks pass | `gs-gpu-270m-g0-20261212T235909Z` |
