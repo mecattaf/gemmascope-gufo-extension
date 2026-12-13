@@ -21,7 +21,22 @@ directory (a scrubbed copy is under `docs/evidence/gpu/`). Label: measured.
 | Activation-overflow rerun | forced overflow reruns in 16-row chunks, bit-identical to a 16-row engine | same |
 | End to end, 270M, installed module | `gufo decide` and `gufo serve decision` with `--engine hip` and with the default engine; 8/8 valid requests answered (HTTP 200), the invalid one refused (HTTP 400); generate answers equal to the CPU engine's 0.1.0 smoke | same (`e2e/`) |
 
-<!-- 27B-QUALITY -->
+27B (the four prompts of `tests/fixtures/prompts_27b_short.jsonl`, 85
+tokens; layers 16/31/40/53; 16k small and medium SAEs):
+
+| Gate | Result | Kit output directory |
+| --- | --- | --- |
+| T4 against the FP32 capture (the reference since 2026-12-13, docs/EVALUATION.md T4) | residual cosine min 0.99999976 (gate 0.995); top-16 Jaccard means 0.9985 to 1.0 (gate 0.95); per-prompt FVU difference at most 9.97e-5 (gate 0.01): passed | `gs-gpu-27b-fp32-20261213T035251Z` (`parity-fp32/`) |
+| T4 against the BF16 capture (the design's reference) | cosine min 0.99973, Jaccard 0.967 to 0.988, FVU difference at most 0.0024 for seven SAEs and 0.0153 for layer 31 16k medium (gate 0.01): failed on that SAE. The BF16 capture differs from the FP32 capture by the same 0.0153 there (`docs/evidence/cpu/ref-27b-capture-fp32-20261213T032246Z/compare_bf16_fp32.json`) | `gs-gpu-27b-all-20261213T022925Z` (`parity/`) |
+| Greedy generation | 8/8 tokens equal to the BF16 capture's on 4/4 prompts; 32 tokens through `gufo serve decision`: "The sky is blue because of a phenomenon called **Rayleigh scattering**. ..." | `gs-gpu-27b-all-20261213T022925Z` |
+| Load and requests through `gufo serve decision --engine hip` | 6/6 HTTP 200 at 8,192 positions, including a 3,601-token encode past the 1,024-token window (no reference for that one) | `gs-gpu-27b-all-20261213T022925Z` (`serve-load/`) |
+
+Memory and speed on the device (no gate; docs/STATUS.md has every figure):
+
+| Tier | Device memory (GTT) | Speed | Kit output directory |
+| --- | --- | --- | --- |
+| 270M | 1.05 GB peak in the end-to-end run | encode of 16 tokens 35.6 ms; generate of 32 tokens 141 ms with the prefill | `gs-gpu-270m-g1e2e-20261213T014044Z` |
+| 27B | 56.49 GB at 8,192 positions, 57.16 GB at 16,384 (plan +1.7% at both) | `encode` at layer 31 (prefill plus the host SAE encode) 112 to 133 tokens/s from 424 to 5,930 tokens; generate of 64 tokens 4.3 tokens/s with the 15-token prefill; load 617 s to 1,278 s, bound by reading 54 GB from a network weight library | `gs-gpu-27b-all-20261213T022925Z`, `gs-gpu-27b-fp32-20261213T035251Z` |
 
 ## On the CPU (the reference, 0.1.0, 2026-12-10)
 

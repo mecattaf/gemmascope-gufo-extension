@@ -154,10 +154,26 @@ so the gate is now, measured against the float32 reference:
   0.011%);
 - >= 0.95 at every token-layer (the exact emulation reaches 0.975).
 
-The strict minimum stays in the report (`min_cos`) beside the gate. T4: 27B, layers 16/31/40/53, 16k and
-65k SAEs, against a transformers BF16 capture (55 GB of weights do not fit
-the 12 GiB CPU budget; a GPU capture or a layer-sliced CPU capture is
-needed), 128 sequences labelled a smoke test. The capture's FVU and L0 must
-mask the ids the runner masks on the 27B, {0, 1, 2, 106} (BOS, PAD and the
-top-level EOS [1, 106] of its config.json; docs/CONTRACT.md), where T1
-masks {0, 1, 2}. Nothing here has run on a GPU.
+The strict minimum stays in the report (`min_cos`) beside the gate.
+
+T4: 27B, HIP executor against a transformers capture on the CPU at layers
+16/31/40/53: per-token residual cosine >= 0.995; per SAE top-16 Jaccard
+mean >= 0.95 (tokens after BOS) and per-prompt FVU difference <= 0.01;
+`gemmascope.hip_parity_27b` implements it (docs/HARDWARE.md, G3). The
+capture's FVU and L0 mask the ids the runner masks on the 27B, {0, 1, 2,
+106} (BOS, PAD and the top-level EOS [1, 106] of its config.json;
+docs/CONTRACT.md), where T1 masks {0, 1, 2}. What ran on 2026-12-13: the 16k
+small and medium SAEs on the four prompts of
+`tests/fixtures/prompts_27b_short.jsonl` (85 tokens). The design's 65k SAEs
+and its 128 sequences did not run.
+
+The design named a transformers BF16 capture as the reference. Against it,
+the first device run met every T4 threshold but one: the FVU difference of
+the layer-31 16k medium SAE was 0.0153 (gate 0.01), the executor's FVU
+lower on all four prompts. A second capture in FP32 (`capture_27b.py
+--precision fp32-stream`, one decoder layer read at a time) located the
+difference in the BF16 capture: BF16 against FP32 gives the same 0.0153 on
+that SAE and the same minimum cosine at the same token (0.99973), while the
+executor against FP32 gives cosine >= 0.99999976, Jaccard >= 0.9985 and FVU
+differences <= 1e-4. The reference of T4 is therefore the FP32 capture,
+with the thresholds unchanged; docs/STATUS.md keeps both results.

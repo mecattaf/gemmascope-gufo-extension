@@ -1,0 +1,8 @@
+job gs-gpu-27b-all start 2026-12-13T02:29:25Z lane=gpu payload=<kit dir>/payloads/gs-gpu-27b-all.sh max=7200 need=58GiB wait=3600s
+admitted: slot=gpu need=58GiB running cpu jobs=42GiB device share=0GiB at 02:47:56Z
+1 {"op":"list"} -> 200 0.003264
+2 {"op":"tokenize","messages":[{"role":"user","content":"What is the cap -> 200 0.009573
+3 {"op":"encode","messages":[{"role":"user","content":"What is the capit -> 200 7.168111
+4 {"op":"reconstruct","messages":[{"role":"user","content":"What is the  -> 200 6.794011
+5 {"op":"encode","text":"the quick brown fox jumps over a lazy dog while -> 200 75.733674
+6 {"op":"generate","messages":[{"role":"user","content":"Why is the sky  -> 200 8.996303

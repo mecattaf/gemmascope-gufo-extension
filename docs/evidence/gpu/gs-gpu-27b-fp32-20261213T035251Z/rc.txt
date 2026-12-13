@@ -1,0 +1,2 @@
+parity-fp32 rc=0 seconds=1308
+serve-perf rc=0 seconds=1408

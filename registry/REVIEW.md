@@ -59,5 +59,5 @@ README.md here).
   of this repository still contain them. Publishing the repository with its
   history publishes them; whether to publish a fresh history is the owner's
   decision.
-- the owner's approval; the registry pull request itself (one entry, the entry
+- The owner's approval; the registry pull request itself (one entry, the entry
   file and `index.json` only).

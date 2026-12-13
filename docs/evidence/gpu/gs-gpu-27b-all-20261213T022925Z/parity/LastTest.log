@@ -1,0 +1,75 @@
+Start testing: Dec 13 03:59 CET
+----------------------------------------------------------
+229/398 Testing: gemmascope.hip_parity_27b
+229/398 Test: gemmascope.hip_parity_27b
+Command: "<build dir>/extensions/build/gemmascope/build/gemmascope_hip_parity_27b_test"
+Directory: <build dir>/extensions/build/gemmascope/build
+"gemmascope.hip_parity_27b" start time: Dec 13 03:59 CET
+Output:
+----------------------------------------------------------
+PASS  the 27B config opens ()
+PASS  captures: residuals.safetensors opens ()
+PASS  captures: the masked ids are {0, 1, 2, 106}
+PASS  engine: the HIP engine uploads the 27B in 490 s ()
+PASS  saes: layer_16_width_16k_l0_small is in the catalog
+PASS  saes: layer_16_width_16k_l0_medium is in the catalog
+PASS  saes: layer_31_width_16k_l0_small is in the catalog
+PASS  saes: layer_31_width_16k_l0_medium is in the catalog
+PASS  saes: layer_40_width_16k_l0_small is in the catalog
+PASS  saes: layer_40_width_16k_l0_medium is in the catalog
+PASS  saes: layer_53_width_16k_l0_small is in the catalog
+PASS  saes: layer_53_width_16k_l0_medium is in the catalog
+INFO  sky greedy: 8 of 8 tokens equal to the capture's prefix; 8 generated in 2.57 s
+INFO  capital greedy: 8 of 8 tokens equal to the capture's prefix; 8 generated in 2.17 s
+INFO  system_brief greedy: 8 of 8 tokens equal to the capture's prefix; 8 generated in 2.19 s
+INFO  multi_turn greedy: 8 of 8 tokens equal to the capture's prefix; 8 generated in 2.14 s
+PASS  saes: layer_16_width_16k_l0_small loads ()
+PASS  saes: layer_16_width_16k_l0_medium loads ()
+PASS  saes: layer_31_width_16k_l0_small loads ()
+PASS  saes: layer_31_width_16k_l0_medium loads ()
+PASS  saes: layer_40_width_16k_l0_small loads ()
+PASS  saes: layer_40_width_16k_l0_medium loads ()
+PASS  saes: layer_53_width_16k_l0_small loads ()
+PASS  saes: layer_53_width_16k_l0_medium loads ()
+PASS  parity: residual cosine min 1 over the captured layers and tokens (at sky layer 53 token 6)
+PASS  parity: layer_16_width_16k_l0_small top-16 Jaccard mean 0.986
+PASS  parity: layer_16_width_16k_l0_small per-prompt FVU diff max 0.000658
+PASS  parity: layer_16_width_16k_l0_medium top-16 Jaccard mean 0.985
+PASS  parity: layer_16_width_16k_l0_medium per-prompt FVU diff max 0.000136
+PASS  parity: layer_31_width_16k_l0_small top-16 Jaccard mean 0.977
+PASS  parity: layer_31_width_16k_l0_small per-prompt FVU diff max 0.00238
+PASS  parity: layer_31_width_16k_l0_medium top-16 Jaccard mean 0.982
+FAIL  parity: layer_31_width_16k_l0_medium per-prompt FVU diff max 0.0153
+PASS  parity: layer_40_width_16k_l0_small top-16 Jaccard mean 0.988
+PASS  parity: layer_40_width_16k_l0_small per-prompt FVU diff max 0.000845
+PASS  parity: layer_40_width_16k_l0_medium top-16 Jaccard mean 0.976
+PASS  parity: layer_40_width_16k_l0_medium per-prompt FVU diff max 0.00028
+PASS  parity: layer_53_width_16k_l0_small top-16 Jaccard mean 0.978
+PASS  parity: layer_53_width_16k_l0_small per-prompt FVU diff max 0.000723
+PASS  parity: layer_53_width_16k_l0_medium top-16 Jaccard mean 0.967
+PASS  parity: layer_53_width_16k_l0_medium per-prompt FVU diff max 0.00114
+INFO  largest |residual| at the captured layers: 889012.7 (binary16 max 65504)
+INFO  prefill 85 tokens in 2.36 s over the prompts
+FAILED (1 failure)
+<end of output>
+Test time = 585.34 sec
+----------------------------------------------------------
+Test Failed.
+"gemmascope.hip_parity_27b" end time: Dec 13 04:09 CET
+"gemmascope.hip_parity_27b" time elapsed: 00:09:45
+----------------------------------------------------------
+
+End testing: Dec 13 04:09 CET
+
+external-model = 585.34 sec*proc
+
+gemmascope = 585.34 sec*proc
+
+gfx1151 = 585.34 sec*proc
+
+gpu = 585.34 sec*proc
+
+hip = 585.34 sec*proc
+
+quality = 585.34 sec*proc
+

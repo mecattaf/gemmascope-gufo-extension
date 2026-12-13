@@ -1,0 +1,10 @@
+{
+ "step": "gs-gpu-27b-fp32",
+ "rc": 0,
+ "started": "2026-12-13T03:52:51Z",
+ "ended": "2026-12-13T05:06:03Z",
+ "peak_gtt": 57179746304,
+ "min_avail_kib": 41550340,
+ "contention": false,
+ "note": "payload finished"
+}

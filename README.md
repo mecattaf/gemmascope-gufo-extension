@@ -8,8 +8,10 @@ greedy generation steered along SAE feature directions. It is a `decision`
 provider (`gemmascope-sae`) served at `/v1/systemone` by `gufo decide` and
 `gufo serve decision`.
 
-**Status: version 0.1.0. The GPU engine is written and compiles; what has
-run on a GPU is stated in docs/STATUS.md.** One engine ships: a dense Gemma 3
+**Status: version 0.1.0. The GPU engine ran on a gfx1151 device on
+2026-12-13: the 270M test tier and the 27B passed their parity gates and
+answered requests through `gufo decide` and `gufo serve decision`; results,
+the gates as revised, and what did not run are in docs/STATUS.md.** One engine ships: a dense Gemma 3
 HIP executor for gfx1151 (binary16 weights, FP32 residual stream, residual
 taps and steering adds; transferred from the gemma4 extension's `hip/`). A
 scalar Gemma 3 reference forward (double accumulation, float32 weights,
@@ -24,8 +26,9 @@ target only: it is the reference the HIP executor is checked against
   residual-stream SAEs) and the test tier `gemma-scope-2-270m-it` (Gemma 3
   270M IT + its layer-12 SAEs). Pins and file hashes: `extension.json`,
   `models.lock.json`.
-- **Platform:** Linux. Built and CPU-tested on an AMD Strix Halo host
-  (gfx1151 toolchain); GPU execution not tested.
+- **Platform:** Linux, AMD gfx1151 (Strix Halo). Built, CPU-tested and
+  run on the GPU of one Strix Halo host (Linux 7.4.0-rc6); the 27B needs
+  about 56.5 GB of device memory at 8,192 positions.
 - **Engine option:** `--engine auto|hip` (`gufo decide`, `gufo serve
   decision`); both run the HIP executor and fail the load when the executor
   or the device is missing (no CPU fallback).
@@ -91,9 +94,12 @@ threads.
 `gemmascope.weight_map` and `gemmascope.plan` check the HIP executor's host
 side without a GPU: the tensor names and shapes it uploads (also against the
 27B's shard headers when `GUFO_GEMMASCOPE_27B_MODEL` names the folder), its
-memory plan, and steering validation. The GPU tests `gemmascope.hip_ops` and
-`gemmascope.hip_parity_270m` carry the labels `gpu;hip;gfx1151` and have not
-been run; docs/HARDWARE.md has their commands and gates.
+memory plan, and steering validation. The GPU tests `gemmascope.hip_ops`,
+`gemmascope.hip_parity_270m` and `gemmascope.hip_parity_27b` carry the labels
+`gpu;hip;gfx1151`; docs/HARDWARE.md has their commands and gates and
+docs/STATUS.md their results on a gfx1151 device. `gemmascope.precision_270m`
+(CPU) runs the reference with the executor's binary16 roundings, to tell a
+rounding effect from an executor defect (docs/EVALUATION.md, T3).
 
 ```sh
 ctest --test-dir <build> -L cpu -LE gpu -R '^gemmascope\.'

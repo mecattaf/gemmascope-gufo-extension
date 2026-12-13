@@ -1,0 +1,2 @@
+serve-load rc=0 seconds=717
+parity rc=8 seconds=586

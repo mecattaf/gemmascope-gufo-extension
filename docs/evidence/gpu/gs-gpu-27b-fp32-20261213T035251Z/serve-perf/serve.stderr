@@ -1,0 +1,19 @@
+2026-12-13 05:42:35 [INFO] [gpu] event=queue_budget kind=decision observed=0 budget=8 expected_max=5 cap=runtime
+2026-12-13 05:42:35 [INFO] [loader] event=load_started kind=decision artifact=<27B model dir> rss_mib=134 host_available_mib=116446
+2026-12-13 06:03:53 [INFO] [loader] event=load_completed kind=decision elapsed_ms=1277970 monotonic_us=19781058896 model=gemma-scope-2-27b-it context_tokens=16384 rss_mib=347 host_available_mib=54609 gpu_device_used_mib=61041 gpu_device_total_mib=131072
+2026-12-13 06:03:53 [INFO] [server] event=listening monotonic_us=19781061470 address=http://127.0.0.1:18432 max_connections=16 max_body_bytes=8388608
+2026-12-13 06:03:53 [INFO] [http] request=r2 event=received method=POST path=/v1/systemone body_bytes=2110
+2026-12-13 06:03:57 [INFO] [http] request=r2 event=completed method=POST path=/v1/systemone status=200 duration_ms=3797.0 outcome=completed rss_mib=1034 host_available_mib=53818
+2026-12-13 06:03:57 [INFO] [http] request=r3 event=received method=POST path=/v1/systemone body_bytes=8269
+2026-12-13 06:04:09 [INFO] [http] request=r3 event=completed method=POST path=/v1/systemone status=200 duration_ms=12752.5 outcome=completed rss_mib=1036 host_available_mib=53306
+2026-12-13 06:04:09 [INFO] [http] request=r4 event=received method=POST path=/v1/systemone body_bytes=28801
+2026-12-13 06:04:58 [INFO] [http] request=r4 event=completed method=POST path=/v1/systemone status=200 duration_ms=48947.4 outcome=completed rss_mib=1072 host_available_mib=48881
+2026-12-13 06:04:58 [INFO] [http] request=r5 event=received method=POST path=/v1/systemone body_bytes=111
+2026-12-13 06:05:13 [INFO] [http] request=r5 event=completed method=POST path=/v1/systemone status=200 duration_ms=14944.8 outcome=completed rss_mib=1072 host_available_mib=45579
+2026-12-13 06:05:13 [INFO] [http] request=r6 event=received method=POST path=/v1/systemone body_bytes=169
+2026-12-13 06:05:28 [INFO] [http] request=r6 event=completed method=POST path=/v1/systemone status=200 duration_ms=14973.6 outcome=completed rss_mib=1072 host_available_mib=42317
+2026-12-13 06:05:28 [INFO] [http] request=r7 event=received method=POST path=/v1/systemone body_bytes=171
+2026-12-13 06:05:45 [INFO] [http] request=r7 event=completed method=POST path=/v1/systemone status=200 duration_ms=16283.7 outcome=completed rss_mib=1072 host_available_mib=40642
+2026-12-13 06:05:45 [INFO] [http] request=r8 event=received method=POST path=/v1/systemone body_bytes=194
+2026-12-13 06:06:02 [INFO] [http] request=r8 event=completed method=POST path=/v1/systemone status=200 duration_ms=17537.3 outcome=completed rss_mib=1072 host_available_mib=40638
+2026-12-13 06:06:02 [INFO] [server] event=shutdown_requested signal=15
