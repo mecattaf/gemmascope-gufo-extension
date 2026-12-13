@@ -8,6 +8,7 @@
 #include <hip/hip_runtime.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -95,7 +96,13 @@ private:
           std::to_string(executor_->max_context()));
     try {
       RunChunks(tokens, taps, out, logits, executor_->max_rows());
-    } catch (const ActivationOverflow&) {
+    } catch (const ActivationOverflow& overflow) {
+      // One line per rerun on stderr: the rerun is correct but slower, and
+      // the speed figures of docs/STATUS.md depend on whether it ran.
+      std::fprintf(stderr,
+                   "gemmascope: %s; the %zu-token prompt runs again in "
+                   "%u-row chunks with FP32 activations\n",
+                   overflow.what(), tokens.size(), kGemvRows);
       RunChunks(tokens, taps, out, logits, kGemvRows);
     }
   }
