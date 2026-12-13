@@ -1,0 +1,85 @@
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 227
+    Start 227: gemmascope.hip_parity_270m
+
+227: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_hip_parity_270m_test
+227: Working Directory: <build dir>/extensions/build/gemmascope/build
+227: Test timeout computed to be: 3600
+227: PASS  engine: the HIP engine uploads the 270M ()
+227: PASS  engine: the CPU reference opens the 270M ()
+227: PASS  prompts: the longest has 5306 tokens, past one chunk and the window
+227: PASS  saes: layer-12 SAEs found under GUFO_GEMMASCOPE_SAE_DIR
+227: FAIL  parity: residual cosine min 0.981 over every layer and token (at prompt 16 layer 7 token 4427)
+227: PASS  parity: resid_post/layer_12_width_16k_l0_medium top-16 Jaccard mean 0.993
+227: PASS  parity: resid_post/layer_12_width_16k_l0_medium per-prompt FVU diff max 8.61e-05
+227: PASS  parity: resid_post/layer_12_width_16k_l0_small top-16 Jaccard mean 0.992
+227: PASS  parity: resid_post/layer_12_width_16k_l0_small per-prompt FVU diff max 0.000345
+227: INFO  greedy continuations equal: 4/4
+227: PASS  steering: an all-zero plan gives bit-identical taps
+227: PASS  steering: layers below 12 are unchanged
+227: PASS  steering: the layer-12 tap moves by alpha * W_dec (rel 0.00038)
+227: PASS  steering: zero generated-row steering keeps the greedy tokens
+227: PASS  steering: with both kinds at layer 12, prompt rows take the "all" vector only (taps bit-identical to it alone)
+227: INFO  both kinds at one layer (all v + generated -v/2; all v + generated -v): greedy tokens equal to the CPU engine's on 2/2 plans
+227: PASS  overflow: executor over the altered weights ()
+227: PASS  overflow: a wide forward throws ActivationOverflow, got ActivationOverflow (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+227: PASS  overflow: engine, 512-row prefill ()
+227: PASS  overflow: engine, 16-row prefill ()
+227: PASS  overflow: the prefill reruns instead of failing (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+227: PASS  overflow: every tap of the rerun is finite (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+227: PASS  overflow: the rerun equals the 16-row engine bit for bit (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+227: PASS  overflow: generate reruns its prompt too, the same tokens as the 16-row engine
+227: FAILED (1 failure)
+1/1 Test #227: gemmascope.hip_parity_270m .......***Failed  156.31 sec
+PASS  engine: the HIP engine uploads the 270M ()
+PASS  engine: the CPU reference opens the 270M ()
+PASS  prompts: the longest has 5306 tokens, past one chunk and the window
+PASS  saes: layer-12 SAEs found under GUFO_GEMMASCOPE_SAE_DIR
+FAIL  parity: residual cosine min 0.981 over every layer and token (at prompt 16 layer 7 token 4427)
+PASS  parity: resid_post/layer_12_width_16k_l0_medium top-16 Jaccard mean 0.993
+PASS  parity: resid_post/layer_12_width_16k_l0_medium per-prompt FVU diff max 8.61e-05
+PASS  parity: resid_post/layer_12_width_16k_l0_small top-16 Jaccard mean 0.992
+PASS  parity: resid_post/layer_12_width_16k_l0_small per-prompt FVU diff max 0.000345
+INFO  greedy continuations equal: 4/4
+PASS  steering: an all-zero plan gives bit-identical taps
+PASS  steering: layers below 12 are unchanged
+PASS  steering: the layer-12 tap moves by alpha * W_dec (rel 0.00038)
+PASS  steering: zero generated-row steering keeps the greedy tokens
+PASS  steering: with both kinds at layer 12, prompt rows take the "all" vector only (taps bit-identical to it alone)
+INFO  both kinds at one layer (all v + generated -v/2; all v + generated -v): greedy tokens equal to the CPU engine's on 2/2 plans
+PASS  overflow: executor over the altered weights ()
+PASS  overflow: a wide forward throws ActivationOverflow, got ActivationOverflow (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+PASS  overflow: engine, 512-row prefill ()
+PASS  overflow: engine, 16-row prefill ()
+PASS  overflow: the prefill reruns instead of failing (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+PASS  overflow: every tap of the rerun is finite (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+PASS  overflow: the rerun equals the 16-row engine bit for bit (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+PASS  overflow: generate reruns its prompt too, the same tokens as the 16-row engine
+FAILED (1 failure)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+external-model    = 156.31 sec*proc (1 test)
+gemmascope        = 156.31 sec*proc (1 test)
+gfx1151           = 156.31 sec*proc (1 test)
+gpu               = 156.31 sec*proc (1 test)
+hip               = 156.31 sec*proc (1 test)
+quality           = 156.31 sec*proc (1 test)
+steering          = 156.31 sec*proc (1 test)
+
+Total Test time (real) = 156.32 sec
+
+The following tests FAILED:
+	227 - gemmascope.hip_parity_270m (Failed)               external-model gemmascope gfx1151 gpu hip quality steering
+Errors while running CTest
+ctest rc=8

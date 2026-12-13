@@ -1,13 +1,38 @@
 # Status
 
-**2026-12-13 change (night rulings, written and compiled, not yet run on a
-GPU):** no CPU provider ships. `--engine auto` and `--engine hip` both run
-the HIP executor and fail the load without a gfx1151 device; the CPU
-reference stays as a test target (`--engine cpu` is accepted for the tests
-only and is not in the manifest help). `kAutoSelectsHip` is gone. The
-statements below that say auto runs the CPU reference describe 0.1.0 as
-reviewed on 2026-12-10, before this change.
+## GPU qualification on gfx1151 (2026-12-13)
 
+The HIP executor ran on the device for the first time on 2026-12-13. Host:
+the build host (AMD Strix Halo, gfx1151, unified memory), Linux 7.4.0-rc6,
+gufo 0.41.0 (`06aea4c`). Every device job went through the host's GPU job
+kit, one device job at a time; each claim below names the kit output
+directory, and a scrubbed copy of what that job wrote is under
+`docs/evidence/gpu/<kit output directory>/` (CPU runs under
+`docs/evidence/cpu/`). Label: **measured** unless a row says otherwise. The
+head under test is the commit whose tree was staged and built for the job
+(`staged-head.txt` in each directory).
+
+No CPU provider ships (night ruling of 2026-12-13): `--engine auto` and
+`--engine hip` both run the HIP executor and fail the load without a
+gfx1151 device; the CPU reference is a test target (`--engine cpu` is
+accepted for the tests only and is not in the manifest help). The sections
+after this one describe 0.1.0 as reviewed on 2026-12-10, when `auto` still
+ran the CPU reference.
+
+### 270M tier (test tier)
+
+| Item | Result | Head | Kit output directory |
+| --- | --- | --- | --- |
+| G0 kernels, `gemmascope.hip_ops` | passed, 108 checks in 16.8 s: norms and adds within 1.3e-7 relative, GeGLU 4.2e-7, embedding gather exact, QkvPost and attention at head_dim 128 (27B shapes, window 1024 over a wrapped 1536-slot ring, and full causal) and 256 (270M shapes) within 5.4e-5, GEMV within 1.3e-7 and binary16 GEMM within 8.8e-6 of the host, overflow counters exact | `b6f18f9` | `gs-gpu-270m-g0-20261212T235909Z` |
+| G1, first run, `gemmascope.hip_parity_270m` | every check passed except the design cosine gate: min 0.981 at one token-layer of the 5,306-token prompt (layer 7, token 4427) against 0.995; the 16 short prompts min 0.999986 | `b6f18f9` | `gs-gpu-270m-g1e2e-20261213T004828Z` |
+| Binary16 precision study, `gemmascope.precision_270m` (CPU) | the CPU reference with the executor's binary16 roundings, against float32, on the same 17 prompts (101,268 token-layers): matrices alone min cosine 0.999999998; K/V cache alone 0.990 (5 token-layers under 0.995); prefill activations alone 0.996 (0); all three 0.975 (11 under 0.995, 4 under 0.99), all on the 5,306-token prompt. The design gate cannot hold for binary16 caches and activations on that prompt; the gate was revised (docs/EVALUATION.md, T3) before the second run | `80c8d74` | cpu-tested; `docs/evidence/cpu/precision_270m_80c8d74/` |
+| G1, revised gate | passed. Prompts of at most 512 tokens: min cosine 0.999986 (gate 0.995). All prompts: 30 of 101,268 token-layers under 0.995 = 0.030% (gate 0.05%), 4 under 0.99, min 0.981 (gate 0.95). Layer-12 SAEs: top-16 Jaccard mean 0.993 (16k medium) and 0.992 (16k small) (gate 0.95), per-prompt FVU difference max 8.6e-5 and 3.4e-4 (gate 0.01). The longest prompt through a 16-row-prefill engine (FP32 projection inputs, binary16 matrices and K/V): min 0.991, 5 under 0.995, worst at layer 7 token 3656, where the CPU emulation of binary16 matrices and K/V also has its second-lowest value (0.9915). Greedy continuations equal to the CPU engine's on 4/4 prompts (32 tokens). Steering: an all-zero plan gives bit-identical taps; layers below 12 unchanged; the layer-12 tap moves by alpha * W_dec within 3.8e-4 relative; with both `apply_to` kinds at one layer the prompt taps are bit-identical to the `all` vector alone; mixed and cancelling plans give the CPU engine's greedy tokens (2/2). Activation-overflow guard: a wide forward with layer 0's pre-FFN norm at 1e5 throws `ActivationOverflow`; the engine reruns the prompt in 16-row chunks, bit-identical to a 16-row engine, and generates the same tokens. 90.6 s | `ec8194d` | `gs-gpu-270m-g1e2e-20261213T014044Z` (`g1/`) |
+| End to end through gufo (evidence b) | the installed module (`gufo extension install` of the staged tree into a fresh store, sha256 c4b4c4ee7a61) on the deployed gufo 0.41.0: `gemmascope-sae: available`; `gufo decide --engine hip --jsonl` over `tools/smoke/requests_270m.jsonl` answered 8 requests and refused the 9th (`sae_not_found`, exit 2, as designed); `gufo serve decision --engine hip`: HTTP 200 on the 8 with bodies equal to `gufo decide`'s apart from the `model` field, HTTP 400 on the 9th. `gufo decide` with no `--engine` gave the same answers to the 5 requests it was sent (the default runs HIP). Against the CPU engine's 0.1.0 smoke: the 4 `generate` answers (2 steered) are equal token for token; `encode` and `reconstruct` give the same feature ids on 15/15 tokens, activations within 0.14% relative, FVU 0.0423854 against 0.0423882 | `ec8194d` | `gs-gpu-270m-g1e2e-20261213T014044Z` (`e2e/`) |
+| Memory and speed (evidence c) | GTT peak 1.05 GB during the end-to-end run (plan: 0.54 GB weights, 0.04 GB caches, 0.02 GB scratch); 1.39 GB peak over the G1 job. Per request after the load (`decide.stderr`): encode of 16 tokens 35.6 ms, reconstruct 99.8 ms (the SAE runs on the host), generate of 32 tokens 141 ms including the prefill (about 227 tokens/s), 24 tokens 105 ms. The G1 job overlapped a CPU job on the host, so its 90.6 s is not a clean speed figure | `ec8194d` | `gs-gpu-270m-g1e2e-20261213T014044Z` |
+
+### 27B tier
+
+<!-- 27B-ROWS -->
 
 Version 0.1.0, 2026-12-10 (0.0.1 was the device-independent half; 0.0.2
 added the CPU engine; 0.1.0 adds the HIP executor, compiled and never run;
@@ -17,10 +42,9 @@ exists, not run), **compiled**, **cpu-tested** (run under CTest on the CPU,
 no GPU device visible), **reference-captured** (produced by the transformers
 reference), **measured**, **read** (taken from a file or document, not
 checked by running), **assumed**, **arithmetic** (computed from config
-files, checked by a CPU test). Nothing in this repository has run on a GPU
-or NPU: no HIP kernel, HIP device query or GPU test has executed. The 27B
-base has never been loaded (its config, index and shard headers only were
-read); the CPU engine refuses it by design.
+files, checked by a CPU test). Until 2026-12-13 nothing in this repository
+had run on a GPU; the section above has what ran then. The CPU engine
+refuses the 27B by design.
 
 Environment for every run below: the build host (an AMD Strix Halo
 machine, Linux 7.3.4), gufo v0.41.0 `06aea4c2a05a199eb053e10a14ec6ee4b858673f` (extension

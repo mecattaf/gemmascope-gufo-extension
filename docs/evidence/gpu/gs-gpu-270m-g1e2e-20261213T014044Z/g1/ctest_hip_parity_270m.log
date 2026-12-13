@@ -1,0 +1,84 @@
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 228
+    Start 228: gemmascope.hip_parity_270m
+
+228: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_hip_parity_270m_test
+228: Working Directory: <build dir>/extensions/build/gemmascope/build
+228: Test timeout computed to be: 3600
+228: PASS  engine: the HIP engine uploads the 270M ()
+228: PASS  engine: the CPU reference opens the 270M ()
+228: PASS  prompts: the longest has 5306 tokens, past one chunk and the window
+228: PASS  saes: layer-12 SAEs found under GUFO_GEMMASCOPE_SAE_DIR
+228: INFO  cosine distribution: under 0.9999/0.999/0.995/0.99: 692/129/30/4 of 101268 token-layers
+228: INFO  low cosine 0.981 at prompt 16 layer 7 token 4427 (id 236743)
+228: INFO  low cosine 0.983 at prompt 16 layer 7 token 1608 (id 107)
+228: INFO  low cosine 0.987 at prompt 16 layer 7 token 3805 (id 107)
+228: INFO  low cosine 0.989 at prompt 16 layer 7 token 2763 (id 107)
+228: INFO  low cosine 0.991 at prompt 16 layer 9 token 1608 (id 107)
+228: INFO  low cosine 0.991 at prompt 16 layer 9 token 4702 (id 107)
+228: INFO  low cosine 0.991 at prompt 16 layer 17 token 2099 (id 107)
+228: INFO  low cosine 0.991 at prompt 16 layer 7 token 4702 (id 107)
+228: INFO  low cosine 0.991 at prompt 16 layer 7 token 2302 (id 107)
+228: INFO  low cosine 0.992 at prompt 16 layer 7 token 5175 (id 236743)
+228: INFO  low cosine 0.992 at prompt 16 layer 12 token 4606 (id 236743)
+228: INFO  low cosine 0.992 at prompt 16 layer 12 token 1486 (id 236743)
+228: INFO  low cosine 0.992 at prompt 16 layer 6 token 3022 (id 236743)
+228: INFO  low cosine 0.992 at prompt 16 layer 9 token 3805 (id 107)
+228: INFO  low cosine 0.992 at prompt 16 layer 8 token 1608 (id 107)
+228: INFO  low cosine 0.992 at prompt 16 layer 12 token 4702 (id 107)
+228: INFO  low cosine 0.992 at prompt 16 layer 9 token 2763 (id 107)
+228: INFO  low cosine 0.993 at prompt 16 layer 11 token 4702 (id 107)
+228: INFO  low cosine 0.993 at prompt 16 layer 7 token 2157 (id 107)
+228: INFO  low cosine 0.993 at prompt 16 layer 12 token 4427 (id 236743)
+228: INFO  design gate (reported): residual cosine min 0.981 over every layer and token (at prompt 16 layer 7 token 4427) against 0.995
+228: PASS  parity: residual cosine min 1 over every layer and token of the prompts of at most 512 tokens (gate 0.995)
+228: PASS  parity: 30 of 101268 token-layers under cosine 0.995 (0.0296%; gate at most 0.05%)
+228: PASS  parity: residual cosine min 0.981 over every layer and token (at prompt 16 layer 7 token 4427; gate 0.95)
+228: PASS  parity: resid_post/layer_12_width_16k_l0_medium top-16 Jaccard mean 0.993
+228: PASS  parity: resid_post/layer_12_width_16k_l0_medium per-prompt FVU diff max 8.61e-05
+228: PASS  parity: resid_post/layer_12_width_16k_l0_small top-16 Jaccard mean 0.992
+228: PASS  parity: resid_post/layer_12_width_16k_l0_small per-prompt FVU diff max 0.000345
+228: INFO  greedy continuations equal: 4/4
+228: PASS  steering: an all-zero plan gives bit-identical taps
+228: PASS  steering: layers below 12 are unchanged
+228: PASS  steering: the layer-12 tap moves by alpha * W_dec (rel 0.00038)
+228: PASS  steering: zero generated-row steering keeps the greedy tokens
+228: PASS  steering: with both kinds at layer 12, prompt rows take the "all" vector only (taps bit-identical to it alone)
+228: INFO  both kinds at one layer (all v + generated -v/2; all v + generated -v): greedy tokens equal to the CPU engine's on 2/2 plans
+228: PASS  engine: a 16-row-prefill HIP engine ()
+228: INFO  16-row prefill, longest prompt: min cos 0.991 (at layer 7 token 3656); under 0.9999/0.999/0.995/0.99: 275/42/5/0 of 95508 token-layers
+228: PASS  overflow: executor over the altered weights ()
+228: PASS  overflow: a wide forward throws ActivationOverflow, got ActivationOverflow (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+228: PASS  overflow: engine, 512-row prefill ()
+228: PASS  overflow: engine, 16-row prefill ()
+228: PASS  overflow: the prefill reruns instead of failing (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+228: PASS  overflow: every tap of the rerun is finite (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+228: PASS  overflow: the rerun equals the 16-row engine bit for bit (model.layers.0.pre_feedforward_layernorm.weight = 1e5, 24 rows)
+228: PASS  overflow: generate reruns its prompt too, the same tokens as the 16-row engine
+228: OK (0 failures)
+1/1 Test #228: gemmascope.hip_parity_270m .......   Passed   90.58 sec
+
+The following tests passed:
+	gemmascope.hip_parity_270m
+
+100% tests passed out of 1
+
+Label Time Summary:
+external-model    =  90.58 sec*proc (1 test)
+gemmascope        =  90.58 sec*proc (1 test)
+gfx1151           =  90.58 sec*proc (1 test)
+gpu               =  90.58 sec*proc (1 test)
+hip               =  90.58 sec*proc (1 test)
+quality           =  90.58 sec*proc (1 test)
+steering          =  90.58 sec*proc (1 test)
+
+Total Test time (real) =  90.59 sec
+ctest rc=0

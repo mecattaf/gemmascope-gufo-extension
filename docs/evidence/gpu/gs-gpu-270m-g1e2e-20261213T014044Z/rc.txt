@@ -1,0 +1,2 @@
+g1 rc=0 seconds=90
+e2e rc=0 seconds=12

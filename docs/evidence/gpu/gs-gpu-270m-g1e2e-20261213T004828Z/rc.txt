@@ -1,0 +1,1 @@
+g1 rc=8 seconds=157

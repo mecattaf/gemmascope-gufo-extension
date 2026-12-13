@@ -1,0 +1,2 @@
+job gs-gpu-270m-g1e2e start 2026-12-13T01:40:44Z lane=gpu payload=<kit dir>/payloads/gs-gpu-270m-g1e2e.sh max=2400 need=12GiB wait=3600s
+admitted: slot=gpu need=12GiB other running needs=86GiB at 01:57:10Z

@@ -1,14 +1,32 @@
 # Qualification evidence
 
-Version 0.1.0, 2026-12-10. What was measured, on what, and what was not.
-Pins, environment and the full claim list with evidence labels are in
-[STATUS.md](STATUS.md); gate definitions in [EVALUATION.md](EVALUATION.md).
-Everything below ran on the CPU of the build host (AMD Strix Halo, no GPU
-device visible). Nothing has run on a GPU or NPU, and the 27B base has never
-been loaded. Version 0.1.0 adds a HIP executor for the 27B that compiles and
-has not run: it has **no** quality result yet. Its gates (T3 at 270M, T4 at
-27B, steering on the device) are in [HARDWARE.md](HARDWARE.md); the rows
-below are the CPU reference, which is the oracle the HIP executor will be
+What was measured, on what, and what was not. Pins, environment and the
+full claim list with evidence labels are in [STATUS.md](STATUS.md); gate
+definitions in [EVALUATION.md](EVALUATION.md); GPU commands in
+[HARDWARE.md](HARDWARE.md).
+
+## On the GPU (gfx1151, 2026-12-13)
+
+The shipped engine is the HIP executor. Every row ran on the build host's
+gfx1151 device through its GPU job kit; the last column is the kit output
+directory (a scrubbed copy is under `docs/evidence/gpu/`). Label: measured.
+
+| Gate | Result | Kit output directory |
+| --- | --- | --- |
+| G0 kernels against double-precision host formulas | 108/108 checks pass | `gs-gpu-270m-g0-20261212T235909Z` |
+| T3 residual cosine, HIP vs the CPU reference, 270M, 17 prompts (12 to 5,306 tokens), all 18 layers | prompts of at most 512 tokens: min 0.999986 (gate 0.995); all prompts: 0.030% of 101,268 token-layers under 0.995 (gate 0.05%), min 0.981 (gate 0.95). The first gate, 0.995 at every token-layer, failed at one token-layer of the 5,306-token prompt; the CPU reference with exactly the executor's binary16 roundings fails it too (min 0.975; `gemmascope.precision_270m`, docs/EVALUATION.md T3) | `gs-gpu-270m-g1e2e-20261213T004828Z` (first), `gs-gpu-270m-g1e2e-20261213T014044Z` |
+| T3 SAE features at layer 12, 270M | top-16 Jaccard mean 0.993 (16k medium) and 0.992 (small), gate 0.95; per-prompt FVU difference max 8.6e-5 and 3.4e-4, gate 0.01 | `gs-gpu-270m-g1e2e-20261213T014044Z` |
+| Greedy generation, 270M | 4/4 continuations (32 tokens) equal to the CPU engine's | same |
+| Steering on the device, 270M (G4) | alpha 0 bit-identical; layers below the steered one unchanged; the tap moves by alpha * W_dec within 3.8e-4; mixed `apply_to` plans as specified; steered greedy tokens equal to the CPU engine's (2/2) | same |
+| Activation-overflow rerun | forced overflow reruns in 16-row chunks, bit-identical to a 16-row engine | same |
+| End to end, 270M, installed module | `gufo decide` and `gufo serve decision` with `--engine hip` and with the default engine; 8/8 valid requests answered (HTTP 200), the invalid one refused (HTTP 400); generate answers equal to the CPU engine's 0.1.0 smoke | same (`e2e/`) |
+
+<!-- 27B-QUALITY -->
+
+## On the CPU (the reference, 0.1.0, 2026-12-10)
+
+Everything in this section ran on the CPU of the build host (no GPU device
+visible). These rows are the CPU reference, the oracle the HIP executor is
 held to.
 
 | Gate | Result | Label |

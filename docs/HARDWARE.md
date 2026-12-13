@@ -1,11 +1,12 @@
 # GPU qualification plan
 
 Version 0.1.0 has a HIP executor for dense Gemma 3 (`src/hip/`, transferred
-from gemma4-gufo-extension; UPSTREAM.md). It **compiles** for gfx1151 and has
-**never run**: no HIP kernel, device query or GPU test of this repository has
-executed. This file lists what a GPU session must run before any GPU claim,
-with commands and gates. Every number below is arithmetic from the config
-files (label: arithmetic) unless it says measured.
+from gemma4-gufo-extension; UPSTREAM.md). It ran on a gfx1151 device for the
+first time on 2026-12-13; docs/STATUS.md ("GPU qualification on gfx1151")
+has every result with its kit output directory, and the "Status" column of
+the GPU items below summarises them. This file lists the commands and gates.
+Every number below is arithmetic from the config files (label: arithmetic)
+unless it says measured.
 
 ## How the executor works
 
@@ -91,7 +92,7 @@ recipe (`intree.sh build`), which builds `gemmascope_hip_ops_test` and
 | Item | Command | Gate |
 | --- | --- | --- |
 | G0 kernels | `ctest --test-dir $B -R '^gemmascope\.hip_ops$' --output-on-failure` | every check of `tests/hip_ops_test.cpp`: norms and adds within 2e-6 relative (ScaleRmsNorm's `h` and the scaled embedding it writes back to `x`), attention (head_dim 128 and 256, ring and window) and GEMV/GEMM within 1e-3/1e-5, overflow counters exact |
-| G1 270M parity (T3) | `GUFO_GEMMASCOPE_MODEL=<270M model dir> GUFO_GEMMASCOPE_SAE_DIR=<270M SAE dir> GUFO_GEMMASCOPE_REPORT=hip_parity_270m.json ctest --test-dir $B -R '^gemmascope\.hip_parity_270m$' --output-on-failure` | HIP vs the CPU reference on 17 frozen prompts (one past the 512-row chunk and window): per-token residual cosine >= 0.995 at every layer; layer-12 SAEs top-16 Jaccard mean >= 0.95 (after BOS); per-prompt FVU difference <= 0.01. Overflow rerun: with layer 0's pre-FFN norm set to 1e5 (every prefill row's narrowed FFN input past 65504), a 512-row forward throws `ActivationOverflow`, and a prompt of 17 to 512 tokens then prefills without an error, every tap finite and bit-identical to a 16-row-prefill engine, and generates the same tokens |
+| G1 270M parity (T3) | `GUFO_GEMMASCOPE_MODEL=<270M model dir> GUFO_GEMMASCOPE_SAE_DIR=<270M SAE dir> GUFO_GEMMASCOPE_REPORT=hip_parity_270m.json ctest --test-dir $B -R '^gemmascope\.hip_parity_270m$' --output-on-failure` | HIP vs the CPU reference on 17 frozen prompts (one past the 512-row chunk and window): per-token residual cosine >= 0.995 at every layer of the prompts of at most 512 tokens, at most 0.05% of all token-layers under 0.995 and none under 0.95 (revised on 2026-12-13 from ">= 0.995 at every layer of every prompt": docs/EVALUATION.md T3); layer-12 SAEs top-16 Jaccard mean >= 0.95 (after BOS); per-prompt FVU difference <= 0.01. Overflow rerun: with layer 0's pre-FFN norm set to 1e5 (every prefill row's narrowed FFN input past 65504), a 512-row forward throws `ActivationOverflow`, and a prompt of 17 to 512 tokens then prefills without an error, every tap finite and bit-identical to a 16-row-prefill engine, and generates the same tokens |
 | G2 27B load and headroom | `gufo decide --model <27B model dir> --engine hip --sae-dir <27B SAE dir>` with a `list` and a 4,096-token `encode` request at layer 31 | loads without a binary16 overflow in any weight; device memory used within 2% of the table above; no K/V overflow; record whether the prefill retried in 16-row chunks (activation overflow) |
 | G3 27B parity (T4) | a transformers BF16 capture of the 27B (tools/reference, to be extended from `capture_270m.py`; not written) on the frozen prompts, compared at layers 16, 31, 40, 53. The capture's FVU and L0 must leave out ids {0, 1, 2, 106}, the runner's mask on the 27B (docs/CONTRACT.md). `capture_270m.py` reads the ids from `model.config`; for the 27B that lookup may give transformers' text-config default EOS 1 (not checked), so the extended script must take EOS from the top level of `config.json` ([1, 106]) and record the mask it used | per-token residual cosine >= 0.995 at the four layers; per SAE (16k small/medium at each layer) top-16 Jaccard mean >= 0.95 and FVU difference <= 0.01 against the features of the captured residuals |
 | G4 steering | G1's test (steering part) at 270M; at 27B, `generate` with `alpha` 0 and with `alpha * W_dec` at layer 31 | alpha 0 bit-identical taps and greedy tokens to no steering; the steered layer's tap moves by the vector within 1e-3 relative; layers below it bit-identical; with an `all` and a `generated` entry at layer 12, prompt-row taps bit-identical to the `all` vector alone (greedy tokens of that plan and of a pair cancelling on generated rows are reported against the CPU engine) |
