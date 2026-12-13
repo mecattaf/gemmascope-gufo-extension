@@ -277,6 +277,17 @@ int main() {
 
   double min_cos = 1.0;
   std::string worst;
+  // The cosine distribution (reported): token-layers under each threshold,
+  // and the ten lowest with where they are.
+  const double thresholds[] = {0.9999, 0.999, 0.995, 0.99};
+  std::size_t below[4] = {0, 0, 0, 0};
+  std::size_t token_layers = 0;
+  struct Low {
+    double cos;
+    std::size_t prompt, layer, token;
+  };
+  std::vector<Low> lows;
+  std::map<std::uint32_t, std::vector<float>> long_want;
   std::vector<double> jaccard_sum(saes.size(), 0.0);
   std::vector<std::size_t> jaccard_n(saes.size(), 0);
   std::vector<double> fvu_diff(saes.size(), 0.0);
@@ -297,6 +308,11 @@ int main() {
           bb += double(want[l][k]) * want[l][k];
         }
         const double c = ab / std::sqrt(aa * bb);
+        ++token_layers;
+        for (int j = 0; j < 4; ++j)
+          below[j] += c < thresholds[j];
+        if (c < 0.999)
+          lows.push_back({c, i, l, t});
         if (c < prompt_min)
           prompt_min = c;
         if (c < min_cos) {
@@ -323,6 +339,35 @@ int main() {
         fvu_diff[s] = std::max(fvu_diff[s], std::abs(rc.fvu - rh.fvu));
     }
     rows.push_back(std::move(row));
+    if (i + 1 == inputs.size())
+      long_want = std::move(want);
+  }
+  std::sort(lows.begin(), lows.end(), [](const Low& a, const Low& b) { return a.cos < b.cos; });
+  std::printf("INFO  cosine distribution: under 0.9999/0.999/0.995/0.99: %zu/%zu/%zu/%zu of %zu "
+              "token-layers\n",
+              below[0], below[1], below[2], below[3], token_layers);
+  {
+    Value dist = Value::object();
+    dist["token_layers"] = token_layers;
+    dist["below_0.9999"] = below[0];
+    dist["below_0.999"] = below[1];
+    dist["below_0.995"] = below[2];
+    dist["below_0.99"] = below[3];
+    Value low = Value::array();
+    for (std::size_t j = 0; j < lows.size() && j < 20; ++j) {
+      Value w = Value::object();
+      w["cos"] = lows[j].cos;
+      w["prompt"] = lows[j].prompt;
+      w["layer"] = lows[j].layer;
+      w["token"] = lows[j].token;
+      w["token_id"] = static_cast<std::size_t>(inputs[lows[j].prompt][lows[j].token]);
+      std::printf("INFO  low cosine %s at prompt %zu layer %zu token %zu (id %d)\n",
+                  Sci(lows[j].cos).c_str(), lows[j].prompt, lows[j].layer, lows[j].token,
+                  static_cast<int>(inputs[lows[j].prompt][lows[j].token]));
+      low.push_back(std::move(w));
+    }
+    dist["lowest"] = std::move(low);
+    report["cos_distribution"] = std::move(dist);
   }
   Expect(min_cos >= 0.995, "parity: residual cosine min " + Sci(min_cos) +
                                " over every layer and token (at " + worst + ")");
@@ -411,10 +456,59 @@ int main() {
     report["steer_mixed_greedy_equal_of_2"] = mixed_equal;
   }
 
-  // The activation-overflow guard (its own weights; the engines above are
-  // released first).
+  // The longest prompt again through a HIP engine whose prefill takes
+  // kGemvRows rows at a time (FP32 projection inputs, the same binary16
+  // matrices and caches), against the same CPU taps (reported): how much
+  // of the distribution above the activation narrowing of the wide
+  // prefill accounts for.
   hip.reset();
   cpu.reset();
+  {
+    EngineOptions narrow_options = hip_options;
+    narrow_options.prefill_rows = kGemvRows;
+    auto narrow = rocm::CreateHipEngine(*config, model, narrow_options, &why);
+    Expect(narrow != nullptr, "engine: a 16-row-prefill HIP engine (" + why + ")");
+    if (narrow && !long_want.empty()) {
+      const auto& ids = inputs.back();
+      std::map<std::uint32_t, std::vector<float>> got;
+      narrow->Prefill(ids, all_layers, {}, &got);
+      double narrow_min = 1.0;
+      std::size_t narrow_below[4] = {0, 0, 0, 0};
+      std::string narrow_worst;
+      for (const std::uint32_t l : all_layers)
+        for (std::size_t t = 0; t < ids.size(); ++t) {
+          double ab = 0, aa = 0, bb = 0;
+          for (std::size_t k = t * d; k < (t + 1) * d; ++k) {
+            ab += double(got[l][k]) * long_want[l][k];
+            aa += double(got[l][k]) * got[l][k];
+            bb += double(long_want[l][k]) * long_want[l][k];
+          }
+          const double c = ab / std::sqrt(aa * bb);
+          for (int j = 0; j < 4; ++j)
+            narrow_below[j] += c < thresholds[j];
+          if (c < narrow_min) {
+            narrow_min = c;
+            narrow_worst = "layer " + std::to_string(l) + " token " + std::to_string(t);
+          }
+        }
+      std::printf("INFO  16-row prefill, longest prompt: min cos %s (at %s); under "
+                  "0.9999/0.999/0.995/0.99: %zu/%zu/%zu/%zu of %zu token-layers\n",
+                  Sci(narrow_min).c_str(), narrow_worst.c_str(), narrow_below[0],
+                  narrow_below[1], narrow_below[2], narrow_below[3],
+                  ids.size() * all_layers.size());
+      Value nr = Value::object();
+      nr["min_cos"] = narrow_min;
+      nr["at"] = narrow_worst;
+      nr["below_0.9999"] = narrow_below[0];
+      nr["below_0.999"] = narrow_below[1];
+      nr["below_0.995"] = narrow_below[2];
+      nr["below_0.99"] = narrow_below[3];
+      report["longest_16row_prefill"] = std::move(nr);
+    }
+  }
+
+  // The activation-overflow guard (its own weights; the engines above are
+  // released first).
   OverflowRerun(*config, model, inputs, &report);
 
   if (const char* path = std::getenv("GUFO_GEMMASCOPE_REPORT"); path && *path) {

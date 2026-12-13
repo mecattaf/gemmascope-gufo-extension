@@ -1,0 +1,1 @@
+job gs-gpu-270m-g0 start 2026-12-12T23:59:09Z payload=<kit dir>/payloads/gs-gpu-270m-g0.sh max=600 need=8GiB wait=3600s

@@ -13,6 +13,7 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "src/device_plan.hpp"
 #include "src/weight_map.hpp"
 
 namespace gufo::models::gemmascope {
@@ -178,6 +179,10 @@ std::optional<Gemma3Weights> Gemma3Weights::Load(const TextConfig& config,
       *error = e.what();
   }
   return std::nullopt;
+}
+
+float RoundBinary16(float value) noexcept {
+  return static_cast<float>(static_cast<_Float16>(value));
 }
 
 TokenId Argmax(std::span<const float> logits) {
@@ -364,6 +369,18 @@ void Gemma3Reference::Forward(
 
   std::vector<float> h(n * d), q(n * q_dim), k(n * kv_dim), v(n * kv_dim),
       attn(n * q_dim), o(n * d), gate(n * ffn), up(n * ffn), f(n * d);
+  // Test-only binary16 emulation (SetBinary16Emulation): a projection's
+  // input as the executor's prefill GEMM reads it.
+  const bool narrow = emulation_.activations && n > kGemvRows;
+  std::vector<float> narrowed;
+  const auto input = [&](const std::vector<float>& x) -> const float* {
+    if (!narrow)
+      return x.data();
+    narrowed.resize(x.size());
+    for (std::size_t i = 0; i < x.size(); ++i)
+      narrowed[i] = RoundBinary16(x[i]);
+    return narrowed.data();
+  };
   for (std::uint32_t l = 0; l < c.num_layers; ++l) {
     const Gemma3Weights::Layer& w = weights_.layers[l];
     const std::vector<float>& inv_freq =
@@ -373,9 +390,9 @@ void Gemma3Reference::Forward(
       for (std::size_t r = b; r < e; ++r)
         RmsNorm(&x[r * d], w.input_norm.data(), d, eps, &h[r * d]);
     });
-    MatMul(w.q, q_dim, d, h.data(), n, q.data());
-    MatMul(w.k, kv_dim, d, h.data(), n, k.data());
-    MatMul(w.v, kv_dim, d, h.data(), n, v.data());
+    MatMul(w.q, q_dim, d, input(h), n, q.data());
+    MatMul(w.k, kv_dim, d, input(h), n, k.data());
+    MatMul(w.v, kv_dim, d, input(h), n, v.data());
     // q/k norm, then RoPE; V is not normed (modeling_gemma3.py:356-360).
     pool_.For(n, 4, [&](std::size_t b, std::size_t e) {
       for (std::size_t r = b; r < e; ++r) {
@@ -392,10 +409,16 @@ void Gemma3Reference::Forward(
         }
       }
     });
+    if (emulation_.kv) {
+      for (float& value : k)
+        value = RoundBinary16(value);
+      for (float& value : v)
+        value = RoundBinary16(value);
+    }
     keys_[l].insert(keys_[l].end(), k.begin(), k.end());
     values_[l].insert(values_[l].end(), v.begin(), v.end());
     Attention(l, q.data(), n, attn.data());
-    MatMul(w.o, d, q_dim, attn.data(), n, o.data());
+    MatMul(w.o, d, q_dim, input(attn), n, o.data());
     pool_.For(n, 16, [&](std::size_t b, std::size_t e) {
       for (std::size_t r = b; r < e; ++r) {
         RmsNorm(&o[r * d], w.post_attn_norm.data(), d, eps, &o[r * d]);
@@ -406,13 +429,13 @@ void Gemma3Reference::Forward(
     });
     // MLP block: down(gelu_tanh(gate(h)) * up(h)) (modeling_gemma3.py:131-133,
     // 423-427).
-    MatMul(w.gate, ffn, d, h.data(), n, gate.data());
-    MatMul(w.up, ffn, d, h.data(), n, up.data());
+    MatMul(w.gate, ffn, d, input(h), n, gate.data());
+    MatMul(w.up, ffn, d, input(h), n, up.data());
     pool_.For(n * ffn, 4096, [&](std::size_t b, std::size_t e) {
       for (std::size_t i = b; i < e; ++i)
         gate[i] = static_cast<float>(GeluTanh(gate[i]) * up[i]);
     });
-    MatMul(w.down, d, ffn, gate.data(), n, f.data());
+    MatMul(w.down, d, ffn, input(gate), n, f.data());
     pool_.For(n, 16, [&](std::size_t b, std::size_t e) {
       for (std::size_t r = b; r < e; ++r) {
         RmsNorm(&f[r * d], w.post_ffn_norm.data(), d, eps, &f[r * d]);

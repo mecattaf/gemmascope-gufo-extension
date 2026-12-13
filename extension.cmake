@@ -187,6 +187,8 @@ _gemmascope_test(reference_tiny "cpu;reference"
   SOURCES tests/reference_tiny_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
 _gemmascope_test(forward_270m "cpu;reference;quality;external-model" MODEL
   SOURCES tests/forward_270m_test.cpp LINK_LIBRARIES gufo_gemmascope_cpu gufo_gemmascope)
+_gemmascope_test(precision_270m "cpu;reference;quality;external-model" MODEL
+  SOURCES tests/precision_270m_test.cpp LINK_LIBRARIES gufo_gemmascope)
 _gemmascope_test(e2e_270m "cpu;reference;contract;steering;external-model" MODEL
   SOURCES tests/e2e_270m_test.cpp
   LINK_LIBRARIES gufo_gemmascope_decision gufo_gemmascope_cpu gufo_gemmascope)
@@ -210,6 +212,9 @@ _gemmascope_test(hip_parity_27b "gpu;hip;gfx1151;quality;external-model" MODEL
   LINK_LIBRARIES gufo_gemmascope_hip gufo_gemmascope gufo_ext_hip)
 if(TARGET gemmascope_hip_parity_27b_test)
   set_tests_properties(gemmascope.hip_parity_27b PROPERTIES TIMEOUT 3600)
+endif()
+if(TARGET gemmascope_precision_270m_test)
+  set_tests_properties(gemmascope.precision_270m PROPERTIES TIMEOUT 3600)
 endif()
 if(TARGET gemmascope_forward_270m_test)
   # The whole frozen set through the scalar reference takes minutes.

@@ -1,0 +1,10 @@
+{
+ "step": "gs-gpu-270m-g0",
+ "rc": 0,
+ "started": "2026-12-12T23:59:09Z",
+ "ended": "2026-12-13T00:16:21Z",
+ "peak_gtt": 208306176,
+ "min_avail_kib": 125942416,
+ "contention": false,
+ "note": "payload finished"
+}

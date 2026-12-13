@@ -108,6 +108,21 @@ public:
 
   [[nodiscard]] std::uint32_t Position() const noexcept { return position_; }
   void Reset();
+
+  /// Test-only precision study (tests/precision_270m_test.cpp): round values
+  /// to IEEE binary16 where the HIP executor stores them, so its error can
+  /// be told apart from a defect. `activations`: the inputs of every
+  /// decoder projection when a call has more than kGemvRows rows (the
+  /// executor's prefill GEMM narrows them; its GEMV keeps FP32). `kv`: the
+  /// keys (after norm and RoPE) and values the cache holds. Off by default;
+  /// no shipped path turns it on.
+  struct Binary16Emulation {
+    bool activations{false};
+    bool kv{false};
+  };
+  void SetBinary16Emulation(Binary16Emulation emulation) noexcept {
+    emulation_ = emulation;
+  }
   [[nodiscard]] const Gemma3Weights& weights() const noexcept {
     return weights_;
   }
@@ -130,7 +145,12 @@ private:
   /// Per layer, [position][kv_heads * head_dim].
   std::vector<std::vector<float>> keys_;
   std::vector<std::vector<float>> values_;
+  Binary16Emulation emulation_{};
 };
+
+/// The nearest IEEE binary16 value (ties to even; past 65504 gives inf), as
+/// float. The HIP executor's narrowing and caches round this way.
+[[nodiscard]] float RoundBinary16(float value) noexcept;
 
 }  // namespace gufo::models::gemmascope
 

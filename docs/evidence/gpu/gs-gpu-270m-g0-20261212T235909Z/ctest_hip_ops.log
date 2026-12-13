@@ -1,0 +1,139 @@
+UpdateCTestConfiguration  from :<build dir>/DartConfiguration.tcl
+Parse Config file:<build dir>/DartConfiguration.tcl
+Test project <build dir>
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 226
+    Start 226: gemmascope.hip_ops
+
+226: Test command: <build dir>/extensions/build/gemmascope/build/gemmascope_hip_ops_test
+226: Working Directory: <build dir>/extensions/build/gemmascope/build
+226: Test timeout computed to be: 1500
+226: PASS  ScaleRmsNorm rows 1 dim 640 rel 5.54e-08
+226: PASS  ScaleRmsNorm writes x * scale back to x rows 1 dim 640 rel 2.65e-08
+226: PASS  PostFeedForwardNorm residual fused rows 1 dim 640 rel 2.74e-08
+226: PASS  PostFeedForwardNorm next norm rows 1 dim 640 rel 6.88e-08
+226: PASS  PostFeedForwardNorm residual unfused rows 1 dim 640 rel 2.74e-08
+226: PASS  PostFeedForwardNorm without next norm leaves h rows 1 dim 640
+226: PASS  AddRows + RmsNorm rows 1 dim 640 rel 3.11e-08, 5.12e-08
+226: PASS  PostAttentionNorm rows 1 dim 640 rel 6.88e-08
+226: PASS  ScaleRmsNorm rows 1 dim 5376 rel 8.63e-08
+226: PASS  ScaleRmsNorm writes x * scale back to x rows 1 dim 5376 rel 2.5e-08
+226: PASS  PostFeedForwardNorm residual fused rows 1 dim 5376 rel 2.71e-08
+226: PASS  PostFeedForwardNorm next norm rows 1 dim 5376 rel 1.24e-07
+226: PASS  PostFeedForwardNorm residual unfused rows 1 dim 5376 rel 2.71e-08
+226: PASS  PostFeedForwardNorm without next norm leaves h rows 1 dim 5376
+226: PASS  AddRows + RmsNorm rows 1 dim 5376 rel 3.24e-08, 6.89e-08
+226: PASS  PostAttentionNorm rows 1 dim 5376 rel 1.24e-07
+226: PASS  ScaleRmsNorm rows 3 dim 640 rel 6.77e-08
+226: PASS  ScaleRmsNorm writes x * scale back to x rows 3 dim 640 rel 2.57e-08
+226: PASS  PostFeedForwardNorm residual fused rows 3 dim 640 rel 3.94e-08
+226: PASS  PostFeedForwardNorm next norm rows 3 dim 640 rel 1.19e-07
+226: PASS  PostFeedForwardNorm residual unfused rows 3 dim 640 rel 3.94e-08
+226: PASS  PostFeedForwardNorm without next norm leaves h rows 3 dim 640
+226: PASS  AddRows + RmsNorm rows 3 dim 640 rel 3.71e-08, 1.03e-07
+226: PASS  PostAttentionNorm rows 3 dim 640 rel 1.19e-07
+226: PASS  ScaleRmsNorm rows 3 dim 5376 rel 7.91e-08
+226: PASS  ScaleRmsNorm writes x * scale back to x rows 3 dim 5376 rel 2.57e-08
+226: PASS  PostFeedForwardNorm residual fused rows 3 dim 5376 rel 3.21e-08
+226: PASS  PostFeedForwardNorm next norm rows 3 dim 5376 rel 9.63e-08
+226: PASS  PostFeedForwardNorm residual unfused rows 3 dim 5376 rel 3.21e-08
+226: PASS  PostFeedForwardNorm without next norm leaves h rows 3 dim 5376
+226: PASS  AddRows + RmsNorm rows 3 dim 5376 rel 3.41e-08, 6.76e-08
+226: PASS  PostAttentionNorm rows 3 dim 5376 rel 9.63e-08
+226: PASS  ScaleRmsNorm rows 40 dim 640 rel 8.88e-08
+226: PASS  ScaleRmsNorm writes x * scale back to x rows 40 dim 640 rel 2.74e-08
+226: PASS  PostFeedForwardNorm residual fused rows 40 dim 640 rel 4.08e-08
+226: PASS  PostFeedForwardNorm next norm rows 40 dim 640 rel 1.01e-07
+226: PASS  PostFeedForwardNorm residual unfused rows 40 dim 640 rel 4.08e-08
+226: PASS  PostFeedForwardNorm without next norm leaves h rows 40 dim 640
+226: PASS  AddRows + RmsNorm rows 40 dim 640 rel 3.76e-08, 1.26e-07
+226: PASS  PostAttentionNorm rows 40 dim 640 rel 1.01e-07
+226: PASS  ScaleRmsNorm rows 40 dim 5376 rel 9.09e-08
+226: PASS  ScaleRmsNorm writes x * scale back to x rows 40 dim 5376 rel 2.6e-08
+226: PASS  PostFeedForwardNorm residual fused rows 40 dim 5376 rel 4.14e-08
+226: PASS  PostFeedForwardNorm next norm rows 40 dim 5376 rel 1.17e-07
+226: PASS  PostFeedForwardNorm residual unfused rows 40 dim 5376 rel 4.14e-08
+226: PASS  PostFeedForwardNorm without next norm leaves h rows 40 dim 5376
+226: PASS  AddRows + RmsNorm rows 40 dim 5376 rel 3.84e-08, 1.12e-07
+226: PASS  PostAttentionNorm rows 40 dim 5376 rel 1.17e-07
+226: PASS  EmbedRows gathers binary16 rows exactly
+226: PASS  GeGlu matches gelu_tanh(g) * u (4.16e-07)
+226: PASS  QkvPost Q hd 128 heads 32/16 first 1700 window 1024 ring 1536 rel 9.38e-08
+226: PASS  Attention hd 128 heads 32/16 first 1700 window 1024 ring 1536 rel 6.93e-06
+226: PASS  QkvPost K cache holds rope(rms(k) * k_norm) in binary16 hd 128 heads 32/16 first 1700 window 1024 ring 1536
+226: PASS  QkvPost counts no overflow hd 128 heads 32/16 first 1700 window 1024 ring 1536
+226: PASS  QkvPost Q hd 128 heads 32/16 first 1500 window 1024 ring 1536 rel 1.27e-07
+226: PASS  Attention hd 128 heads 32/16 first 1500 window 1024 ring 1536 rel 5.37e-05
+226: PASS  QkvPost K cache holds rope(rms(k) * k_norm) in binary16 hd 128 heads 32/16 first 1500 window 1024 ring 1536
+226: PASS  QkvPost counts no overflow hd 128 heads 32/16 first 1500 window 1024 ring 1536
+226: PASS  QkvPost Q hd 128 heads 32/16 first 100 window 0 ring 0 rel 1.28e-07
+226: PASS  Attention hd 128 heads 32/16 first 100 window 0 ring 0 rel 3.43e-05
+226: PASS  QkvPost K cache holds rope(rms(k) * k_norm) in binary16 hd 128 heads 32/16 first 100 window 0 ring 0
+226: PASS  QkvPost counts no overflow hd 128 heads 32/16 first 100 window 0 ring 0
+226: PASS  QkvPost Q hd 256 heads 4/1 first 700 window 512 ring 1024 rel 6.29e-08
+226: PASS  Attention hd 256 heads 4/1 first 700 window 512 ring 1024 rel 5.41e-06
+226: PASS  QkvPost K cache holds rope(rms(k) * k_norm) in binary16 hd 256 heads 4/1 first 700 window 512 ring 1024
+226: PASS  QkvPost counts no overflow hd 256 heads 4/1 first 700 window 512 ring 1024
+226: PASS  QkvPost Q hd 256 heads 4/1 first 0 window 0 ring 0 rel 1.11e-07
+226: PASS  Attention hd 256 heads 4/1 first 0 window 0 ring 0 rel 3.47e-07
+226: PASS  QkvPost K cache holds rope(rms(k) * k_norm) in binary16 hd 256 heads 4/1 first 0 window 0 ring 0
+226: PASS  QkvPost counts no overflow hd 256 heads 4/1 first 0 window 0 ring 0
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 1x640x2048 rel 1.02e-07
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 7x640x2048 rel 1.03e-07
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 16x640x2048 rel 1.09e-07
+226: PASS  UnquantizedF16Gemm launches
+226: PASS  NarrowActivations counts no overflow
+226: PASS  F16 GEMM 40x640x2048 rel 3.33e-06
+226: PASS  UnquantizedF16Gemm launches
+226: PASS  NarrowActivations counts no overflow
+226: PASS  F16 GEMM 200x640x2048 rel 3.42e-06
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 1x2048x640 rel 8.9e-08
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 7x2048x640 rel 9.26e-08
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 16x2048x640 rel 9.32e-08
+226: PASS  UnquantizedF16Gemm launches
+226: PASS  NarrowActivations counts no overflow
+226: PASS  F16 GEMM 40x2048x640 rel 1.12e-06
+226: PASS  UnquantizedF16Gemm launches
+226: PASS  NarrowActivations counts no overflow
+226: PASS  F16 GEMM 200x2048x640 rel 1.07e-06
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 1x1000x5376 rel 1.17e-07
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 7x1000x5376 rel 1.24e-07
+226: PASS  HalfGemv launches
+226: PASS  HalfGemv 16x1000x5376 rel 1.29e-07
+226: PASS  UnquantizedF16Gemm launches
+226: PASS  NarrowActivations counts no overflow
+226: PASS  F16 GEMM 40x1000x5376 rel 8.68e-06
+226: PASS  UnquantizedF16Gemm launches
+226: PASS  NarrowActivations counts no overflow
+226: PASS  F16 GEMM 200x1000x5376 rel 8.77e-06
+226: PASS  ConvertBf16ToHalf counts 3 values past 65504
+226: PASS  NarrowActivations counts 2 values past 65504
+226: OK (0 failures)
+1/1 Test #226: gemmascope.hip_ops ...............   Passed   16.79 sec
+
+The following tests passed:
+	gemmascope.hip_ops
+
+100% tests passed out of 1
+
+Label Time Summary:
+gemmascope    =  16.79 sec*proc (1 test)
+gfx1151       =  16.79 sec*proc (1 test)
+gpu           =  16.79 sec*proc (1 test)
+hip           =  16.79 sec*proc (1 test)
+
+Total Test time (real) =  16.80 sec
+ctest rc=0
