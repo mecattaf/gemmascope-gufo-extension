@@ -204,9 +204,14 @@ def main():
                 name = f"layer_{layer}_width_{width}_l0_{size}"
                 if (root / name / "params.safetensors").is_file():
                     sae_names.append(name)
-                    saes[name] = load_file(str(root / name / "params.safetensors"))
-    if not saes:
+    if not sae_names:
         sys.exit(f"no SAE folders under {root}")
+
+    def sae(name):
+        """Read on first use, so fp32-stream reads them after the model is gone."""
+        if name not in saes:
+            saes[name] = load_file(str(root / name / "params.safetensors"))
+        return saes[name]
 
     prompts = [json.loads(line) for line in open(args.prompts, encoding="utf-8")]
     tensors, records = {}, []
@@ -231,6 +236,7 @@ def main():
         receipt["batch_prefill_seconds"] = round(time.time() - tp, 1)
         logits_dtypes.add(str(batch_logits.dtype))
         batch_rows = dict(captured)
+        del model  # the FP32 embedding (5.6 GB for the 27B) goes before the SAEs are read
     for i, p in enumerate(prompts):
         rendered, ids = rendered_all[i], ids_all[i]
         if stream:
@@ -258,7 +264,7 @@ def main():
             "residual_norms": {str(layer): [round(float(v), 4) for v in
                                             np.linalg.norm(rows[layer], axis=1)]
                                for layer in layer_ids},
-            "sae": {name: sae_reference(saes[name], rows[int(name.split("_")[1])], ids, mask_ids)
+            "sae": {name: sae_reference(sae(name), rows[int(name.split("_")[1])], ids, mask_ids)
                     for name in sae_names},
             "max_abs_residual": {str(layer): float(np.abs(rows[layer]).max())
                                  for layer in layer_ids},
@@ -273,7 +279,8 @@ def main():
             record["greedy"] = {"max_new_tokens": args.max_new_tokens, "ids": new,
                                 "text": tok.decode(new, skip_special_tokens=True)}
         records.append(record)
-        print(f"{i:2d} {p['name']:<14} tokens={len(ids):4d} prefill={prefill_seconds}s "
+        print(f"{i:2d} {p['name']:<14} tokens={len(ids):4d} "
+              + ("batched " if prefill_seconds is None else f"prefill={prefill_seconds:6.1f}s ")
               + " ".join(f"L{n.split('_')[1]}{n.split('_')[-1][0]}:FVU={r['fvu']:.4f}"
                          for n, r in record["sae"].items() if r["fvu"] is not None), flush=True)
     for h in handles:
