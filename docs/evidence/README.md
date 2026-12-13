@@ -18,7 +18,7 @@ else in the logs changed. Paths that start at `/nix/store` are kept.
 | `<source dir>` | the staged copy of this repository the build read |
 | `<build dir>` | the in-tree build directory (`$B` in docs/HARDWARE.md) |
 | `<module dir>` | the fresh `HOME` and extension store of one `gufo extension install` run |
-| `<reference dir>` | where the T1 capture is kept (`t1/`), outside the repository |
+| `<reference dir>` | where the captures are kept outside the repository: T1 (`t1/`), the 27B BF16 capture (`t4_27b/`) and the 27B FP32 capture (`t4_27b_fp32/`) |
 | `<gufo source>` | the gufo v0.41.0 checkout (`06aea4c2`) the in-tree build compiles against |
 | `<gufo>`, `<gufo sdk>` | the deployed gufo 0.41.0 and its SDK |
 | `<sdk dir>` | the folder holding the build helper and the cached development profile |
