@@ -46,8 +46,7 @@ if(TARGET gufo_gemmascope)
     $<$<COMPILE_LANGUAGE:CXX>:-ffp-contract=off>)
 endif()
 
-# The CPU engine (the scalar reference over the checkpoint's safetensors;
-# models above 2 B parameters are refused) and the decision runner.
+# Scalar reference for tests only. The provider requires a HIP device.
 gufo_extension_target(
   NAME gufo_gemmascope_cpu
   SOURCES
@@ -97,9 +96,8 @@ if(TARGET gufo_gemmascope_hip)
     $<$<COMPILE_LANGUAGE:CXX>:-O2>)
 endif()
 
-# The provider: runner factory, engine selection (--engine auto|cpu|hip)
-# and registration. It links the HIP executor when this build has one; the
-# selection then still falls back to the CPU reference without a device.
+# Both auto and hip require the gfx1151 executor. Tests can explicitly
+# select the scalar reference, but serving never falls back to it.
 gufo_extension_target(
   NAME gufo_gemmascope_decision
   SOURCES
