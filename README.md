@@ -8,7 +8,7 @@ greedy generation steered along SAE feature directions. It is a `decision`
 provider (`gemmascope-sae`) served at `/v1/systemone` by `gufo decide` and
 `gufo serve decision`.
 
-**Status: version 0.1.1. The 0.1.0 GPU engine ran on a gfx1151 device on
+**Status: version 0.1.2. The 0.1.0 GPU engine ran on a gfx1151 device on
 2026-12-13: the 270M test tier and the 27B passed their parity gates and
 answered requests through `gufo decide` and `gufo serve decision`; results,
 the gates as revised, and what did not run are in docs/STATUS.md.** One engine ships: a dense Gemma 3
@@ -21,7 +21,9 @@ target only: it is the reference the HIP executor is checked against
 [docs/HARDWARE.md](docs/HARDWARE.md); claims and evidence:
 [docs/STATUS.md](docs/STATUS.md).
 
-- **gufo version:** API 0.3.111 (`1669d55c`) for 0.1.1. Use 0.1.0 with Gufo 0.41.0
+- **gufo version:** the manifest declares API 0.3.111 or later; later 0.3
+  Gufo revisions accept it (0.1.2). Built and run against API 0.3.111
+  (`1669d55c`). Use 0.1.0 with Gufo 0.41.0
 - **Models:** `gemma-scope-2-27b-it` (Gemma 3 27B IT + Gemma Scope 2 27B
   residual-stream SAEs) and the test tier `gemma-scope-2-270m-it` (Gemma 3
   270M IT + its layer-12 SAEs). Pins and file hashes: `extension.json`,
@@ -116,7 +118,8 @@ HIP sources keep the gemma4 extension's compile options: `-ffast-math
 must not depend on batch width or the rest of the forward. The executor uses
 Gufo's experimental `weight_upload.hpp`, `managed_alloc.hpp` and
 `hip_utils.hpp` headers (public `<gufo/ext/experimental/...>` surface
-without an API promise), so 0.1.1 limits `api_version` to 0.3.111.
+without an API promise). The manifest declares only the floor, API 0.3.111;
+if a later Gufo changes those headers, a later release fixes the build.
 
 ## Licences and credits
 
