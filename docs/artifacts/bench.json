@@ -12,7 +12,9 @@
   "variants": {
     "default": {
       "label": "Gemma 3 270M IT, BF16 checkpoint, layer-12 16k SAEs",
-      "requires": ["weights"]
+      "requires": [
+        "weights"
+      ]
     }
   },
   "gufo": {
@@ -22,43 +24,161 @@
   },
   "tables": {
     "requests": {
+      "title": "Decision requests",
+      "description": "Gufo's canonical decision requests (a ticket text with noul, choice and score questions, a picture, a recording). The model declines all of them; its own requests are in the other tables.",
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "workload",
+        "input_words",
+        "questions"
+      ],
+      "metrics": [
+        "request_median_s",
+        "decisions_per_s",
+        "input_tok_s"
+      ],
+      "points": [
+        {
+          "workload": "text",
+          "input_words": 32,
+          "questions": 1,
+          "unsupported": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "workload": "text",
+          "input_words": 512,
+          "questions": 1,
+          "unsupported": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "workload": "text",
+          "input_words": 4096,
+          "questions": 1,
+          "unsupported": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "workload": "text",
+          "input_words": 512,
+          "questions": 16,
+          "unsupported": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "workload": "image",
+          "input_words": 32,
+          "questions": 1,
+          "unsupported": "The model reads text only, in its own request format; it takes no picture or recording."
+        },
+        {
+          "workload": "audio",
+          "input_words": 32,
+          "questions": 1,
+          "unsupported": "The model reads text only, in its own request format; it takes no picture or recording."
+        }
+      ]
+    },
+    "ops": {
       "title": "SAE requests",
       "description": "The extension's own requests to /v1/systemone, one at a time: encode and reconstruct read the layer-12 16k l0_medium SAE over a text of the given words; the model has no noul, choice or score questions.",
-      "fixed": {"concurrency": 1},
-      "axes": ["workload", "input_words"],
-      "metrics": ["request_median_s", "input_tok_s"],
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "workload",
+        "input_words"
+      ],
+      "metrics": [
+        "request_median_s",
+        "input_tok_s"
+      ],
       "points": [
-        {"workload": "encode", "input_words": 32},
-        {"workload": "encode", "input_words": 512},
-        {"workload": "encode", "input_words": 4096},
-        {"workload": "reconstruct", "input_words": 512}
+        {
+          "workload": "encode",
+          "input_words": 32
+        },
+        {
+          "workload": "encode",
+          "input_words": 512
+        },
+        {
+          "workload": "encode",
+          "input_words": 4096
+        },
+        {
+          "workload": "reconstruct",
+          "input_words": 512
+        }
       ]
     },
     "generate": {
       "title": "Greedy generation",
       "description": "op generate on a raw text of the given words, 64 new tokens, greedy, no steering; the request time includes the prompt pass and the decode.",
-      "fixed": {"concurrency": 1},
-      "axes": ["input_words", "output_tokens"],
-      "metrics": ["request_median_s"],
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "input_words",
+        "output_tokens"
+      ],
+      "metrics": [
+        "request_median_s"
+      ],
       "points": [
-        {"input_words": 32, "output_tokens": 64}
+        {
+          "input_words": 32,
+          "output_tokens": 64
+        }
       ]
     },
     "loading": {
       "title": "Loading time",
       "fixed": {},
-      "axes": ["model_variant"],
-      "metrics": ["load_ready_s"]
+      "axes": [
+        "model_variant"
+      ],
+      "metrics": [
+        "load_ready_s"
+      ]
     },
     "memory": {
       "title": "Memory occupation",
-      "description": "Peak device memory of the server over its longest text request (encode of 4,096 words) or a generation of 64 tokens.",
+      "description": "Peak device memory of the server over its longest text request (encode of 4,096 words) or a generation of 64 tokens. The canonical text, picture and recording rows are unsupported, as in the requests table.",
       "fixed": {},
-      "axes": ["workload"],
-      "metrics": ["peak_device_memory_bytes"],
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
       "points": [
-        {"workload": "encode", "memory_shape": {"workload": "encode", "input_words": 4096}},
-        {"workload": "generate", "memory_shape": {"workload": "generate", "input_words": 32, "output_tokens": 64}}
+        {
+          "workload": "text",
+          "unsupported": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "workload": "image",
+          "unsupported": "The model reads text only, in its own request format; it takes no picture or recording."
+        },
+        {
+          "workload": "audio",
+          "unsupported": "The model reads text only, in its own request format; it takes no picture or recording."
+        },
+        {
+          "workload": "encode",
+          "memory_shape": {
+            "workload": "encode",
+            "input_words": 4096
+          }
+        },
+        {
+          "workload": "generate",
+          "memory_shape": {
+            "workload": "generate",
+            "input_words": 32,
+            "output_tokens": 64
+          }
+        }
       ]
     }
   },

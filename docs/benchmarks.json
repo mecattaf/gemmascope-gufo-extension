@@ -158,7 +158,7 @@
   },
   "suites": [
     {
-      "id": "requests",
+      "id": "ops",
       "title": "SAE requests",
       "fixed": {
         "concurrency": 1
@@ -342,6 +342,86 @@
             }
           },
           "run": "gufo-2026-12-31-bfb658d4-memory"
+        }
+      ]
+    },
+    {
+      "id": "requests",
+      "title": "Decision requests",
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "workload",
+        "input_words",
+        "questions"
+      ],
+      "metrics": [
+        "request_median_s",
+        "decisions_per_s",
+        "input_tok_s"
+      ],
+      "description": "Gufo's canonical decision requests (a ticket text with noul, choice and score questions, a picture, a recording). The model declines all of them; its own requests are in the other tables.",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "text",
+            "input_words": 32,
+            "questions": 1
+          },
+          "status": "unsupported",
+          "reason": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "text",
+            "input_words": 512,
+            "questions": 1
+          },
+          "status": "unsupported",
+          "reason": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "text",
+            "input_words": 4096,
+            "questions": 1
+          },
+          "status": "unsupported",
+          "reason": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "text",
+            "input_words": 512,
+            "questions": 16
+          },
+          "status": "unsupported",
+          "reason": "The model answers no noul, choice or score questions: it has its own request format (encode, reconstruct and generate), measured in the ops and generate tables."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "image",
+            "input_words": 32,
+            "questions": 1
+          },
+          "status": "unsupported",
+          "reason": "The model reads text only, in its own request format; it takes no picture or recording."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "audio",
+            "input_words": 32,
+            "questions": 1
+          },
+          "status": "unsupported",
+          "reason": "The model reads text only, in its own request format; it takes no picture or recording."
         }
       ]
     }

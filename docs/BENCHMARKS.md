@@ -24,9 +24,7 @@ measured; `gemma-scope-2-27b-it` was not.**
 
 ## What was measured
 
-The model has no `noul`, `choice` or `score` questions: a request with them is
-refused with HTTP 400 (`bad_op`). So Gufo's canonical decision requests could
-not be sent, and the requests below are the model's own
+The model has no `noul`, `choice` or `score` questions, so Gufo's canonical decision requests could not be timed, and the requests below (suite `ops`) are the model's own
 ([docs/CONTRACT.md](CONTRACT.md)), written by `model-bench`'s decision table
 runner with a different request body:
 
@@ -43,7 +41,7 @@ differs in every request. Each row is one request at a time, median of 10 after
 the request time. Every `generate` request produced 64 tokens and stopped
 because of the length limit.
 
-<!-- bench:requests -->
+<!-- bench:ops -->
 | Workload | Words per input | Median request (ms) | Input throughput (tok/s) |
 | --- | ---: | ---: | ---: |
 | encode | 32 | 28.88 | 1,454 |
@@ -56,6 +54,21 @@ because of the length limit.
 | Words per input | Output tokens | Median request (ms) |
 | ---: | ---: | ---: |
 | 32 | 64 | 280.23 |
+<!-- /bench -->
+
+## Declined requests
+
+Gufo's canonical decision requests (a ticket text with `noul`, `choice` and `score` questions, a picture, a recording) and the six standard examples are declined: the server refuses each with HTTP 400 (`bad_op`), which the driver checked by sending every request once. They are not timed. The reason is stored with each point and in `samples/samples.json`.
+
+<!-- bench:requests -->
+| Workload | Words per input | Questions per request | Median request (ms) | Decisions (decisions/s) | Input throughput (tok/s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| text | 32 | 1 | N/A | N/A | N/A |
+| text | 512 | 1 | N/A | N/A | N/A |
+| text | 4,096 | 1 | N/A | N/A | N/A |
+| text | 512 | 16 | N/A | N/A | N/A |
+| image | 32 | 1 | N/A | N/A | N/A |
+| audio | 32 | 1 | N/A | N/A | N/A |
 <!-- /bench -->
 
 Loading is cold: the file cache was dropped before the launch, and readiness is
@@ -84,11 +97,7 @@ first request loads; `generate` without steering reads no SAE.
 ## What was not measured
 
 - **The 27B model** (`gemma-scope-2-27b-it`).
-- **Canonical decision cells:** text questions of 32, 512 and 4,096 words with
-  1 or 16 questions, and a picture and a recording. The model takes none of them.
-- **Standard decision examples:** Gufo's decision examples (`samples/`) ask
-  `noul`, `choice` and `score` questions, which the model refuses, so there are
-  no samples.
+- **Canonical decision cells and standard examples:** declined (see above), not measured.
 - **Other SAEs and ops:** the `l0_small` SAE, other layers and widths, steering,
   `tokenize` and `list`. Concurrency: Gufo serializes the calls of a decision
   model.
