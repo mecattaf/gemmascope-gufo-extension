@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "gemmascope",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "api_version": ">= 0.3.111",
   "entry": "gemmascope_register",
   "registration_target": "gufo_gemmascope",

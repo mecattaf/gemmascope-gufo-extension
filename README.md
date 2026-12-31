@@ -8,7 +8,7 @@ greedy generation steered along SAE feature directions. It is a `decision`
 provider (`gemmascope-sae`) served at `/v1/systemone` by `gufo decide` and
 `gufo serve decision`.
 
-**Status: version 0.1.2. The 0.1.0 GPU engine ran on a gfx1151 device on
+**Status: version 0.1.3. The 0.1.0 GPU engine ran on a gfx1151 device on
 2026-12-13: the 270M test tier and the 27B passed their parity gates and
 answered requests through `gufo decide` and `gufo serve decision`; results,
 the gates as revised, and what did not run are in docs/STATUS.md.** One engine ships: a dense Gemma 3
@@ -22,7 +22,7 @@ target only: it is the reference the HIP executor is checked against
 [docs/STATUS.md](docs/STATUS.md).
 
 - **gufo version:** the manifest declares API 0.3.111 or later; later 0.3
-  Gufo revisions accept it (0.1.2). Built and run against API 0.3.111
+  Gufo revisions accept it (0.1.3). Built and run against API 0.3.111
   (`1669d55c`). Use 0.1.0 with Gufo 0.41.0
 - **Models:** `gemma-scope-2-27b-it` (Gemma 3 27B IT + Gemma Scope 2 27B
   residual-stream SAEs) and the test tier `gemma-scope-2-270m-it` (Gemma 3
