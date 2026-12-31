@@ -22,7 +22,7 @@ target only: it is the reference the HIP executor is checked against
 [docs/STATUS.md](docs/STATUS.md).
 
 - **gufo version:** the manifest declares API 0.3.111 or later; later 0.3
-  Gufo revisions accept it (0.1.3). Built and run against API 0.3.111
+  Gufo revisions accept it (0.1.3). Built and benchmarked on Gufo v0.46.0 (API 0.3.154); earlier releases against API 0.3.111
   (`1669d55c`). Use 0.1.0 with Gufo 0.41.0
 - **Models:** `gemma-scope-2-27b-it` (Gemma 3 27B IT + Gemma Scope 2 27B
   residual-stream SAEs) and the test tier `gemma-scope-2-270m-it` (Gemma 3
